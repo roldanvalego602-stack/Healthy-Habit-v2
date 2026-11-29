@@ -176,3 +176,13 @@ Cambios preparados únicamente en `main`:
 - Todos los cambios se limitaron a `main`, sin escribir a Firebase ni tocar los archivos locales del usuario.
 
 **Validaciones pendientes:** no se pudo ejecutar Flutter en este entorno. El propietario debe ejecutar `flutter analyze --no-fatal-infos lib`, `flutter test`, `node --test tools/tests/demo_monetization_wardrobe_breathing.test.mjs`, recompilar un APK nuevo y comprobar sudadera en Armario, Perfil y Chat, además de accesibilidad con fuente aumentada y pantalla angosta. No afirmar que la composición sea visualmente perfecta hasta ver el resultado en Android.
+
+### Ajustes de cierre de interfaz
+
+- La ayuda flotante del Armario se sustituyó por un botón de ayuda en el encabezado, para impedir que tape fichas del inventario; sigue abriendo la misma guía. Commit `428c8e34`.
+- Indicaciones de edición de prendas corregidas para reflejar rango torso de **90–135** de tamaño y **−12° a 12°** de giro, en vez de instrucciones genéricas contradictorias. Commit `dbd8c239`.
+- Selector de categorías con `ScrollController` (liberado en `dispose`) para que la ranura escogida no quede parcialmente cortada. El diseño dispone de alternativa con scroll cuando falta altura o aumenta la escala de texto.
+- Barra de estado Android legible en tema claro/oscuro (commit `dc4ed63f`).
+- Revisión de pruebas del contrato Node: se corrigieron escapes de expresiones regulares antes de ejecutarlas (`f445a01f`).
+- Cuadrícula de inventario adaptada a fuentes grandes y nombres de hasta dos líneas (commit `f3a956b6`).
+- **Ninguna prueba Android ejecutada en esta sesión**: validar visualmente la posición del rostro dentro de la sudadera con el dispositivo y ajustar proporciones si la imagen real produce un encuadre imperfecto. No marcar como aprobado el diseño hasta verlo. Conservadas las reglas y funciones Firebase sin cambios.
