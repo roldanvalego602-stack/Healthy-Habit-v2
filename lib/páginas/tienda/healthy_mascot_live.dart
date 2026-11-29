@@ -58,14 +58,17 @@ class HealthyMascotLive extends StatelessWidget {
       // histórica sobre el rostro aunque tenga coordenadas previas.
       final item = shopItemById(id);
       final isTorso = item?.slot == 'torso';
-      final safeSize = isTorso ? scale.clamp(90.0, 135.0) : scale;
-      final safeX = isTorso ? x.clamp(64.0, 104.0) : x;
-      final safeY = isTorso ? y.clamp(128.0, 145.0) : y;
-      final safeRotation = isTorso
-          ? rotation.clamp(-12.0, 12.0) : rotation;
+      final double safeSize = isTorso
+          ? scale.clamp(90.0, 135.0).toDouble() : scale;
+      final double safeX = isTorso
+          ? x.clamp(64.0, 104.0).toDouble() : x;
+      final double safeY = isTorso
+          ? y.clamp(128.0, 145.0).toDouble() : y;
+      final double safeRotation = isTorso
+          ? rotation.clamp(-12.0, 12.0).toDouble() : rotation;
       custom[id] = {
-        'x': safeX.clamp(0.0, 280.0 - safeSize),
-        'y': safeY.clamp(0.0, 275.0 - safeSize),
+        'x': safeX.clamp(0.0, 280.0 - safeSize).toDouble(),
+        'y': safeY.clamp(0.0, 275.0 - safeSize).toDouble(),
         'size': safeSize, 'rotation': safeRotation,
       };
     }
