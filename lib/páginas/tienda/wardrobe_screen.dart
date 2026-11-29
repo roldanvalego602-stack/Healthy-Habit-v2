@@ -1,3 +1,4 @@
+import '../../tema/healthy_loading.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -491,7 +492,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       child: state == null
                           ? Center(child: snapshot.hasError
                               ? const Icon(Icons.cloud_off_rounded)
-                              : const CircularProgressIndicator())
+                              : const HealthyLoadingView(compact: true))
                           : _itemGrid(state),
                     ),
                   ),
