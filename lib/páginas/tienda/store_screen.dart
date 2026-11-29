@@ -201,9 +201,8 @@ class _StoreScreenState extends State<StoreScreen> {
 
   void _message(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    HealthyNotice.show(context, message, error:
+        message.startsWith('No se pudo') || message.startsWith('Error'));
   }
 
   Future<void> _buy(ShopItem item) async {
