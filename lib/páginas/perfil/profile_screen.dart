@@ -1,3 +1,4 @@
+import '../../tema/healthy_loading.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -110,7 +111,7 @@ class ProfileScreen extends StatelessWidget {
         if (!snapshot.hasData) {
           return Scaffold(
             backgroundColor: background,
-            body: Center(child: CircularProgressIndicator(color: green)),
+            body: const HealthyLoadingView(message: 'Preparando tu perfil...'),
           );
         }
         final data = snapshot.data?.data() ?? <String, dynamic>{};
