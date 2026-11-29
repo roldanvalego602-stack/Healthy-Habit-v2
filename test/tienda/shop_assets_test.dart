@@ -1,11 +1,36 @@
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/páginas/tienda/shop_service.dart';
+import '../../lib/páginas/tienda/healthy_mascot_outfit.dart';
 import '../../lib/tema/healthy_asset_catalog.dart';
 import '../../lib/tema/healthy_cosmetics.dart';
 
 void main() {
+  testWidgets('la sudadera conserva ventana para el rostro sin desbordar',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: Center(
+        child: HealthyHoodieOverlay(size: 135),
+      )),
+    ));
+    expect(find.byType(HealthyHoodieOverlay), findsOneWidget);
+    expect(find.byType(ClipOval), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la sudadera se adapta también a una vista reducida',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: Center(
+        child: HealthyHoodieOverlay(size: 64),
+      )),
+    ));
+    expect(find.byType(HealthyHoodieOverlay), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('los 8 accesorios gráficos están vinculados al catálogo', () {
     expect(HealthyAssetCatalog.shopImages.length, 8);
     for (final entry in HealthyAssetCatalog.shopImages.entries) {
