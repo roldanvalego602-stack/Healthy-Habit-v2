@@ -97,12 +97,14 @@ class HealthyAchievementDisplay extends StatelessWidget {
               ],
             ),
           ),
-          const Positioned(
+          Positioned(
             bottom: 10,
-            child: Text('✦ CONSTANCIA ✦',
+            child: Text(badgeIds.isEmpty
+                ? '✦ ELIGE TUS LOGROS ✦'
+                : '✦ TUS DISTINCIONES ✦',
               style: TextStyle(fontSize: 10,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFFF8D994), letterSpacing: 1.5)),
+                color: const Color(0xFFF8D994), letterSpacing: 1.5)),
           ),
         ]),
       ),
