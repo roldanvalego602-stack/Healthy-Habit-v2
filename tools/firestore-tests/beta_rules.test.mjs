@@ -146,6 +146,28 @@ test('beta: el expositor del servidor respeta visibilidad y es inmutable', async
     await setDoc(ref(db, 'users/bob/friends/alice'), {createdAt: new Date()});
   });
   await assertSucceeds(getDoc(ref(as('bob'), shelf)));
+
+  // Una relación unilateral no puede habilitar logros privados.
+  await env.withSecurityRulesDisabled(async (admin) => {
+    await deleteDoc(ref(admin.firestore(), 'users/bob/friends/alice'));
+  });
+  await assertFails(getDoc(ref(as('bob'), shelf)));
+
+  // Tras una revocación, ni una amistad recíproca da acceso.
+  await env.withSecurityRulesDisabled(async (admin) => {
+    const db = admin.firestore();
+    await setDoc(ref(db, 'users/bob/friends/alice'), {
+      createdAt: new Date(),
+    });
+    await updateDoc(ref(db, 'public_profiles/alice'), {
+      'settings.visibilidadLogros': 'Solo yo',
+    });
+  });
+  await assertFails(getDoc(ref(as('bob'), shelf)));
+  await assertSucceeds(getDoc(ref(as('alice'), shelf)));
+  await assertFails(setDoc(ref(as('bob'), shelf), {
+    badgeIds: ['xp_1000'],
+  }));
 });
 
 test('beta: registros, logros y constancias requieren Admin SDK', async () => {
