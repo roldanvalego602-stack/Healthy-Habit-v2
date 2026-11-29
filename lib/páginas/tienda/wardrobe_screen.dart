@@ -22,6 +22,7 @@ import 'healthy_mascot_idle.dart';
 import '../../guia/healthy_ufo_visual.dart';
 import 'healthy_ufo_skin_art.dart';
 import 'shop_item_artwork.dart';
+import 'healthy_achievement_display.dart';
 import 'shop_service.dart';
 
 /// Una ranura equivale a una sola pieza equipable en Firestore.
@@ -341,7 +342,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     const SizedBox(height: 12),
                     Container(
                       key: const Key('armario-escenario-perfil-scroll'),
-                      height: 415,
+                      height: 580,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -896,66 +897,61 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Center(
-            child: HealthyFramedAvatar(
-              size: 98,
-              photoUrl: FirebaseAuth.instance.currentUser?.photoURL,
-              preset: avatar,
-              frameAsset: frame,
-              backgroundColor: HealthyAdaptive.surface,
-              borderColor: HealthyAdaptive.accent,
-              frameOverflow: 9,
-            ),
-          ),
-          const Spacer(),
+          Center(child: HealthyFramedAvatar(
+            size: 98,
+            photoUrl: FirebaseAuth.instance.currentUser?.photoURL,
+            preset: avatar,
+            frameAsset: frame,
+            backgroundColor: HealthyAdaptive.surface,
+            borderColor: HealthyAdaptive.accent,
+            frameOverflow: 9,
+          )),
+          const SizedBox(height: 14),
           StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
             stream: uid == null ? const Stream.empty()
                 : FirebaseFirestore.instanceFor(
                     app: Firebase.app(), databaseId: 'default',
                   ).collection('users').doc(uid).snapshots(),
             builder: (context, snapshot) {
-              final title = snapshot.data?.data()?['profileTitle']?.toString()
+              final data = snapshot.data?.data() ?? <String, dynamic>{};
+              final title = data['profileTitle']?.toString()
                   ?? 'Semilla saludable';
+              final raw = data['profileShelfAchievements'];
+              final selectedBadges = raw is List
+                  ? raw.whereType<String>().take(3).toList()
+                  : <String>[];
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (hasExhibitor) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: HealthyAdaptive.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFD5A33E)),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.workspace_premium_rounded,
-                            size: 16, color: Color(0xFFD5A33E)),
-                          SizedBox(width: 6),
-                          Text('Expositor de logros equipado',
-                            style: TextStyle(fontSize: 11,
-                              fontWeight: FontWeight.w800)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 9),
-                  ],
+                  Text('TÍTULO EQUIPADO', textAlign: TextAlign.center,
+                    style: TextStyle(color: _muted, fontSize: 10,
+                      fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 5),
                   Container(
-                    width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 9),
+                      horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: HealthyAdaptive.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: HealthyAdaptive.accent),
                     ),
-                    child: Text('✦ $title', maxLines: 2,
-                      textAlign: TextAlign.center,
+                    child: Text('✦ $title',
+                      maxLines: 2, textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12,
+                      style: TextStyle(fontSize: 13,
                         fontWeight: FontWeight.w800, color: _ink)),
                   ),
+                  if (hasExhibitor) ...[
+                    const SizedBox(height: 10),
+                    Text('EXPOSITOR DE LOGROS', textAlign: TextAlign.center,
+                      style: TextStyle(color: _muted, fontSize: 10,
+                        fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Center(child: HealthyAchievementDisplay(
+                      width: 275, height: 158,
+                      badgeIds: selectedBadges,
+                    )),
+                  ],
                 ],
               );
             },
