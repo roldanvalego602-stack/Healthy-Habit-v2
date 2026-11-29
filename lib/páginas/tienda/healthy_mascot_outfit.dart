@@ -6,6 +6,61 @@ import 'healthy_leaf_aura.dart';
 import 'healthy_special_auras.dart';
 import 'healthy_titan_skin.dart';
 
+/// Sudadera compuesta: el PNG de la prenda trae la capucha cerrada y, si
+/// se dibuja sin adaptación, tapa completamente la cara de Mr. Healthy.
+/// Reutilizar esta misma composición en Armario, Perfil y Chat evita que
+/// la prenda cambie de aspecto según la pantalla o el ajuste guardado.
+class HealthyHoodieOverlay extends StatelessWidget {
+  const HealthyHoodieOverlay({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final hoodie = shopItemById('leaf_hoodie');
+    if (hoodie == null) return const SizedBox.shrink();
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned.fill(
+            child: ShopItemArtwork(item: hoodie, size: size),
+          ),
+          // Ventana del rostro, extraída visualmente de la ilustración
+          // original sin duplicar las manos ni los pies de la mascota.
+          // Las proporciones son relativas al tamaño actual de la prenda.
+          Positioned(
+            left: size * .275,
+            top: size * .32,
+            width: size * .52,
+            height: size * .28,
+            child: ClipOval(
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  Positioned(
+                    left: -size * .21,
+                    top: -size * .51,
+                    width: size * .94,
+                    height: size * .94,
+                    child: Image.asset(
+                      'assets/mascot/healthy.png',
+                      fit: BoxFit.fill,
+                      errorBuilder: (_, __, ___) =>
+                        const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Representación compartida de Mr. Healthy: guardarropa y perfiles públicos.
 /// No consulta Firestore ni permite comprar/equipar. Dibuja exclusivamente
 /// las ranuras cosméticas reconocidas por el catálogo.
@@ -26,7 +81,11 @@ class HealthyMascotOutfit extends StatelessWidget {
     if (item == null) return const SizedBox.shrink();
     return Positioned(
       left: left, top: top, width: size, height: size,
-      child: IgnorePointer(child: ShopItemArtwork(item: item, size: size)),
+      child: IgnorePointer(
+        child: id == 'leaf_hoodie'
+            ? HealthyHoodieOverlay(size: size)
+            : ShopItemArtwork(item: item, size: size),
+      ),
     );
   }
 
