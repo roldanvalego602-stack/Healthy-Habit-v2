@@ -925,21 +925,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle:
                   'Programa avisos locales aproximados; Android puede retrasarlos.',
             ),
-            _action(
-              'Enviar notificación de prueba',
-              () async {
-                try {
-                  final sent = await HealthyRemindersService.instance.sendTest();
-                  if (!mounted) return;
-                  _message(sent
-                      ? 'Notificación enviada. Revisa la bandeja de Android.'
-                      : 'Android no autorizó las notificaciones. Actívalas en ajustes.');
-                } catch (error) {
-                  _message('No se pudo mostrar la notificación: $error');
-                }
-              },
-              subtitle: 'Comprueba los permisos antes de programar avisos.',
-            ),
             _action('Horario preferido', () async {
               final parts = _str('horarioRecordatorio').split(':');
               final time = await showTimePicker(
