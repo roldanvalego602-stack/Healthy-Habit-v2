@@ -657,6 +657,28 @@ exports.enrollBetaTester = onCall(
 
 exports.activateOfficialHabitBeta = officialHabitBetaAction("activate");
 exports.cancelOfficialHabitBeta = officialHabitBetaAction("cancel");
+// Retiro de hábitos anteriores al catálogo oficial, sin borrar historial
+// ni modificar Habit Coins, XP o recompensas.
+const {cancelLegacyHabit} = require("./legacy_habit_cancellation");
+exports.cancelLegacyHabitBeta = onCall(
+  {region: "us-central1", enforceAppCheck: true, maxInstances: 3},
+  async (request) => {
+    try {
+      const uid = requireBetaHabitAccess(request);
+      return await cancelLegacyHabit({db, uid, data: request.data});
+    } catch (error) {
+      if (error instanceof RegistrationPolicyError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      console.error("[legacy-habit-beta] Fallo:", {
+        code: error?.code || "internal",
+      });
+      throw new HttpsError("internal",
+        "No se pudo retirar el hábito histórico.");
+    }
+  }
+);
+
 exports.registerOfficialHabitBeta = officialHabitBetaAction("register");
 
 // Reclamación de desafíos únicamente cuando las reglas restrictivas
