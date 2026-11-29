@@ -32,7 +32,7 @@ function requireBetaHabitAccess(request, env = process.env) {
   }
   const allowed = (env.HH_BETA_TEST_UIDS || "")
     .split(",").map((value) => value.trim()).filter(Boolean);
-  if (!allowed.includes(uid)) {
+  if (!allowed.includes(uid) && request?.auth?.token?.hhBetaTester !== true) {
     throw new RegistrationPolicyError(
       "permission-denied", "Cuenta no autorizada para la beta cerrada."
     );
