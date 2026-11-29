@@ -92,8 +92,9 @@ test("con ambos punteros actuales se sincroniza el resumen del hábito", async (
   parent.latestAttemptId = f.data.attemptId;
   parent.lastStatus = "inProgress";
   await cancelLegacyHabit(f);
-  assert.equal(parent.lastStatus, "cancelled");
-  assert.equal(parent.latestStatus, "cancelled");
+  const updated = f.map.get("users/tester/user_habits/historico_2024");
+  assert.equal(updated.lastStatus, "cancelled");
+  assert.equal(updated.latestStatus, "cancelled");
   assert.equal(f.map.get("users/tester").habitCoins, 120);
 });
 
