@@ -260,108 +260,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     }
   }
 
-  Future<void> _changeProfileTitle() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-    final db = FirebaseFirestore.instanceFor(
-      app: Firebase.app(), databaseId: 'default');
-    try {
-      final profile = await db.collection('users').doc(uid).get();
-      final level = (profile.data()?['level'] as num?)?.toInt() ?? 1;
-      final selected = profile.data()?['profileTitle']?.toString();
-      // Las distinciones de festivales requieren certificados oficiales.
-      // No permitir títulos de temporada basándose en entradas libres.
-      final verifiedBadges = <String>{};
-      if (!BetaHabitGateway.enabled) try {
-        final official = await db.collection('public_profiles').doc(uid)
-          .collection('activity_events')
-          .where('kind', isEqualTo: 'achievement_unlocked')
-          .limit(100).get();
-        for (final doc in official.docs) {
-          final badge = doc.data()['achievementId'];
-          if (badge is String) verifiedBadges.add(badge);
-        }
-      } catch (_) {
-        // Sin permiso o sin eventos: títulos de eventos bloqueados.
-      }
-      if (!mounted) return;
-      final choice = await showModalBottomSheet<HealthyProfileTitle>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (sheetContext) => SafeArea(child: SizedBox(
-          height: MediaQuery.sizeOf(sheetContext).height * .72,
-          child: Column(children: [
-            const ListTile(
-              title: Text('Colección de títulos',
-                style: TextStyle(fontWeight: FontWeight.w900)),
-              subtitle: Text('Desbloquea títulos con niveles, logros '
-                'y eventos oficiales. Los bloqueados no se pueden usar.'),
-            ),
-            Expanded(child: ListView.builder(
-              itemCount: HealthyProfileTitles.catalog.length,
-              itemBuilder: (context, index) {
-                final title = HealthyProfileTitles.catalog[index];
-                final unlocked = title.available(level, verifiedBadges);
-                final active = selected == title.name;
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 5),
-                  child: ListTile(
-                    key: ValueKey('profile-title-${title.id}'),
-                    leading: CircleAvatar(
-                      child: Icon(title.icon)),
-                    title: Text(title.name,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
-                    subtitle: Text(unlocked
-                        ? title.description
-                        : 'Bloqueado · ${title.description}'),
-                    trailing: active && unlocked
-                        ? const Icon(Icons.check_circle_rounded,
-                            color: Color(0xFF198568))
-                        : Icon(unlocked
-                            ? Icons.arrow_forward_ios_rounded
-                            : Icons.lock_outline_rounded),
-                    enabled: unlocked,
-                    onTap: unlocked
-                        ? () => Navigator.pop(sheetContext, title) : null,
-                  ),
-                );
-              },
-            )),
-          ]),
-        )),
-      );
-      if (choice == null || !mounted) return;
-      // Releer el nivel justo antes de guardar evita desbloqueos por
-      // un panel desactualizado; el servidor debe imponer esta regla
-      // cuando se publique la beta comercial.
-      final latest = await db.collection('users').doc(uid).get();
-      final latestLevel =
-          (latest.data()?['level'] as num?)?.toInt() ?? 1;
-      if (!choice.available(latestLevel, verifiedBadges)) {
-        _message('El título todavía no está desbloqueado.');
-        return;
-      }
-      if (BetaHabitGateway.enabled) {
-        await FirebaseFunctions.instanceFor(
-          app: Firebase.app(), region: 'us-central1',
-        ).httpsCallable('selectProfileTitleBeta').call({'titleId': choice.id});
-        if (FirebaseAuth.instance.currentUser?.uid != uid) {
-          throw StateError('La sesión cambió durante el equipamiento.');
-        }
-      } else {
-        await db.collection('users').doc(uid).update({
-          'profileTitle': choice.name,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      }
-      _message('Título equipado: ${choice.name}.');
-    } catch (_) {
-      _message('No se pudo consultar o guardar tu título.');
-    }
-  }
-
   Future<void> _equipTitleInline(HealthyProfileTitle title) async {
     if (_busy != null) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -804,9 +702,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   Widget _layoutControls(String itemId) {
     final item = shopItemById(itemId);
     if (item?.slot == null) return const SizedBox.shrink();
-    final current = _layouts[itemId] ?? _defaultLayout(item!.slot!);
+    final current = _layouts[itemId] ?? _defaultLayout(item.slot!);
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      if (item!.slot == 'torso')
+      if (item.slot == 'torso')
         const Padding(
           padding: EdgeInsets.only(bottom: 2),
           child: Text('La prenda se ajusta al cuerpo para dejar visible '
@@ -821,11 +719,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         Expanded(flex: 3, child: Slider(
           key: const ValueKey('wardrobe-accessory-scale'),
           value: current.size.clamp(
-              item!.slot == 'torso' ? 90.0 : 30.0,
+              item.slot == 'torso' ? 90.0 : 30.0,
               item.slot == 'torso' ? 135.0 : 250.0),
           min: item.slot == 'torso' ? 90 : 30,
           max: item.slot == 'torso' ? 135 : 250,
-          onChanged: (size) => _updateLayout(item!, _AccessoryLayout(
+          onChanged: (size) => _updateLayout(item, _AccessoryLayout(
             current.x, current.y, size, current.rotation)),
           onChangeEnd: (_) => _saveLayouts(),
         )),
@@ -843,13 +741,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         Expanded(child: Slider(
           key: const ValueKey('wardrobe-accessory-rotation'),
           value: current.rotation.clamp(
-              item!.slot == 'torso' ? -12.0 : -180.0,
+              item.slot == 'torso' ? -12.0 : -180.0,
               item.slot == 'torso' ? 12.0 : 180.0),
           min: item.slot == 'torso' ? -12 : -180,
           max: item.slot == 'torso' ? 12 : 180,
           divisions: item.slot == 'torso' ? 24 : 72,
           label: '${current.rotation.round()}°',
-          onChanged: (angle) => _updateLayout(item!, _AccessoryLayout(
+          onChanged: (angle) => _updateLayout(item, _AccessoryLayout(
             current.x, current.y, current.size, angle)),
           onChangeEnd: (_) => _saveLayouts(),
         )),
@@ -864,13 +762,22 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         IconButton(
           tooltip: 'Restablecer giro',
           onPressed: () {
-            _updateLayout(item!, _AccessoryLayout(
+            _updateLayout(item, _AccessoryLayout(
               current.x, current.y, current.size, 0));
             _saveLayouts();
           },
           icon: const Icon(Icons.restart_alt_rounded, size: 19),
         ),
       ]),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          key: const ValueKey('wardrobe-reset-accessory-layout'),
+          onPressed: () => _resetAccessoryPosition(itemId),
+          icon: const Icon(Icons.settings_backup_restore_rounded, size: 17),
+          label: const Text('Restablecer posición y tamaño'),
+        ),
+      ),
     ]);
   }
 
