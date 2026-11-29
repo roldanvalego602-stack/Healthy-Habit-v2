@@ -108,3 +108,12 @@
 - `firebase emulators:exec --project demo-healthy-habit --config firebase.emulator.json --only firestore "node --test tools/firestore-tests/beta_rules.test.mjs"`: el emulador inició, pero el archivo de pruebas falló **antes de ejecutar casos** por `SyntaxError: missing ) after argument list` en línea 127 (`assertFails(getDoc(...))`).
 - Corregido el paréntesis faltante en `tools/firestore-tests/beta_rules.test.mjs`; commit `daf4641b` en main. **Pendiente:** actualizar localmente y repetir exclusivamente el test del emulador. No afirmar que las reglas ya están aprobadas hasta conocer el resultado.
 - Se conservaron intactas las modificaciones locales a recursos Android, `google-services.json`, archivos generados, `functions/.gitignore` y `pubspec.lock`. El PDF local no debe añadirse al repositorio. No desplegar a Firebase.
+
+## Validación final del emulador recibida — 2026-11-29
+
+- El propietario actualizó la única carpeta local mediante fast-forward hasta `1b2e0908` y ejecutó el emulador Firestore con proyecto aislado `demo-healthy-habit`.
+- Resultado confirmado: **11/11 tests de reglas beta aprobados, 0 fallos, exit code 0**. La prueba específica de visibilidad e inmutabilidad del expositor aprobó.
+- Sumado a las verificaciones del mismo ciclo: **607/607 Flutter**, **220/220 Functions**, **11/11 reglas Firestore** (838 pruebas individuales aprobadas). `flutter analyze --no-fatal-infos lib`: 7 observaciones informativas, sin errores ni advertencias.
+- Los mensajes `PERMISSION_DENIED` del emulador corresponden a casos negativos deliberados y no representan fallos de la suite.
+- **Alcance:** esto valida `firestore.beta.rules` en el entorno demo, no certifica que las reglas activas en producción sean idénticas; Firebase real no fue modificado.
+- **Pendientes antes del despliegue:** confirmar reglas realmente activas en Firebase, construir/probar APK release en Android, verificar expositor entre cuentas con tres niveles de visibilidad y retiro de hábitos históricos con datos reales autorizados, y definir despliegue coordinado de reglas/funciones. Sin autorización expresa, mantener beta general cerrada y no desplegar.
