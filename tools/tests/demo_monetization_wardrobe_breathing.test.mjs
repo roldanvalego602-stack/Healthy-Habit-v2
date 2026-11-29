@@ -12,6 +12,7 @@ const profile = read('lib/páginas/perfil/profile_screen.dart');
 const chatbot = read('lib/páginas/chatbot/nutrichat.dart');
 const chatAvatar = read('lib/páginas/chatbot/mr_healthy_chat_avatar.dart');
 const shelf = read('lib/páginas/tienda/healthy_achievement_display.dart');
+const outfit = read('lib/páginas/tienda/healthy_mascot_outfit.dart');
 
 test('monetización es únicamente exhibición sin dinero ni economía real', () => {
   assert.match(shop, /const SeasonPassPreviewScreen\(\)/);
@@ -60,6 +61,19 @@ test('armario permite cifras exactas, y títulos bloqueados no se seleccionan', 
   assert.match(wardrobe, /_safeLayout\(/);
   assert.match(titles, /festival_participant_2026/);
   assert.match(titles, /racha_7/);
+});
+
+test('sudadera mantiene rostro visible en armario, perfil y chat', () => {
+  assert.match(outfit, /class HealthyHoodieOverlay/);
+  assert.match(outfit, /ClipOval/);
+  assert.match(outfit, /assets\\/mascot\\/healthy\\.png/);
+  assert.match(outfit, /id == 'leaf_hoodie'/);
+  assert.match(wardrobe, /HealthyHoodieOverlay\\(size: placement\\.size\\)/);
+  assert.match(mascot, /HealthyHoodieOverlay\\(/);
+  assert.match(wardrobe, /armario-compact-scroll/);
+  assert.match(wardrobe, /armario-perfil-scroll/);
+  assert.match(wardrobe, /_slotScroller/);
+  assert.doesNotMatch(wardrobe, /height: 580/);
 });
 
 test('Mr Healthy muestra pensamiento animado y espera acotada', () => {
