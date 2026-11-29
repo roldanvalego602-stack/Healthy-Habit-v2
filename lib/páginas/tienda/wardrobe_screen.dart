@@ -113,6 +113,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   String? _busy;
   bool _layoutEditor = false;
   final Map<String, _AccessoryLayout> _layouts = {};
+  final ScrollController _slotScroller = ScrollController();
   static const _layoutPrefix = 'hh_wardrobe_layout_v1_';
 
   @override
@@ -122,6 +123,22 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       _slot = widget.initialSlot;
     }
     _loadLayouts();
+  }
+
+  @override
+  void dispose() {
+    _slotScroller.dispose();
+    super.dispose();
+  }
+
+  void _focusSlot(int index) {
+    if (!_slotScroller.hasClients) return;
+    final max = _slotScroller.position.maxScrollExtent;
+    _slotScroller.animateTo(
+      (index * 80.0).clamp(0.0, max).toDouble(),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   Future<void> _loadLayouts() async {
@@ -228,6 +245,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       _slot = profile ? 'perfil_avatar' : 'cabeza';
       _layoutEditor = false;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _slotScroller.hasClients) {
+        _slotScroller.jumpTo(0);
+      }
+    });
   }
 
   void _selectUfoMode() {
@@ -237,6 +259,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       _ufoMode = true;
       _slot = 'ufo_skin';
       _layoutEditor = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _slotScroller.hasClients) {
+        _slotScroller.jumpTo(0);
+      }
     });
   }
 
@@ -982,6 +1009,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       height: 65,
       child: ListView.separated(
         key: const Key('armario-ranuras'),
+        controller: _slotScroller,
+        padding: const EdgeInsets.symmetric(horizontal: 5),
         scrollDirection: Axis.horizontal,
         itemCount: slots.length,
         separatorBuilder: (_, __) => const SizedBox(width: 6),
@@ -991,7 +1020,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           return InkWell(
             key: ValueKey('armario-ranura-${slot.id}'),
             borderRadius: BorderRadius.circular(15),
-            onTap: () => setState(() => _slot = slot.id),
+            onTap: () {
+              setState(() {
+                _slot = slot.id;
+                _layoutEditor = false;
+              });
+              _focusSlot(index);
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
               width: 74,
