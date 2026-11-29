@@ -124,7 +124,7 @@ test('beta: el expositor del servidor respeta visibilidad y es inmutable', async
   const shelf = 'public_profiles/alice/achievement_shelf/current';
   await assertSucceeds(getDoc(ref(as('alice'), shelf)));
   await assertFails(getDoc(ref(as('bob'), shelf)));
-  await assertFails(getDoc(ref(env.unauthenticatedContext().firestore(), shelf));
+  await assertFails(getDoc(ref(env.unauthenticatedContext().firestore(), shelf)));
   await assertFails(setDoc(ref(as('alice'), shelf), {badgeIds: ['nivel_5']}));
   await assertFails(deleteDoc(ref(as('alice'), shelf)));
 
