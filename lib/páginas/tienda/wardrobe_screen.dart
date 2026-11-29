@@ -342,7 +342,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     const SizedBox(height: 12),
                     Container(
                       key: const Key('armario-escenario-perfil-scroll'),
-                      height: 580,
+                      // La altura la determina el contenido para soportar
+                      // teléfonos angostos, fuentes grandes y títulos largos.
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -660,7 +661,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           ),
           child: Transform.rotate(
             angle: placement.rotation * 3.141592653589793 / 180,
-            child: ShopItemArtwork(item: item, size: placement.size),
+            child: item.id == 'leaf_hoodie'
+                ? HealthyHoodieOverlay(size: placement.size)
+                : ShopItemArtwork(item: item, size: placement.size),
           ),
         ),
       ),
