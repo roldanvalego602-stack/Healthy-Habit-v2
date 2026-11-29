@@ -74,10 +74,19 @@ async function cancelLegacyHabit({db, uid, data}) {
       status: "cancelled", cancelledAt: FieldValue.serverTimestamp(),
       cancellationPenalty: 0,
     });
-    tx.update(habitRef, {
-      latestStatus: "cancelled", lastStatus: "cancelled",
-      updatedAt: FieldValue.serverTimestamp(),
-    });
+    // Un documento heredado puede carecer de punteros de intento.
+    // En ese caso la pantalla deja de mostrarlo por el estado del
+    // intento, pero NO se falsifica el resumen del hábito.
+    // Solo actualizar el resumen cuando AMBOS punteros coincidan.
+    if (entry.latestAttemptId === ids.attemptId &&
+        entry.lastAttemptId === ids.attemptId &&
+        entry.latestStatus === "inProgress" &&
+        entry.lastStatus === "inProgress") {
+      tx.update(habitRef, {
+        latestStatus: "cancelled", lastStatus: "cancelled",
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
     tx.create(receiptRef, {
       habitId: ids.habitId, attemptId: ids.attemptId,
       createdAt: FieldValue.serverTimestamp(),
