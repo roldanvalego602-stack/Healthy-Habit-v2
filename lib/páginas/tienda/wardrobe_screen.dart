@@ -326,6 +326,60 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           stream: ShopService.instance.watch(),
           builder: (context, snapshot) {
             final state = snapshot.data;
+            if (_profileMode && !_ufoMode) {
+              // El perfil dispone de altura suficiente y el contenido completo
+              // se desplaza en lugar de recortar el avatar y sus distintivos.
+              return SingleChildScrollView(
+                key: const ValueKey('armario-perfil-scroll'),
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _header(state),
+                    const SizedBox(height: 8),
+                    _modeSelector(),
+                    const SizedBox(height: 12),
+                    Container(
+                      key: const Key('armario-escenario-perfil-scroll'),
+                      height: 415,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: HealthyAdaptive.isDark
+                              ? const [Color(0xFF21443F), Color(0xFF152B32)]
+                              : const [Color(0xFFE6F6ED), Color(0xFFD2EBE2)],
+                        ),
+                        borderRadius: BorderRadius.circular(26),
+                      ),
+                      child: _profileStage(state),
+                    ),
+                    const SizedBox(height: 16),
+                    _sectionTitle(slots, state),
+                    const SizedBox(height: 10),
+                    _slotBar(slots),
+                    const SizedBox(height: 12),
+                    Container(
+                      key: const Key('armario-inventario-scroll'),
+                      height: 360,
+                      decoration: BoxDecoration(
+                        color: HealthyAdaptive.surface,
+                        border: Border.all(color: HealthyAdaptive.border),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: state == null
+                          ? Center(child: snapshot.hasError
+                              ? const Icon(Icons.cloud_off_rounded)
+                              : const HealthyLoadingView(compact: true))
+                          : _itemGrid(state),
+                    ),
+                    const SizedBox(height: 12),
+                    _footer(),
+                  ],
+                ),
+              );
+            }
             return Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
               child: Column(
@@ -821,98 +875,94 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     final avatar = equipped['perfil_avatar'] ?? 'foto';
     final frame = HealthyCosmetics.assetFor(equipped['perfil_marco'] ?? '');
     final hasExhibitor = equipped['perfil_expositor'] == 'achievement_display';
-    return LayoutBuilder(builder: (context, constraints) {
-      final width = constraints.maxWidth;
-      final avatarSize = (constraints.maxHeight * .32).clamp(48.0, 86.0);
-      return Stack(
-        key: const ValueKey('escenario-perfil'),
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Positioned(
-            top: 12, left: 14,
-            child: Text('VISTA PREVIA DEL PERFIL',
-              style: TextStyle(color: _ink, fontSize: 10,
-                letterSpacing: 1, fontWeight: FontWeight.w900)),
-          ),
-          Positioned(
-            top: 34, left: 12, right: 12,
-            child: SizedBox(
-              width: width - 24,
-              child: ProfileBanner(
-                bannerStyle: banner,
-                label: 'MI PERFIL',
-                fallbackColors: const [
-                  Color(0xFF174D4B), Color(0xFF498A75)],
-              ),
+          Text('VISTA PREVIA DEL PERFIL',
+            style: TextStyle(color: _ink, fontSize: 11,
+              letterSpacing: 1, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: ProfileBanner(
+              bannerStyle: banner,
+              label: 'MI PERFIL',
+              fallbackColors: const [
+                Color(0xFF174D4B), Color(0xFF498A75)],
             ),
           ),
-          if (hasExhibitor)
-            Positioned(
-              left: 12, bottom: 10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9, vertical: 6),
-                decoration: BoxDecoration(
-                  color: HealthyAdaptive.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD5A33E)),
-                ),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.workspace_premium_rounded,
-                    size: 15, color: Color(0xFFD5A33E)),
-                  SizedBox(width: 4),
-                  Text('Expositor', style: TextStyle(
-                    fontSize: 10, fontWeight: FontWeight.w800)),
-                ]),
-              ),
+          const SizedBox(height: 12),
+          Center(
+            child: HealthyFramedAvatar(
+              size: 98,
+              photoUrl: FirebaseAuth.instance.currentUser?.photoURL,
+              preset: avatar,
+              frameAsset: frame,
+              backgroundColor: HealthyAdaptive.surface,
+              borderColor: HealthyAdaptive.accent,
+              frameOverflow: 9,
             ),
-          Positioned(
-            right: 12, bottom: 12,
-            child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              stream: FirebaseAuth.instance.currentUser == null
-                  ? const Stream.empty()
-                  : FirebaseFirestore.instanceFor(
-                      app: Firebase.app(), databaseId: 'default',
-                    ).collection('users')
-                        .doc(FirebaseAuth.instance.currentUser!.uid).snapshots(),
-              builder: (context, snapshot) {
-                final title = snapshot.data?.data()?['profileTitle']?.toString()
-                    ?? 'Semilla saludable';
-                return Container(
-                  constraints: BoxConstraints(maxWidth: width * .54),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: HealthyAdaptive.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: HealthyAdaptive.accent),
-                  ),
-                  child: Text('✦ $title', maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10,
+          ),
+          const Spacer(),
+          StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: uid == null ? const Stream.empty()
+                : FirebaseFirestore.instanceFor(
+                    app: Firebase.app(), databaseId: 'default',
+                  ).collection('users').doc(uid).snapshots(),
+            builder: (context, snapshot) {
+              final title = snapshot.data?.data()?['profileTitle']?.toString()
+                  ?? 'Semilla saludable';
+              return Column(
+                children: [
+                  if (hasExhibitor) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: HealthyAdaptive.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFD5A33E)),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.workspace_premium_rounded,
+                            size: 16, color: Color(0xFFD5A33E)),
+                          SizedBox(width: 6),
+                          Text('Expositor de logros equipado',
+                            style: TextStyle(fontSize: 11,
+                              fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                  ],
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: HealthyAdaptive.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: HealthyAdaptive.accent),
+                    ),
+                    child: Text('✦ $title', maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12,
                         fontWeight: FontWeight.w800, color: _ink)),
-                );
-              },
-            ),
-          ),
-          Positioned(
-            bottom: 9,
-            left: 0, right: 0,
-            child: Center(
-              child: HealthyFramedAvatar(
-                size: avatarSize,
-                photoUrl: FirebaseAuth.instance.currentUser?.photoURL,
-                preset: avatar,
-                frameAsset: frame,
-                backgroundColor: HealthyAdaptive.surface,
-                borderColor: HealthyAdaptive.accent,
-                frameOverflow: 9,
-              ),
-            ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
-      );
-    });
+      ),
+    );
   }
 
   Widget _sectionTitle(List<WardrobeSlot> slots, ShopState? state) {
