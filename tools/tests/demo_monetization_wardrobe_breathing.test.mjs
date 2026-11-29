@@ -32,8 +32,8 @@ test('el armario conserva y gira accesorios, y centraliza títulos de perfil', (
   assert.match(wardrobe, /Transform\.rotate\(/);
   assert.match(wardrobe, /wardrobe-accessory-rotation/);
   assert.match(wardrobe, /perfil_titulo/);
-  assert.match(wardrobe, /'profileTitle': title\\.name/);
-  assert.match(wardrobe, /httpsCallable\\('selectProfileTitleBeta'\\)/);
+  assert.match(wardrobe, /'profileTitle': title\.name/);
+  assert.match(wardrobe, /httpsCallable\('selectProfileTitleBeta'\)/);
   assert.match(wardrobe, /wardrobe-title-collection/);
   assert.doesNotMatch(profile, /_showCustomization\(/);
   assert.match(shelf, /class HealthyAchievementDisplay/);
@@ -56,8 +56,8 @@ test('armario permite cifras exactas, y títulos bloqueados no se seleccionan', 
   assert.match(wardrobe, /wardrobe-edit-rotation-number/);
   assert.match(wardrobe, /double\.tryParse\(draft\.trim\(\)\)/);
   assert.match(wardrobe, /parsed < min \|\| parsed > max/);
-  assert.match(wardrobe, /title\\.available\\(level, const <String>\\{\\}\\)/);
-  assert.match(wardrobe, /_safeLayout\\(/);
+  assert.match(wardrobe, /title\.available\(level, const <String>\{\}\)/);
+  assert.match(wardrobe, /_safeLayout\(/);
   assert.match(titles, /festival_participant_2026/);
   assert.match(titles, /racha_7/);
 });
