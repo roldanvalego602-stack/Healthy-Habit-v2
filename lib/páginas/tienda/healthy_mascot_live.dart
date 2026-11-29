@@ -54,8 +54,19 @@ class HealthyMascotLive extends StatelessWidget {
           rotation < -180 || rotation > 180) {
         continue;
       }
+      // Alineación idéntica a Armario: nunca restaurar una sudadera
+      // histórica sobre el rostro aunque tenga coordenadas previas.
+      final item = shopItemById(id);
+      final isTorso = item?.slot == 'torso';
+      final safeSize = isTorso ? scale.clamp(90.0, 135.0) : scale;
+      final safeX = isTorso ? x.clamp(64.0, 104.0) : x;
+      final safeY = isTorso ? y.clamp(128.0, 145.0) : y;
+      final safeRotation = isTorso
+          ? rotation.clamp(-12.0, 12.0) : rotation;
       custom[id] = {
-        'x': x, 'y': y, 'size': scale, 'rotation': rotation,
+        'x': safeX.clamp(0.0, 280.0 - safeSize),
+        'y': safeY.clamp(0.0, 275.0 - safeSize),
+        'size': safeSize, 'rotation': safeRotation,
       };
     }
     final defaultOutfit = {
@@ -81,10 +92,13 @@ class HealthyMascotLive extends StatelessWidget {
               child: Transform.rotate(
                 angle: custom[entry.value]!['rotation']! *
                     3.141592653589793 / 180,
-                child: ShopItemArtwork(
-                  item: shopItemById(entry.value)!,
-                  size: custom[entry.value]!['size']!,
-                ),
+                child: entry.value == 'leaf_hoodie'
+                    ? HealthyHoodieOverlay(
+                        size: custom[entry.value]!['size']!)
+                    : ShopItemArtwork(
+                        item: shopItemById(entry.value)!,
+                        size: custom[entry.value]!['size']!,
+                      ),
               ),
             ),
       ]),
