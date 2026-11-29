@@ -141,3 +141,22 @@ Cambios preparados únicamente en `main`:
 - Commits: `8770320d`, `adc6feb9`, `19b1efa0`.
 - **Sin ejecución local de Flutter desde este entorno**. Antes de dar estas correcciones por aprobadas: `flutter analyze --no-fatal-infos lib`, `flutter test`, compilar APK release y probar en el Android usado para las capturas. Las 838 pruebas previas NO cubren estos commits nuevos.
 - No desplegar nuevas funciones/reglas sin consentimiento explícito y plan coordinado; la beta general continúa cerrada.
+
+## Nueva revisión solicitada — Android continuaba mostrando la versión anterior
+
+**Diagnóstico del registro aportado por el propietario:** se ejecutaron `git fetch`, `git merge --ff-only`, `flutter analyze` (7 infos) y `flutter test` (607 tests aprobados) y luego `adb install -r build/app/outputs/flutter-apk/app-release.apk`. **No hay un `flutter build apk --release` entre la actualización y la instalación**, por lo que el APK instalado era el previamente generado. Un `git pull` no recompila binarios ni los actualiza en Android.
+
+Cambios preparados únicamente en `main`:
+- `notifications_screen.dart` y `configuracion_screen.dart`: se retiran los botones «Enviar aviso de prueba» y «Probar aviso programado (+2 min)», además de la tarjeta instructiva de pruebas; siguen disponibles los ajustes y la reprogramación real de recordatorios.
+- `wardrobe_screen.dart`: previsualización de Perfil con lienzo vertical amplio (580 px) y desplazamiento, banner y avatar separados, título y `HealthyAchievementDisplay` **reales debajo**, sin colocar las distinciones a los costados. La selección sigue siendo de hasta tres insignias.
+- `registrar_habito_screen.dart`: mensajes ordinarios por `HealthyNotice` (SnackBar fijo), veredicto de asociación fotográfica y texto remoto más explícitos. Cuando la evidencia privada está desactivada, se permite **análisis exclusivamente local** de la foto; si se intenta registrar, el usuario debe consentir expresamente que se registre **sin adjuntarla** o cancelar. No hay degradación silenciosa, XP adicional ni falsa acreditación del cumplimiento.
+- `healthy_local_vision_panel.dart`: identifica resultado visual compatible / sin coincidencia suficiente y recuerda explícitamente que eso no verifica una actividad real.
+- `inicio.dart`: distingue `NOT_FOUND` del servicio de inscripción (backend no desplegado) de una cuenta realmente no autorizada; no indica falsamente «código incorrecto» cuando el servicio falta.
+- `healthy_celebration.dart` sigue usando `SnackBarBehavior.fixed` para notificaciones comunes; esta modificación **solo será visible al instalar un APK recompilado con el HEAD nuevo**.
+- Commits de esta etapa: `398a1955`, `31ca4a5c`, `2dc20f8`, `592aed71`, `c0f0e689`, `91aac246`, `ed3f83d9`, `e8e34bff`.
+
+**Limitaciones y bloqueos reales:**
+- `setAchievementShelfBeta` y el servicio `enrollBetaTester` no se encuentran desplegados; los cambios Flutter no pueden guardar la elección ni entregar plazas por sí solos.
+- El código de invitación se compara con el hash privado `HH_BETA_INVITE_HASH` en un entorno ignorado; **el código en texto claro no está disponible en Git y no debe inventarse ni publicarse**.
+- El APK previo tenía `HH_BETA_HABITS_CLIENT=true` pero **no** `HH_BETA_EVIDENCE_CLIENT=true` ni `HH_BETA_VISION_CLIENT=true`. Las funciones de evidencia, conservación y purga requieren su propio gate de seguridad y auditoría, por lo que no se activan arbitrariamente.
+- **No hubo despliegues ni validación Flutter sobre estos commits en esta sesión.** Antes de aprobar: volver a ejecutar `flutter analyze --no-fatal-infos lib`, `flutter test`, `npm --prefix functions test` y el emulador; recompilar `flutter build apk --release --dart-define=HH_BETA_HABITS_CLIENT=true` y solo entonces reinstalar el APK **nuevo**. Respetar cambios locales; no añadir documentos privados al repositorio.
