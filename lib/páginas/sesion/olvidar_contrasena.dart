@@ -3,14 +3,22 @@ import '../../tema/healthy_theme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  const ForgotPasswordScreen({super.key, this.initialEmail = ''});
+
+  final String initialEmail;
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  final TextEditingController _emailController = TextEditingController();
+  late final TextEditingController _emailController;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail);
+  }
 
   static const Color green = Color(0xFF10B981);
   static const Color greenLight = Color(0xFFE6F7F0);
@@ -20,6 +28,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Color get borderCard => HealthyAdaptive.border;
 
   bool _enviando = false;
+  bool _enviado = false;
 
   Future<void> _submit() async {
     final email = _emailController.text.trim();
@@ -36,10 +45,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
       if (!mounted) return;
 
-      _mostrarMensaje(
-        'Si existe una cuenta asociada, recibirás instrucciones para restablecer la contraseña.',
-        color: green,
-      );
+      setState(() => _enviado = true);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
@@ -145,7 +151,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                   const SizedBox(height: 28),
                   Text(
-                    '¿Olvidaste tu contraseña?',
+                    'Recupera tu cuenta',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 24,
@@ -157,7 +163,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
-                      'No pasa nada. Ingresa el correo asociado a tu cuenta y te enviaremos instrucciones para recuperarla.',
+                      'Mr. Healthy está contigo. Ingresa el correo de tu cuenta y te enviaremos un enlace seguro para crear una nueva contraseña.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -181,7 +187,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: HealthyAdaptive.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: borderCard, width: 1),
                     ),
@@ -189,7 +195,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
-                      enabled: !_enviando,
+                      enabled: !_enviando && !_enviado,
                       style: TextStyle(color: navy, fontSize: 14),
                       decoration: const InputDecoration(
                         hintText: 'nombre@correo.com',
@@ -208,9 +214,63 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           horizontal: 16,
                         ),
                       ),
-                      onSubmitted: (_) => _enviando ? null : _submit(),
+                      onSubmitted: (_) {
+                        if (!_enviando && !_enviado) _submit();
+                      },
                     ),
                   ),
+                  if (_enviado) ...[
+                    const SizedBox(height: 24),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: HealthyAdaptive.surface,
+                        border: Border.all(color: borderCard),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.mark_email_read_outlined, color: green),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Solicitud recibida',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Si existe una cuenta asociada a este correo, '
+                            'recibirás un enlace para crear una nueva contraseña. '
+                            'Revisa también la carpeta de spam.',
+                            style: TextStyle(color: textMuted, height: 1.5),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'El enlace abre la página segura de Firebase para '
+                            'restablecer la contraseña. Nunca compartas ese enlace.',
+                            style: TextStyle(color: textMuted, height: 1.4),
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton.icon(
+                            onPressed: () => setState(() => _enviado = false),
+                            icon: const Icon(Icons.edit_outlined),
+                            label: const Text('Usar otro correo o reenviar'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (!_enviado) ...[
                   const SizedBox(height: 28),
                   SizedBox(
                     width: double.infinity,
@@ -245,6 +305,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                     ),
                   ),
+                  ],
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
