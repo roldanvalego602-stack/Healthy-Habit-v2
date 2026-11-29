@@ -133,7 +133,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       for (final entry in decoded.entries) {
         if (entry.key is! String || shopItemById(entry.key) == null) continue;
         try {
-          loaded[entry.key as String] = _AccessoryLayout.fromJson(entry.value);
+          final item = shopItemById(entry.key as String);
+          if (item?.slot == null) continue;
+          loaded[entry.key as String] = _safeLayout(
+            item!.slot!, _AccessoryLayout.fromJson(entry.value));
         } catch (_) {
           // No usar posiciones que estén fuera del escenario.
         }
@@ -172,17 +175,34 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     };
   }
 
+  /// Las prendas de torso deben permanecer sobre el cuerpo, nunca tapar
+  /// por completo la cara de Mr. Healthy aunque haya ajustes guardados.
+  static _AccessoryLayout _safeLayout(
+      String slot, _AccessoryLayout original) {
+    final size = slot == 'torso'
+        ? original.size.clamp(90.0, 135.0)
+        : original.size.clamp(30.0, 250.0);
+    final maxX = 280.0 - size;
+    final maxY = 275.0 - size;
+    final left = slot == 'torso'
+        ? original.x.clamp(64.0, maxX < 104 ? maxX : 104.0)
+        : original.x.clamp(0.0, maxX);
+    final top = slot == 'torso'
+        ? original.y.clamp(128.0, maxY < 145 ? maxY : 145.0)
+        : original.y.clamp(0.0, maxY);
+    final rotation = slot == 'torso'
+        ? original.rotation.clamp(-12.0, 12.0)
+        : original.rotation.clamp(-180.0, 180.0);
+    return _AccessoryLayout(left, top, size, rotation);
+  }
+
   bool get _editableSlot => !_profileMode && !_ufoMode &&
       _slot != 'skin' && _slot != 'aura';
 
   void _updateLayout(ShopItem item, _AccessoryLayout layout) {
-    final size = layout.size.clamp(30.0, 250.0);
+    if (item.slot == null) return;
     setState(() {
-      _layouts[item.id] = _AccessoryLayout(
-        layout.x.clamp(0.0, 280.0 - size),
-        layout.y.clamp(0.0, 275.0 - size),
-        size, layout.rotation.clamp(-180.0, 180.0),
-      );
+      _layouts[item.id] = _safeLayout(item.slot!, layout);
     });
   }
 
@@ -661,7 +681,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   Widget _positionedAccessory(String slot, String itemId) {
     final item = shopItemById(itemId);
     if (item == null) return const SizedBox.shrink();
-    final placement = _layouts[itemId] ?? _defaultLayout(slot);
+    final placement = _safeLayout(slot,
+      _layouts[itemId] ?? _defaultLayout(slot));
     final editable = _layoutEditor && slot == _slot;
     return Positioned(
       left: placement.x, top: placement.y,
@@ -709,8 +730,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         builder: (dialogContext, setDialogState) {
           void apply() {
             final parsed = double.tryParse(draft.trim());
-            final min = rotation ? -180.0 : 30.0;
-            final max = rotation ? 180.0 : 250.0;
+            final torso = item!.slot == 'torso';
+            final min = rotation ? (torso ? -12.0 : -180.0)
+                : (torso ? 90.0 : 30.0);
+            final max = rotation ? (torso ? 12.0 : 180.0)
+                : (torso ? 135.0 : 250.0);
             if (parsed == null || !parsed.isFinite ||
                 parsed < min || parsed > max) {
               setDialogState(() => error = 'Valor fuera de rango');
@@ -780,6 +804,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     if (item?.slot == null) return const SizedBox.shrink();
     final current = _layouts[itemId] ?? _defaultLayout(item!.slot!);
     return Column(mainAxisSize: MainAxisSize.min, children: [
+      if (item!.slot == 'torso')
+        const Padding(
+          padding: EdgeInsets.only(bottom: 2),
+          child: Text('La prenda se ajusta al cuerpo para dejar visible '
+              'el rostro.', style: TextStyle(fontSize: 10)),
+        ),
       Row(children: [
         const Icon(Icons.open_with_rounded, size: 17),
         const SizedBox(width: 5),
@@ -788,8 +818,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         const Icon(Icons.zoom_out_rounded, size: 17),
         Expanded(flex: 3, child: Slider(
           key: const ValueKey('wardrobe-accessory-scale'),
-          value: current.size.clamp(30.0, 250.0),
-          min: 30, max: 250,
+          value: current.size.clamp(
+              item!.slot == 'torso' ? 90.0 : 30.0,
+              item.slot == 'torso' ? 135.0 : 250.0),
+          min: item.slot == 'torso' ? 90 : 30,
+          max: item.slot == 'torso' ? 135 : 250,
           onChanged: (size) => _updateLayout(item!, _AccessoryLayout(
             current.x, current.y, size, current.rotation)),
           onChangeEnd: (_) => _saveLayouts(),
@@ -807,8 +840,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         const Text('Girar', style: TextStyle(fontSize: 11)),
         Expanded(child: Slider(
           key: const ValueKey('wardrobe-accessory-rotation'),
-          value: current.rotation.clamp(-180.0, 180.0),
-          min: -180, max: 180, divisions: 72,
+          value: current.rotation.clamp(
+              item!.slot == 'torso' ? -12.0 : -180.0,
+              item.slot == 'torso' ? 12.0 : 180.0),
+          min: item.slot == 'torso' ? -12 : -180,
+          max: item.slot == 'torso' ? 12 : 180,
+          divisions: item.slot == 'torso' ? 24 : 72,
           label: '${current.rotation.round()}°',
           onChanged: (angle) => _updateLayout(item!, _AccessoryLayout(
             current.x, current.y, current.size, angle)),
@@ -1175,6 +1212,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _resetAccessoryPosition(String itemId) async {
+    setState(() => _layouts.remove(itemId));
+    await _saveLayouts();
+    _message('Accesorio ajustado a su posición original.');
   }
 
   Widget _footer() => SizedBox(
