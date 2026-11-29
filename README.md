@@ -1,5 +1,19 @@
 # Healthy Habit
 
+## Instrucción obligatoria de trabajo: una sola base
+
+**«No se crean variantes, ramas o carpetas, todo se trabaja en la main o base».**
+
+Esta instrucción es permanente para cualquier asistencia, programación, revisión o cambio futuro de Healthy Habit. **Leerla y respetarla antes de modificar el proyecto o proporcionar comandos Git.**
+
+- Única rama de desarrollo y destino de commits: `main`, en el repositorio original `roldanvalego602-stack/Healthy-Habit-v2`.
+- Única carpeta de trabajo local del proyecto: `~/Documentos/Integradora/Healthy-Habit`, donde el usuario ya tiene asignada `main`. No proponer `Healthy-Habit-tienda`, clones, worktrees, carpetas `feature`, duplicados `-beta` ni proyectos paralelos.
+- **No crear ramas, variantes de la aplicación ni directorios nuevos** para incorporar funcionalidades. Extender los archivos y directorios existentes; si hay que añadir un archivo indispensable, colocarlo dentro de un directorio del proyecto que ya exista.
+- No recomendar `git switch main` desde un worktree alternativo si `main` está abierta en el directorio original: trabajar desde el directorio original y ejecutar allí `git pull --ff-only origin main`, siempre después de comprobar `git status`.
+- No borrar datos, cambios sin confirmar ni worktrees sin revisión y autorización. No forzar `reset --hard`, `clean -fd` ni `git worktree remove --force`.
+- Para ejecutar Flutter usar el SDK aprobado del proyecto (`.fvmrc`: Flutter 3.38.0). Instalar o actualizar herramientas **no significa** crear una copia de Healthy Habit.
+- Configuración de pruebas y reglas de seguridad existentes no autoriza nuevas variantes o duplicados; no desplegar cambios de Firebase real sin confirmación.
+
 Aplicación Flutter de seguimiento de hábitos saludables, gamificación y personalización, desarrollada como proyecto universitario.
 
 ## Seguimiento del proyecto

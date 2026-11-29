@@ -35,7 +35,7 @@ import 'estadisticas/daily_streak_screen.dart';
 import '../servicios/daily_streak_display.dart';
 import '../servicios/streak_notice_policy.dart';
 import '../servicios/healthy_reminders_service.dart';
-import 'onboarding/healthy_interests_onboarding.dart';
+import 'healthy_interests_onboarding.dart';
 import '../tema/healthy_streak_art.dart';
 
 // Firebase se inicializa realmente en lib/main.dart.
