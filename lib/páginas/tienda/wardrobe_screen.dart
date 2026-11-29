@@ -340,6 +340,46 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     }
   }
 
+  Future<void> _equipTitleInline(HealthyProfileTitle title) async {
+    if (_busy != null) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    setState(() => _busy = 'perfil_titulo');
+    try {
+      final db = FirebaseFirestore.instanceFor(
+        app: Firebase.app(), databaseId: 'default',
+      );
+      final doc = await db.collection('users').doc(uid).get();
+      final level = (doc.data()?['level'] as num?)?.toInt() ?? 1;
+      if (!title.available(level, const <String>{})) {
+        _message('Este título aún no está desbloqueado.');
+        return;
+      }
+      if (BetaHabitGateway.enabled) {
+        await FirebaseFunctions.instanceFor(
+          app: Firebase.app(), region: 'us-central1',
+        ).httpsCallable('selectProfileTitleBeta').call({
+          'titleId': title.id,
+        });
+      } else {
+        await db.collection('users').doc(uid).update({
+          'profileTitle': title.name,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      if (FirebaseAuth.instance.currentUser?.uid != uid) {
+        throw StateError('La sesión cambió.');
+      }
+      _message('✦ ${title.name} · Visible en tu perfil.');
+    } on FirebaseFunctionsException catch (e) {
+      _message(e.message ?? 'No se pudo equipar el título.');
+    } catch (_) {
+      _message('No se pudo equipar el título. Inténtalo de nuevo.');
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
   Future<void> _reset() async {
     if (_busy != null) return;
     setState(() => _busy = 'reset');
@@ -879,6 +919,36 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
               ),
             ),
           Positioned(
+            right: 12, bottom: 12,
+            child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: FirebaseAuth.instance.currentUser == null
+                  ? const Stream.empty()
+                  : FirebaseFirestore.instanceFor(
+                      app: Firebase.app(), databaseId: 'default',
+                    ).collection('users')
+                        .doc(FirebaseAuth.instance.currentUser!.uid).snapshots(),
+              builder: (context, snapshot) {
+                final title = snapshot.data?.data()?['profileTitle']?.toString()
+                    ?? 'Semilla saludable';
+                return Container(
+                  constraints: BoxConstraints(maxWidth: width * .54),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: HealthyAdaptive.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: HealthyAdaptive.accent),
+                  ),
+                  child: Text('✦ $title', maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10,
+                        fontWeight: FontWeight.w800, color: _ink)),
+                );
+              },
+            ),
+          ),
+          Positioned(
             bottom: 9,
             left: 0, right: 0,
             child: Center(
@@ -955,22 +1025,58 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   Widget _itemGrid(ShopState state) {
     if (_slot == 'perfil_titulo') {
-      return Center(child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.badge_outlined, size: 42),
-          const SizedBox(height: 10),
-          const Text('Colecciona títulos por nivel, logros y festivales.',
-            textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            key: const ValueKey('wardrobe-profile-title'),
-            onPressed: _changeProfileTitle,
-            icon: const Icon(Icons.edit_rounded),
-            label: const Text('Ver colección de títulos'),
-          ),
-        ]),
-      ));
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) {
+        return const Center(child: Text('Inicia sesión para ver tus títulos.'));
+      }
+      final db = FirebaseFirestore.instanceFor(
+        app: Firebase.app(), databaseId: 'default',
+      );
+      return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        stream: db.collection('users').doc(uid).snapshots(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final profile = snapshot.data!.data() ?? {};
+          final current = profile['profileTitle']?.toString() ??
+              'Semilla saludable';
+          final level = (profile['level'] as num?)?.toInt() ?? 1;
+          return ListView.builder(
+            key: const ValueKey('wardrobe-title-collection'),
+            padding: const EdgeInsets.all(8),
+            itemCount: HealthyProfileTitles.catalog.length,
+            itemBuilder: (context, i) {
+              final item = HealthyProfileTitles.catalog[i];
+              final enabled = item.available(level, const <String>{});
+              final selected = current == item.name;
+              return Card(
+                margin: const EdgeInsets.only(bottom: 6),
+                color: selected ? HealthyAdaptive.mint
+                    : HealthyAdaptive.surface,
+                child: ListTile(
+                  key: ValueKey('wardrobe-title-${item.id}'),
+                  leading: Icon(item.icon, color: enabled ? _accent : _muted),
+                  title: Text(item.name, maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: Text(selected ? 'Equipado · Visible en tu perfil'
+                      : enabled ? item.description
+                      : 'Bloqueado · ${item.description}',
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
+                  trailing: selected
+                      ? Icon(Icons.check_circle_rounded, color: _accent)
+                      : Icon(enabled ? Icons.chevron_right_rounded
+                          : Icons.lock_outline_rounded, color: _muted),
+                  enabled: enabled && _busy == null,
+                  onTap: enabled && _busy == null
+                      ? () => _equipTitleInline(item) : null,
+                ),
+              );
+            },
+          );
+        },
+      );
     }
     final items = wardrobeItemsForSlot(_slot, state: state);
     if (items.isEmpty) {
