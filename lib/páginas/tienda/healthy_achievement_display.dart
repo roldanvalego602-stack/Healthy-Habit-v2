@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../logros/logros_service.dart';
 
 /// Expositor visual real: piezas, peana y medallas, en vez de emoji genérico.
 /// La cantidad de medallas visibles es informativa; no concede logros.
@@ -8,10 +9,13 @@ class HealthyAchievementDisplay extends StatelessWidget {
     this.width = 240,
     this.height = 142,
     this.earned = 3,
+    this.badgeIds = const [],
   });
 
   final double width, height;
   final int earned;
+  /// Identificadores de insignias elegidas, no una cantidad ficticia.
+  final List<String> badgeIds;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -72,18 +76,21 @@ class HealthyAchievementDisplay extends StatelessWidget {
                     width: 52, height: 52,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: i < earned
+                      gradient: i < badgeIds.length
                         ? const RadialGradient(colors: [
                             Color(0xFFFFE8A4), Color(0xFFC99232)])
                         : const RadialGradient(colors: [
                             Color(0xFF789A8F), Color(0xFF45665B)]),
                       border: Border.all(color: const Color(0xFFFFE6B0),
-                        width: i < earned ? 2 : 1),
+                        width: i < badgeIds.length ? 2 : 1),
                     ),
                     child: Icon(
-                      [Icons.star_rounded, Icons.emoji_events_rounded,
-                        Icons.eco_rounded][i],
-                      color: i < earned ? const Color(0xFF73511F)
+                      i < badgeIds.length
+                          ? LogrosService.catalogo
+                              .where((def) => def.id == badgeIds[i])
+                              .firstOrNull?.icono ?? Icons.workspace_premium
+                          : Icons.add_rounded,
+                      color: i < badgeIds.length ? const Color(0xFF73511F)
                         : const Color(0xFFC8D4CE), size: 28,
                     ),
                   ),
