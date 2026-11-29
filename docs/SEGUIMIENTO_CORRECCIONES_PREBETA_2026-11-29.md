@@ -98,3 +98,13 @@
 - Se ampliaron las pruebas `tools/firestore-tests/beta_rules.test.mjs` para negar lecturas tras perder reciprocidad de amistad, negar lecturas tras cambiar a «Solo yo» aun con amistad recíproca, permitir al propietario consultar su propio expositor e impedir que un tercero falsifique insignias. Commit `dc0a7300`.
 - **Estado de ejecución:** este entorno tiene Node pero no Flutter ni acceso de red Git; las pruebas del emulador y Flutter aún no se han ejecutado contra el HEAD actualizado. No interpretar ausencia de checks GitHub como aprobación. Ejecutar las pruebas en la única carpeta local de trabajo antes de desplegar.
 - **Despliegue:** sigue prohibido en esta fase; la app actual instalada continúa siendo la referencia de estabilidad, pendiente confirmación local.
+
+## Validación recibida desde Linux Mint y corrección (2026-11-29)
+
+- El propietario actualizó la carpeta única mediante `git fetch origin main` y `git merge --ff-only origin/main`, sin conflictos, hasta `e86671b8`.
+- `flutter analyze --no-fatal-infos lib`: 0 errores, 0 warnings, 7 notas informativas de llaves en if.
+- `flutter test`: **607/607 aprobadas**.
+- `npm --prefix functions test`: **220/220 aprobadas**; incluye persistencia transaccional del expositor.
+- `firebase emulators:exec --project demo-healthy-habit --config firebase.emulator.json --only firestore "node --test tools/firestore-tests/beta_rules.test.mjs"`: el emulador inició, pero el archivo de pruebas falló **antes de ejecutar casos** por `SyntaxError: missing ) after argument list` en línea 127 (`assertFails(getDoc(...))`).
+- Corregido el paréntesis faltante en `tools/firestore-tests/beta_rules.test.mjs`; commit `daf4641b` en main. **Pendiente:** actualizar localmente y repetir exclusivamente el test del emulador. No afirmar que las reglas ya están aprobadas hasta conocer el resultado.
+- Se conservaron intactas las modificaciones locales a recursos Android, `google-services.json`, archivos generados, `functions/.gitignore` y `pubspec.lock`. El PDF local no debe añadirse al repositorio. No desplegar a Firebase.
