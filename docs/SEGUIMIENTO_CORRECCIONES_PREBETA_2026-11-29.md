@@ -90,3 +90,11 @@
 - **Sin comprobación local de Flutter ni del emulador en esta sesión**: ejecutar suites de tests/CI sobre el último HEAD, revisar en Android el perfil de otro usuario y la política de privacidad antes de cualquier despliegue.
 - **Compatibilidad:** los usuarios con una selección privada anterior no mostrarán su expositor público hasta que vuelvan a guardar su selección usando la nueva callable; no se migra ni publica datos históricos automáticamente.
 - **Requiere despliegue coordinado futuro:** reglas de lectura de `achievement_shelf` y callable actualizada antes de probar en cuenta autorizada. **No se autoriza publicar ni distribuir APK todavía.**
+
+## Auditoría de continuidad — privacidad del expositor y backend
+
+- Se verificó en `functions/index.js` que `setAchievementShelfBeta` y `cancelLegacyHabitBeta` exigen `enforceAppCheck: true` y `requireBetaHabitAccess(request)`.
+- Se revisó el estado actual de `functions/legacy_habit_cancellation.js`: opera exclusivamente sobre `users/{uid}`, no modifica `habitCoins` ni `xp`, conserva la historia y registra recibo idempotente. La validación contra documentos auténticos sigue pendiente.
+- Se ampliaron las pruebas `tools/firestore-tests/beta_rules.test.mjs` para negar lecturas tras perder reciprocidad de amistad, negar lecturas tras cambiar a «Solo yo» aun con amistad recíproca, permitir al propietario consultar su propio expositor e impedir que un tercero falsifique insignias. Commit `dc0a7300`.
+- **Estado de ejecución:** este entorno tiene Node pero no Flutter ni acceso de red Git; las pruebas del emulador y Flutter aún no se han ejecutado contra el HEAD actualizado. No interpretar ausencia de checks GitHub como aprobación. Ejecutar las pruebas en la única carpeta local de trabajo antes de desplegar.
+- **Despliegue:** sigue prohibido en esta fase; la app actual instalada continúa siendo la referencia de estabilidad, pendiente confirmación local.
