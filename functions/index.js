@@ -634,6 +634,27 @@ function officialHabitBetaAction(action) {
     }
   );
 }
+// Inscripción privada mediante código para un máximo de 20 participantes.
+// La función permanece cerrada hasta activar HH_BETA_ENROLLMENT_ENABLED.
+const {getAuth} = require("firebase-admin/auth");
+const {betaInvitationAction} = require("./beta_invitation_enrollment");
+exports.enrollBetaTester = onCall(
+  {region: "us-central1", enforceAppCheck: true, maxInstances: 3},
+  async (request) => {
+    try {
+      return await betaInvitationAction({request, db, auth: getAuth()});
+    } catch (error) {
+      if (error instanceof RegistrationPolicyError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      console.error("[beta-invitation] Error inesperado:", {
+        code: error?.code || "internal",
+      });
+      throw new HttpsError("internal", "No se pudo completar la inscripción.");
+    }
+  }
+);
+
 exports.activateOfficialHabitBeta = officialHabitBetaAction("activate");
 exports.cancelOfficialHabitBeta = officialHabitBetaAction("cancel");
 exports.registerOfficialHabitBeta = officialHabitBetaAction("register");
