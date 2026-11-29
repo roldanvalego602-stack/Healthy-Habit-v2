@@ -41,7 +41,7 @@ test("rechaza editar expositor sin tenerlo comprado y equipado", async () => {
   const db = {
     collection(name) {
       return {doc(id) {
-        return {id, collection() {return {doc() {return {}};};}};
+        return {id, collection() {return {doc() {return {};}};}};
       }};
     },
     async runTransaction(fn) {
