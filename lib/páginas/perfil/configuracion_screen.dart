@@ -11,7 +11,6 @@ import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_visual_mode.dart';
 import '../../servicios/healthy_reminders_service.dart';
 import 'healthy_feedback_screen.dart';
-import '../../servicios/healthy_personalization.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
 
 class SettingsScreen extends StatefulWidget {

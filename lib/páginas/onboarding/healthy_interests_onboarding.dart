@@ -64,7 +64,7 @@ class HealthyInterestsOnboarding {
                   ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: difficulty,
+                  initialValue: difficulty,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Dificultad que prefieres',
@@ -103,7 +103,9 @@ class HealthyInterestsOnboarding {
         'settings.dificultad': result.difficulty,
         'settings.interesesConfigurados': true,
       });
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Mr. Healthy adaptará las recomendaciones a tus intereses.'),
       ));

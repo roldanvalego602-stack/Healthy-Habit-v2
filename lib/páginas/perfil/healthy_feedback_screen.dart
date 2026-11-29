@@ -80,7 +80,7 @@ class _HealthyFeedbackScreenState extends State<HealthyFeedbackScreen> {
                   key: _formKey,
                   child: Column(children: [
                     DropdownButtonFormField<String>(
-                      value: _type,
+                      initialValue: _type,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de mensaje',
                         border: OutlineInputBorder(),

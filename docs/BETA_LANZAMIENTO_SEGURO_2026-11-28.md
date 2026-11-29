@@ -154,3 +154,25 @@ Para probar evidencia real tras certificar purga y consentimiento, añadir `--da
 **El QR todavía no puede emitirse** mientras no exista una URL HTTPS verificada del APK release firmado. **Código preparado no significa beta distribuida.** La consola real y sus reglas siguen sin cambios desde este repositorio, la clave privada de firma no está disponible, App Check exige registro externo y las cuentas históricas pudieron falsificar datos. No activar variables backend ni distribuir APK de producción basándose solo en una ejecución verde del emulador.
 
 Fuentes: documentación oficial de Firebase sobre [reglas de bases nombradas](https://firebase.google.com/docs/firestore/security/rules-structure), [despliegue de reglas](https://firebase.google.com/docs/rules/manage-deploy) y [CLI](https://firebase.google.com/docs/cli).
+
+## 7. Experiencia del piloto y comprobaciones en Android
+
+Funciones añadidas para el grupo de 15–20 testers (sin notificación remota, sin publicación en tiendas):
+
+- **Buzón:** Perfil → Configuración → Información y soporte → Comentarios y dudas. Envío privado a `users/{uid}/feedback`, categoría `Duda`, `Comentario` o `Error`, 15–1200 caracteres. Cada usuario consulta únicamente sus envíos; solo Admin SDK podrá actualizar el estado. La consola Firebase permite revisar los tickets manualmente.
+- **Primera entrada:** Mr. Healthy pregunta áreas de interés y dificultad. Se registra `users/{uid}.settings.interesesConfigurados=true` en Firestore. «Ahora no» deja la encuesta pendiente para el siguiente inicio de sesión. Las categorías pueden modificarse desde Configuración; el proceso es por UID.
+- **Dificultad:** `Fácil` se interpreta como el nivel oficial `Sencillo`. La preferencia pondera las recomendaciones junto con categorías e historial, pero **no** rebaja requisitos, premia más XP ni muta el catálogo validado por Functions.
+- **UFO:** desplazamiento a 1,8 veces la distancia del gesto, respetando bordes de pantalla. Tras 6 minutos de uso en primer plano, puede proponer una acción con enlace directo a Rutinas, Hábitos, Catálogo, Chat o Tienda. Se impone separación local de 45 minutos entre avisos y la burbuja se oculta después de 22 segundos; no se muestran consejos si hay otra ruta modal o una guía abierta.
+- **Notificaciones locales:** con `permitirRecordatorios` habilitado, Android programa sugerencias de descubrimiento a las 11:00 y 18:30, alternando tipos según el día; también conserva el sistema existente de avisos de hábitos pendientes, rachas y desafíos. Ajustes independientes: `recordatorioExploracion`, `recordatorioAsistente`, `recordatorioCatalogo`, `recordatorioTienda` y `descansoSemanal`. Android puede retrasar la entrega por batería y no se promete actualización en tiempo real de ofertas.
+- **Seguridad:** `firestore.beta.rules` permite crear un comentario solo dentro del UID autenticado con formato estricto; la configuración nueva se limita a preferencias. Las reglas beta **siguen sin estar desplegadas** automáticamente.
+
+Prueba manual en dispositivos Android:
+
+1. Instalar una versión debug para desarrollo. Abrir una cuenta de prueba nueva; comprobar aparición de la encuesta, aceptar dos categorías y dificultad Fácil, cerrar sesión y volver a iniciar. Debe persistir sin volver a preguntar.
+2. Entrar en Hábitos y comprobar el nuevo orden de recomendaciones; volver a Configuración, elegir «Difícil», regresar a Hábitos y verificar que el orden responde al cambio, sin alterar recompensas.
+3. Arrastrar el UFO hacia las cuatro esquinas; el radar debe seguir el dedo sin escapar de pantalla. Con la aplicación abierta, observar una sugerencia después de seis minutos, pulsar «Explorar» y comprobar el destino.
+4. Enviar un mensaje desde Comentarios y dudas; verificarlo en el historial y en Firebase Console. Otro tester no debe poder leer ni editar su contenido.
+5. Habilitar recordatorios y aceptar permiso de Android 13+. Usar «Enviar notificación de prueba» y la prueba programada desde Notificaciones; consultar los avisos pendientes. Desactivar categorías y confirmar que la programación se reconstruye.
+6. Cerrar sesión y confirmar cancelación de avisos del usuario anterior. Revisar resultados de `beta_quality_gate.yml` y `beta_security_emulator.yml` antes de activar reglas reales.
+
+**La programación del dispositivo es orientativa.** Para campañas remotas, mensajes urgentes o verdaderos avisos sobre nuevas ofertas se requerirán más adelante FCM, lógica de backend y consentimiento específico. No simular estos eventos con avisos predefinidos.
