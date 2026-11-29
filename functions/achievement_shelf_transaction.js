@@ -35,17 +35,21 @@ function earnedBadges(profile, habits, firstBadge) {
   const count = habits.length;
   const completed = habits.filter((h) =>
     h.latestStatus === "completed").length;
-  const registered = firstBadge || habits.some((h) =>
-    Number.isFinite(h.latestProgress) && h.latestProgress > 0);
-  const streak = Math.max(0, Number(
-    profile.longestStreak ?? profile.currentStreak ?? profile.streakDays ?? 0));
+  // Paridad con LogrosService.progreso (Dart): Primer paso se considera
+  // obtenido solamente cuando existe la insignia persistida.
+  // Nunca inferir una insignia a partir de progreso antiguo editable.
+  const streak = profile.longestStreak ?? profile.currentStreak ??
+    profile.streakDays ?? 0;
   const values = {
-    primer: registered ? 1 : 0,
+    primer: firstBadge ? 1 : 0,
     habitos: count,
     completados: completed,
-    racha: streak,
-    nivel: Number(profile.level) || 1,
-    xp: Number(profile.xp ?? profile.currentXp) || 0,
+    racha: Number.isSafeInteger(streak) && streak >= 0 ? streak : 0,
+    nivel: Number.isSafeInteger(profile.level) && profile.level >= 1 ?
+      profile.level : 1,
+    xp: Number.isSafeInteger(profile.xp ?? profile.currentXp) &&
+      (profile.xp ?? profile.currentXp) >= 0 ?
+      (profile.xp ?? profile.currentXp) : 0,
   };
   return new Set(Object.entries(META)
     .filter(([, [type, needed]]) => values[type] >= needed)
