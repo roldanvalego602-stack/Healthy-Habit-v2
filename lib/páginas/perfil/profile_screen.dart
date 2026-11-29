@@ -1,4 +1,5 @@
 import '../../tema/healthy_loading.dart';
+import '../../tema/healthy_celebration.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -1005,8 +1006,9 @@ class ProfileScreen extends StatelessWidget {
     Set<String> ownedBadges,
   ) async {
     if (!BetaHabitGateway.enabled) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Personalización disponible en la beta segura.')));
+      HealthyNotice.show(context,
+        'La selección del expositor requiere acceso a la beta.',
+        error: true);
       return;
     }
     final raw = profile['profileShelfAchievements'];
@@ -1086,16 +1088,18 @@ class ProfileScreen extends StatelessWidget {
       });
       if (FirebaseAuth.instance.currentUser?.uid != originalUid ||
           !context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Expositor actualizado con tus logros.'),
-        behavior: SnackBarBehavior.floating,
-      ));
+      HealthyNotice.show(context,
+        'Expositor actualizado con tus logros.');
     } on FirebaseFunctionsException catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(error.message ?? 'No se pudo guardar el expositor.'),
-        behavior: SnackBarBehavior.floating,
-      ));
+      HealthyNotice.show(context,
+        error.code == 'not-found'
+          ? 'El servicio del expositor aún no está disponible en Firebase. '
+              'Tu selección no se guardó.'
+          : error.code == 'permission-denied'
+            ? 'Tu cuenta todavía no tiene acceso a esta función beta.'
+            : (error.message ?? 'No se pudo guardar el expositor.'),
+        error: true);
     }
   }
 
@@ -1184,6 +1188,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                    if (!hasDisplay) ...[
                     const SizedBox(height: 16),
                     Row(children: [
                       Container(
@@ -1219,6 +1224,7 @@ class ProfileScreen extends StatelessWidget {
                         color: HealthyAdaptive.accent,
                       ),
                     ),
+                    ],
                     const SizedBox(height: 8),
                     Text('Toca para ver los detalles de tus insignias',
                       style: TextStyle(color: muted, fontSize: 11)),
