@@ -1,3 +1,4 @@
+import '../../tema/healthy_celebration.dart';
 import '../../tema/healthy_loading.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -213,9 +214,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   void _message(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    HealthyNotice.show(context, message,
+      error: message.startsWith('No se pudo') ||
+          message.startsWith('Objeto bloqueado'));
   }
 
   void _selectMode(bool profile) {
