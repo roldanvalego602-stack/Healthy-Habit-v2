@@ -29,8 +29,12 @@ test("deriva insignias de progreso del servidor, no del cliente", () => {
     false,
   );
   for (const id of [
-    "primer_paso", "explorador", "primera_meta", "racha_3", "nivel_3",
+    "explorador", "primera_meta", "racha_3", "nivel_3",
   ]) assert.equal(unlocked.has(id), true);
+  // La primera insignia exige el documento persistido; no basta un
+  // progreso de intento para afirmar que se concedió oficialmente.
+  assert.equal(unlocked.has("primer_paso"), false);
+  assert.equal(earnedBadges({level: 1}, [], true).has("primer_paso"), true);
   assert.equal(unlocked.has("nivel_5"), false);
   assert.equal(unlocked.has("racha_7"), false);
 });
