@@ -92,6 +92,15 @@ async function setAchievementShelf({db, uid, data}) {
       profileShelfAchievements: badgeIds,
       updatedAt: FieldValue.serverTimestamp(),
     });
+    // Proyección pública separada: el cliente no puede escribir ni borrar
+    // este documento durante la sincronización de public_profiles/{uid}.
+    // Sus lecturas quedan sujetas a visibilidadLogros en Firestore Rules.
+    const publicShelf = db.collection("public_profiles").doc(uid)
+        .collection("achievement_shelf").doc("current");
+    tx.set(publicShelf, {
+      badgeIds,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
     return {badgeIds, saved: true};
   });
 }
