@@ -1,3 +1,4 @@
+import '../../tema/healthy_celebration.dart';
 import '../../tema/healthy_loading.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -691,9 +692,11 @@ class _HabitsScreenState extends State<HabitsScreen> {
   );
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    if (!mounted) return;
+    HealthyNotice.show(context, message, error:
+        message.startsWith('No se pudo') ||
+        message.startsWith('Bad state') ||
+        message.startsWith('Este hábito'));
   }
 
   Future<void> _abrirRegistroHabito(_ActiveHabitEntry entry) async {
