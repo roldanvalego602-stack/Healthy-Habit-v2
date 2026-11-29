@@ -241,11 +241,6 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
 
   Future<void> _seleccionarImagen(ImageSource origen) async {
     if (_guardando || _cargando) return;
-    if (BetaHabitGateway.enabled && !BetaEvidenceService.enabled) {
-      _mostrarMensaje('El servicio de fotografías beta aún no está habilitado. '
-        'El análisis local no demuestra cumplimiento.');
-      return;
-    }
     try {
       final XFile? imagen = await _imagePicker.pickImage(
         source: origen,
@@ -469,11 +464,33 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                   ? 'pasos' : _interactionUnit,
             };
         const service = OfficialHabitEmulatorService();
-        final photoBytes = _bytesImagen;
-        // Nunca degradar silenciosamente una foto a registro declarado.
+        Uint8List? photoBytes = _bytesImagen;
+        // La foto puede examinarse localmente aun con el backend desactivado.
+        // Nunca se ignora una evidencia sin consentimiento expreso.
         if (BetaHabitGateway.enabled && photoBytes != null &&
             !BetaEvidenceService.enabled) {
-          throw StateError('Las evidencias aún no están habilitadas en beta.');
+          final withoutPhoto = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Fotografía solo analizada localmente'),
+              content: const Text('La asociación de imágenes aún no está '
+                'habilitada en esta beta. Puedes continuar con un registro '
+                'declarado, pero la foto NO se guardará ni se verificará. '
+                '¿Registrar el hábito sin adjuntar la fotografía?'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Conservar fotografía'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('Registrar sin foto'),
+                ),
+              ],
+            ),
+          );
+          if (!mounted || withoutPhoto != true) return;
+          photoBytes = null;
         }
         final response = BetaHabitGateway.enabled
             ? await const PendingBetaHabitOperations().execute(
@@ -1466,9 +1483,12 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                       ? 'Reserva privada durante 60 minutos. '
                         'La limpieza del archivo puede demorarse.'
                       : BetaHabitGateway.enabled
-                            ? 'Reserva privada durante una hora; el borrado '
-                              'programado puede demorar. '
-                              'No demuestra cumplimiento.'
+                            ? BetaEvidenceService.enabled
+                                ? 'Foto privada vinculada durante una hora. '
+                                  'No demuestra cumplimiento.'
+                                : 'Solo análisis visual local. La foto no '
+                                  'puede adjuntarse hasta habilitar el '
+                                  'servicio de evidencias beta.'
                             : 'Análisis local; esta foto no se guardará '
                               'en el servidor ni añadirá XP.'
                   : 'Selecciona una fotografía opcional. '
@@ -1477,10 +1497,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             ),
             value: tieneImagen,
             activeThumbColor: HealthyAdaptive.accent,
-            onChanged:
-                (_guardando ||
-                    (BetaHabitGateway.enabled && !BetaEvidenceService.enabled))
-                    ? null
+            onChanged: _guardando ? null
                     : (value) {
                       if (!value) {
                         _quitarImagen();
