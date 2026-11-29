@@ -63,6 +63,47 @@ class BetaHabitGateway {
   }
 }
 
+/// Inscripción y estado de acceso. El código nunca se almacena en Firestore
+/// desde Flutter y el servidor mantiene el cupo de 20 plazas.
+class BetaInvitationClient {
+  const BetaInvitationClient();
+
+  Future<Map<String, dynamic>> _call([String? code]) async {
+    if (!BetaHabitGateway.enabled ||
+        Firebase.app().options.projectId != BetaHabitGateway.projectId ||
+        FirebaseAuth.instance.currentUser == null) {
+      throw StateError('Debes iniciar sesión en la beta autorizada.');
+    }
+    final result = await FirebaseFunctions.instanceFor(
+      app: Firebase.app(), region: 'us-central1',
+    ).httpsCallable('enrollBetaTester').call<Map<String, dynamic>>(
+      code == null ? <String, dynamic>{} : {'code': code.trim()},
+    );
+    return Map<String, dynamic>.from(result.data);
+  }
+
+  Future<bool> autorizado() async {
+    final result = await _call();
+    if (result['authorized'] == true && result['enrolled'] == true) {
+      await FirebaseAuth.instance.currentUser!.getIdToken(true);
+    }
+    return result['authorized'] == true;
+  }
+
+  Future<void> inscribir(String codigo) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw StateError('Inicia sesión.');
+    final result = await _call(codigo);
+    if (result['authorized'] != true) {
+      throw StateError('La inscripción no fue autorizada.');
+    }
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      throw StateError('La sesión cambió durante la inscripción.');
+    }
+    await user.getIdToken(true);
+  }
+}
+
 /// Operación pendiente local identificada sin consultar ni escribir Firestore.
 class BetaHabitPendingEntry {
   const BetaHabitPendingEntry({
