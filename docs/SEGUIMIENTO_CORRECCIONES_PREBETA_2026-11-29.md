@@ -160,3 +160,19 @@ Cambios preparados únicamente en `main`:
 - El código de invitación se compara con el hash privado `HH_BETA_INVITE_HASH` en un entorno ignorado; **el código en texto claro no está disponible en Git y no debe inventarse ni publicarse**.
 - El APK previo tenía `HH_BETA_HABITS_CLIENT=true` pero **no** `HH_BETA_EVIDENCE_CLIENT=true` ni `HH_BETA_VISION_CLIENT=true`. Las funciones de evidencia, conservación y purga requieren su propio gate de seguridad y auditoría, por lo que no se activan arbitrariamente.
 - **No hubo despliegues ni validación Flutter sobre estos commits en esta sesión.** Antes de aprobar: volver a ejecutar `flutter analyze --no-fatal-infos lib`, `flutter test`, `npm --prefix functions test` y el emulador; recompilar `flutter build apk --release --dart-define=HH_BETA_HABITS_CLIENT=true` y solo entonces reinstalar el APK **nuevo**. Respetar cambios locales; no añadir documentos privados al repositorio.
+
+## Endurecimiento del armario y composición de prendas — revisión de captura
+
+**Observación del propietario:** la sudadera ecológica aparece como una capucha negra sin rostro y el botón flotante de ayuda tapa parte de la tarjeta. Se solicitó mejorar tamaños, distribución y prevención de futuras roturas.
+
+**Causa técnica verificada:** `leaf_hoodie` era un PNG dibujado delante de la imagen base, tanto por `HealthyMascotOutfit` como por las rutas de posiciones personalizadas. La capucha tiene una región opaca que oculta la cara; ajustar la escala por sí solo no evita el problema.
+
+**Cambios en main (sin nuevas carpetas):**
+- `healthy_mascot_outfit.dart`: componente `HealthyHoodieOverlay` con la sudadera y una ventana recortada de la **ilustración base** para recuperar ojos/rostro. Se emplean tamaños relativos y recorte en el propio widget; no se altera la imagen de origen ni se duplica inventario.
+- `wardrobe_screen.dart`: la misma pieza compuesta se usa en accesorios con posición personalizada, incluidas prendas en edición. La vista del perfil usa altura intrínseca, sin 580 píxeles rígidos; dispositivos bajos o texto ampliado utilizan scroll de todo el Armario, pero los escenarios e inventarios conservan alturas legibles. Selector de ranuras con desplazamiento a la categoría elegida; se corrige el texto de límites para tamaños y giros de torso. Iconos de la barra de estado con contraste según tema. Ayuda accesible en el encabezado, **sin overlay sobre tarjetas**.
+- `healthy_mascot_live.dart`: el Perfil y Chat utilizan la misma composición de sudadera, y los tamaños/posiciones de torso guardados anteriormente se acotan a rangos compatibles con Armario.
+- `test/tienda/shop_assets_test.dart`: se añadieron tres pruebas de widgets para sudadera de tamaño normal/reducido y equipamiento por defecto.
+- `tools/tests/demo_monetization_wardrobe_breathing.test.mjs`: prueba de contrato que exige la composición compartida y scroll adaptable.
+- Todos los cambios se limitaron a `main`, sin escribir a Firebase ni tocar los archivos locales del usuario.
+
+**Validaciones pendientes:** no se pudo ejecutar Flutter en este entorno. El propietario debe ejecutar `flutter analyze --no-fatal-infos lib`, `flutter test`, `node --test tools/tests/demo_monetization_wardrobe_breathing.test.mjs`, recompilar un APK nuevo y comprobar sudadera en Armario, Perfil y Chat, además de accesibilidad con fuente aumentada y pantalla angosta. No afirmar que la composición sea visualmente perfecta hasta ver el resultado en Android.
