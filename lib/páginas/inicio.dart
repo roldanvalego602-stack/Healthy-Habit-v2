@@ -90,15 +90,29 @@ class _HomeScreen2State extends State<HomeScreen2>
     with WidgetsBindingObserver {
   int _selectedIndex = 0;
   bool? _betaAutorizado;
+  String? _betaAccesoError;
   bool _inscribiendoBeta = false;
 
   Future<void> _consultarAccesoBeta() async {
     if (!BetaHabitGateway.enabled) return;
     try {
       final permitido = await const BetaInvitationClient().autorizado();
-      if (mounted) setState(() => _betaAutorizado = permitido);
+      if (mounted) setState(() {
+        _betaAutorizado = permitido;
+        _betaAccesoError = null;
+      });
+    } on FirebaseFunctionsException catch (error) {
+      if (mounted) setState(() {
+        _betaAutorizado = null;
+        _betaAccesoError = error.code == 'not-found'
+            ? 'La verificación de invitaciones beta aún no está publicada.'
+            : 'No se pudo comprobar el acceso beta: ${error.message ?? error.code}';
+      });
     } catch (_) {
-      if (mounted) setState(() => _betaAutorizado = false);
+      if (mounted) setState(() {
+        _betaAutorizado = null;
+        _betaAccesoError = 'No se pudo consultar tu acceso beta. Revisa la conexión.';
+      });
     }
   }
 
@@ -356,10 +370,12 @@ class _HomeScreen2State extends State<HomeScreen2>
         section: const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][_selectedIndex]),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       body: SafeArea(child: Column(children: [
-        if (BetaHabitGateway.enabled && _betaAutorizado == false)
+        if (BetaHabitGateway.enabled &&
+            (_betaAutorizado == false || _betaAccesoError != null))
           MaterialBanner(
-            content: const Text('Tu cuenta necesita una invitación para '
-                'utilizar hábitos, tienda y recompensas de la beta.'),
+            content: Text(_betaAccesoError ??
+                'Tu cuenta necesita una invitación para utilizar '
+                'hábitos, tienda y recompensas de la beta.'),
             leading: const Icon(Icons.lock_outline),
             actions: [
               TextButton(
