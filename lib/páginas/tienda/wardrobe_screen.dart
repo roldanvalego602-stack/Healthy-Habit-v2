@@ -701,7 +701,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   Widget _layoutControls(String itemId) {
     final item = shopItemById(itemId);
-    if (item?.slot == null) return const SizedBox.shrink();
+    if (item == null) return const SizedBox.shrink();
+    if (item.slot == null) return const SizedBox.shrink();
     final current = _layouts[itemId] ?? _defaultLayout(item.slot!);
     return Column(mainAxisSize: MainAxisSize.min, children: [
       if (item.slot == 'torso')
