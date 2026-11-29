@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import '../../servicios/beta_habit_gateway.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../tema/healthy_magic_guide.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -345,7 +346,15 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   Widget build(BuildContext context) {
     final slots = _ufoMode ? ufoWardrobeSlots :
         (_profileMode ? profileWardrobeSlots : mascotWardrobeSlots);
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: HealthyAdaptive.isDark
+            ? Brightness.light : Brightness.dark,
+        statusBarBrightness: HealthyAdaptive.isDark
+            ? Brightness.dark : Brightness.light,
+      ),
+      child: Scaffold(
       floatingActionButton: const HealthyMagicGuideButton(section: 'armario'),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       backgroundColor: HealthyAdaptive.background,
@@ -490,6 +499,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             );
           },
         ),
+      ),
       ),
     );
   }
