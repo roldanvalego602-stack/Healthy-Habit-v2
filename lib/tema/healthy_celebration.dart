@@ -5,7 +5,7 @@ import 'cosmos_theme.dart';
 import 'cosmos_interaction_fx.dart';
 
 /// Aviso compacto y consistente para operaciones ordinarias.
-/// Floating SnackBar respeta automáticamente la navegación inferior y teclado.
+/// Avisos fijos: Scaffold reserva espacio sin tapar tarjetas o navegación.
 class HealthyNotice {
   const HealthyNotice._();
 
@@ -18,8 +18,7 @@ class HealthyNotice {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      behavior: SnackBarBehavior.fixed,
       duration: const Duration(milliseconds: 2800),
       backgroundColor: scheme.surface,
       elevation: 3,
@@ -59,9 +58,8 @@ class HealthyCelebration {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
+      behavior: SnackBarBehavior.fixed,
       duration: const Duration(milliseconds: 2400),
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       backgroundColor: Theme.of(context).colorScheme.surface,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       shape: RoundedRectangleBorder(
