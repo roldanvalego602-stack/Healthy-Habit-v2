@@ -60,3 +60,8 @@ app.*.map.json
 *.jks
 *.keystore
 *.p12
+
+# Variables privadas de la beta (nunca publicar códigos ni hashes)
+/functions/.env*
+# Dependencias locales de los tests de seguridad
+/tools/firestore-tests/node_modules/
