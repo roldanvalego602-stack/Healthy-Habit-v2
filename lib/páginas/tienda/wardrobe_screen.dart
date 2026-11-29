@@ -355,8 +355,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             ? Brightness.dark : Brightness.light,
       ),
       child: Scaffold(
-      floatingActionButton: const HealthyMagicGuideButton(section: 'armario'),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       backgroundColor: HealthyAdaptive.background,
       body: SafeArea(
         child: StreamBuilder<ShopState>(
@@ -573,8 +571,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         icon: const Icon(Icons.arrow_back_rounded),
       ),
       Expanded(
-        child: Text('Armario', style: TextStyle(
-          color: _ink, fontWeight: FontWeight.w900, fontSize: 23)),
+        child: Text('Armario', maxLines: 1,
+          overflow: TextOverflow.ellipsis, style: TextStyle(
+            color: _ink, fontWeight: FontWeight.w900, fontSize: 23)),
+      ),
+      IconButton(
+        tooltip: 'Ayuda del armario',
+        onPressed: () => HealthyMagicGuide.open(context, 'armario'),
+        icon: Icon(Icons.help_outline_rounded, color: _ink),
       ),
       const HealthyCoinIcon(size: 23),
       const SizedBox(width: 5),
