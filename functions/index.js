@@ -750,6 +750,27 @@ exports.changeShopAppearanceBeta = onCall(
 // Los títulos no se aceptan desde escrituras directas del usuario.
 // Los logros especiales necesitan constancias emitidas por servidor.
 const {selectProfileTitle} = require("./profile_title_transaction");
+// Expositor personalizado: solo insignias existentes, hasta tres ranuras.
+const {setAchievementShelf} = require("./achievement_shelf_transaction");
+exports.setAchievementShelfBeta = onCall(
+  {region: "us-central1", enforceAppCheck: true, maxInstances: 3},
+  async (request) => {
+    try {
+      const uid = requireBetaHabitAccess(request);
+      return await setAchievementShelf({db, uid, data: request.data});
+    } catch (error) {
+      if (error instanceof RegistrationPolicyError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      console.error("[achievement-shelf-beta] Fallo:", {
+        code: error?.code || "internal",
+      });
+      throw new HttpsError("internal",
+        "No se pudo actualizar el expositor.");
+    }
+  }
+);
+
 exports.selectProfileTitleBeta = onCall(
   {region: "us-central1", enforceAppCheck: true, maxInstances: 3},
   async (request) => {
