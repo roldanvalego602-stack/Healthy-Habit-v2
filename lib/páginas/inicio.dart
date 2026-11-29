@@ -160,15 +160,20 @@ class _HomeScreen2State extends State<HomeScreen2>
                   try {
                     await const BetaInvitationClient().inscribir(controller.text);
                     if (!mounted) return;
-                    setState(() => _betaAutorizado = true);
+                    setState(() {
+                       _betaAutorizado = true;
+                       _betaAccesoError = null;
+                     });
                     if (dialogContext.mounted) Navigator.pop(dialogContext);
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Acceso beta activado.')),
                     );
                   } on FirebaseFunctionsException catch (e) {
                     if (dialogContext.mounted) {
-                      update(() => error = e.message ??
-                          'No se pudo validar la invitación.');
+                      update(() => error = e.code == 'not-found'
+                          ? 'El servicio de invitaciones aún no está desplegado. '
+                            'No es un código incorrecto.'
+                          : (e.message ?? 'No se pudo validar la invitación.'));
                     }
                   } catch (_) {
                     if (dialogContext.mounted) {
