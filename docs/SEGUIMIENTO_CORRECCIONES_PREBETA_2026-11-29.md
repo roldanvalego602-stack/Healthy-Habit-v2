@@ -117,3 +117,11 @@
 - Los mensajes `PERMISSION_DENIED` del emulador corresponden a casos negativos deliberados y no representan fallos de la suite.
 - **Alcance:** esto valida `firestore.beta.rules` en el entorno demo, no certifica que las reglas activas en producción sean idénticas; Firebase real no fue modificado.
 - **Pendientes antes del despliegue:** confirmar reglas realmente activas en Firebase, construir/probar APK release en Android, verificar expositor entre cuentas con tres niveles de visibilidad y retiro de hábitos históricos con datos reales autorizados, y definir despliegue coordinado de reglas/funciones. Sin autorización expresa, mantener beta general cerrada y no desplegar.
+
+## Compilación release local confirmada — 2026-11-29
+
+- El propietario actualizó por fast-forward `main` desde `1b2e0908` hasta `81e28476`, sin conflictos reportados.
+- Comando: `flutter build apk --release --dart-define=HH_BETA_HABITS_CLIENT=true`.
+- Resultado: **assembleRelease satisfactorio** (469,2 s). Archivo local `build/app/outputs/flutter-apk/app-release.apk`, tamaño reportado **261,2 MB**. Optimización de fuente MaterialIcons informativa, no error.
+- **No consta instalación ni prueba funcional Android todavía**, tampoco despliegue de las funciones o reglas beta pendientes. La compilación demuestra que se generó APK, no que los flujos de backend no desplegados ya funcionen.
+- Próximas comprobaciones: instalación sin perder datos locales ni desinstalar por incompatibilidad de firmas, evaluación visual HH-01/02/03/04/06, verificación de privacy/perfiles y cancelación histórica solo después de autorizar despliegue coordinado.
