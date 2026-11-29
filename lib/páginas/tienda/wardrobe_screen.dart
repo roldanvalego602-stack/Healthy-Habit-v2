@@ -409,6 +409,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 ),
               );
             }
+            final fontScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            if (MediaQuery.sizeOf(context).height < 720 ||
+                fontScale > 1.3) {
+              return _compactMascotWardrobe(state, slots, snapshot.hasError);
+            }
             return Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
               child: Column(
@@ -485,6 +490,67 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  /// En ventanas bajas o con texto ampliado no reducir la mascota y el
+  /// inventario a dos fragmentos imposibles de utilizar: desplazamiento
+  /// vertical con alturas legibles y la misma lógica de personalización.
+  Widget _compactMascotWardrobe(
+      ShopState? state, List<WardrobeSlot> slots, bool failed) {
+    return SingleChildScrollView(
+      key: const ValueKey('armario-compact-scroll'),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _header(state),
+          const SizedBox(height: 8),
+          _modeSelector(),
+          const SizedBox(height: 12),
+          Container(
+            key: const ValueKey('armario-escenario-compacto'),
+            height: 325,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: HealthyAdaptive.isDark
+                    ? const [Color(0xFF21443F), Color(0xFF152B32)]
+                    : const [Color(0xFFE6F6ED), Color(0xFFD2EBE2)],
+              ),
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: _ufoMode ? _ufoStage(state) : _mascotStage(state),
+          ),
+          if (_layoutEditor && _editableSlot &&
+              state != null && state.equipped[_slot] != null)
+            _layoutControls(state.equipped[_slot]!),
+          const SizedBox(height: 12),
+          _sectionTitle(slots, state),
+          const SizedBox(height: 8),
+          _slotBar(slots),
+          const SizedBox(height: 10),
+          if (failed)
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Text('No fue posible cargar el inventario.'),
+            ),
+          Container(
+            key: const ValueKey('armario-inventario-compacto'),
+            height: 310,
+            decoration: BoxDecoration(
+              color: HealthyAdaptive.surface,
+              border: Border.all(color: HealthyAdaptive.border),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: state == null
+                ? const Center(child: HealthyLoadingView(compact: true))
+                : _itemGrid(state),
+          ),
+          const SizedBox(height: 12),
+          _footer(),
+        ],
       ),
     );
   }
