@@ -31,6 +31,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('el conjunto equipado usa el mismo rostro visible',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: Center(
+        child: HealthyMascotOutfit(
+          equipped: {'torso': 'leaf_hoodie'},
+        ),
+      )),
+    ));
+    expect(find.byType(HealthyHoodieOverlay), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('los 8 accesorios gráficos están vinculados al catálogo', () {
     expect(HealthyAssetCatalog.shopImages.length, 8);
     for (final entry in HealthyAssetCatalog.shopImages.entries) {
