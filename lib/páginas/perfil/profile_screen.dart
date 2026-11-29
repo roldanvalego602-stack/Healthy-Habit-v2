@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,7 @@ import '../tienda/wardrobe_screen.dart';
 import '../tienda/healthy_mascot_live.dart';
 import '../tienda/healthy_achievement_display.dart';
 import '../splash_screen.dart';
+import '../../servicios/beta_habit_gateway.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -993,6 +995,102 @@ class ProfileScreen extends StatelessWidget {
         ],
       );
 
+  Future<void> _editAchievementShelf(
+    BuildContext context,
+    DocumentReference<Map<String, dynamic>> userRef,
+    Map<String, dynamic> profile,
+    int habitCount,
+    int completed,
+    Set<String> ownedBadges,
+  ) async {
+    if (!BetaHabitGateway.enabled) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Personalización disponible en la beta segura.')));
+      return;
+    }
+    final raw = profile['profileShelfAchievements'];
+    final selected = raw is List
+        ? raw.whereType<String>().toSet() : <String>{};
+    final originalUid = FirebaseAuth.instance.currentUser?.uid;
+    if (originalUid == null || userRef.id != originalUid) return;
+    final choice = await showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, update) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * .7,
+            child: Column(children: [
+              const ListTile(
+                title: Text('Diseñar mi expositor',
+                  style: TextStyle(fontWeight: FontWeight.w900)),
+                subtitle: Text('Selecciona hasta tres logros obtenidos. '
+                    'Toca otra vez para retirar uno.'),
+              ),
+              Expanded(child: ListView(
+                children: [
+                  for (final badge in LogrosService.catalogo)
+                    Builder(builder: (context) {
+                      final available = LogrosService.obtenido(
+                        badge, LogrosService.progreso(
+                          badge, profile, habitCount, completed,
+                          ownedBadges));
+                      final checked = selected.contains(badge.id);
+                      return CheckboxListTile(
+                        key: ValueKey('shelf-badge-${badge.id}'),
+                        secondary: Icon(badge.icono),
+                        title: Text(badge.nombre),
+                        subtitle: Text(available
+                            ? badge.descripcion : 'Todavía no obtenido'),
+                        value: checked,
+                        onChanged: available ? (value) => update(() {
+                          if (value == true) {
+                            if (selected.length < 3) selected.add(badge.id);
+                          } else {
+                            selected.remove(badge.id);
+                          }
+                        }) : null,
+                      );
+                    }),
+                ],
+              )),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.pop(
+                    sheetContext, selected.take(3).toList()),
+                  icon: const Icon(Icons.save_rounded),
+                  label: Text('Guardar expositor (${selected.length}/3)'),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+    try {
+      await FirebaseFunctions.instanceFor(
+        app: Firebase.app(), region: 'us-central1',
+      ).httpsCallable('setAchievementShelfBeta').call({
+        'badgeIds': choice,
+      });
+      if (FirebaseAuth.instance.currentUser?.uid != originalUid ||
+          !context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Expositor actualizado con tus logros.'),
+        behavior: SnackBarBehavior.floating,
+      ));
+    } on FirebaseFunctionsException catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(error.message ?? 'No se pudo guardar el expositor.'),
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
+  }
+
   /// Los mismos cálculos que LogrosScreen, sin otorgar recompensas.
   Widget _achievementsCard(
     DocumentReference<Map<String, dynamic>> userRef,
@@ -1058,7 +1156,25 @@ class ProfileScreen extends StatelessWidget {
                     if (hasDisplay) ...[
                       const SizedBox(height: 12),
                       Center(child: HealthyAchievementDisplay(
-                        width: 260, height: 148, earned: obtained)),
+                        width: 260, height: 148,
+                        earned: obtained,
+                        badgeIds: profile['profileShelfAchievements'] is List
+                          ? (profile['profileShelfAchievements'] as List)
+                              .whereType<String>().take(3).toList()
+                          : const <String>[],
+                      )),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          key: const ValueKey('edit-achievement-shelf'),
+                          onPressed: () => _editAchievementShelf(
+                            context, userRef, profile, habits.length,
+                            completed, ids),
+                          icon: const Icon(Icons.tune_rounded),
+                          label: const Text('Elegir mis logros'),
+                        ),
+                      ),
                     ],
                     const SizedBox(height: 16),
                     Row(children: [
