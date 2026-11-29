@@ -65,3 +65,53 @@ test("rechaza editar expositor sin tenerlo comprado y equipado", async () => {
     db, uid: "tester", data: {badgeIds: ["nivel_3"]},
   }), {code: "failed-precondition"});
 });
+
+test("guarda la selección en privado y publica solo IDs acreditados", async () => {
+  const profile = {
+    shopInventory: ["achievement_display"],
+    shopEquipped: {perfil_expositor: "achievement_display"},
+    level: 3, xp: 400, currentStreak: 4,
+  };
+  const updates = [];
+  const sets = [];
+  function collection(name, prefix = "") {
+    return {
+      doc(id) {
+        const path = prefix ? prefix + "/" + name + "/" + id :
+          name + "/" + id;
+        return {
+          id, path,
+          collection(child) {return collection(child, path);},
+        };
+      },
+    };
+  }
+  const db = {
+    collection,
+    async runTransaction(fn) {
+      return fn({
+        async get(ref) {
+          if (ref.path === "users/tester") {
+            return {exists: true, data: () => profile};
+          }
+          if (!ref.path) return {docs: []};
+          if (ref.path === "users/tester/achievements/primer_paso") {
+            return {exists: false};
+          }
+          return {docs: [], exists: false};
+        },
+        update(ref, data) {updates.push([ref.path, data]);},
+        set(ref, data) {sets.push([ref.path, data]);},
+      });
+    },
+  };
+  const saved = await setAchievementShelf({
+    db, uid: "tester", data: {badgeIds: ["nivel_3"]},
+  });
+  assert.deepEqual(saved.badgeIds, ["nivel_3"]);
+  assert.equal(updates[0][0], "users/tester");
+  assert.deepEqual(updates[0][1].profileShelfAchievements, ["nivel_3"]);
+  assert.equal(sets[0][0],
+    "public_profiles/tester/achievement_shelf/current");
+  assert.deepEqual(sets[0][1].badgeIds, ["nivel_3"]);
+});
