@@ -35,6 +35,7 @@ import 'estadisticas/daily_streak_screen.dart';
 import '../servicios/daily_streak_display.dart';
 import '../servicios/streak_notice_policy.dart';
 import '../servicios/healthy_reminders_service.dart';
+import '../servicios/beta_habit_gateway.dart';
 import 'healthy_interests_onboarding.dart';
 import '../tema/healthy_streak_art.dart';
 
@@ -87,6 +88,97 @@ class HomeScreen2 extends StatefulWidget {
 class _HomeScreen2State extends State<HomeScreen2>
     with WidgetsBindingObserver {
   int _selectedIndex = 0;
+  bool? _betaAutorizado;
+  bool _inscribiendoBeta = false;
+
+  Future<void> _consultarAccesoBeta() async {
+    if (!BetaHabitGateway.enabled) return;
+    try {
+      final permitido = await const BetaInvitationClient().autorizado();
+      if (mounted) setState(() => _betaAutorizado = permitido);
+    } catch (_) {
+      if (mounted) setState(() => _betaAutorizado = false);
+    }
+  }
+
+  Future<void> _mostrarInvitacionBeta() async {
+    final controller = TextEditingController();
+    String? error;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: !_inscribiendoBeta,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, update) => AlertDialog(
+            title: const Text('Acceso a la beta'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Introduce el código que recibiste del equipo '
+                    'Healthy Habit. Hay un máximo de 20 plazas.'),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: controller,
+                  maxLength: 32,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textCapitalization: TextCapitalization.none,
+                  decoration: const InputDecoration(
+                    labelText: 'Código de invitación',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                if (error != null)
+                  Text(error!, style: const TextStyle(color: Colors.red)),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: _inscribiendoBeta ? null
+                    : () => Navigator.pop(dialogContext),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(
+                onPressed: _inscribiendoBeta ? null : () async {
+                  update(() { _inscribiendoBeta = true; error = null; });
+                  try {
+                    await const BetaInvitationClient().inscribir(controller.text);
+                    if (!mounted) return;
+                    setState(() => _betaAutorizado = true);
+                    if (dialogContext.mounted) Navigator.pop(dialogContext);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Acceso beta activado.')),
+                    );
+                  } on FirebaseFunctionsException catch (e) {
+                    if (dialogContext.mounted) {
+                      update(() => error = e.message ??
+                          'No se pudo validar la invitación.');
+                    }
+                  } catch (_) {
+                    if (dialogContext.mounted) {
+                      update(() => error =
+                          'No se pudo inscribir. Revisa tu conexión.');
+                    }
+                  } finally {
+                    _inscribiendoBeta = false;
+                    if (dialogContext.mounted) update(() {});
+                  }
+                },
+                child: _inscribiendoBeta
+                    ? const SizedBox(width: 16, height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Activar'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
+  }
+
 
   late final FirebaseFirestore _db;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _reactionSubscription;
@@ -226,6 +318,7 @@ class _HomeScreen2State extends State<HomeScreen2>
       databaseId: 'default',
     );
     _watchLiveReactions();
+    if (BetaHabitGateway.enabled) unawaited(_consultarAccesoBeta());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _onboardingChecked) return;
       _onboardingChecked = true;
@@ -261,7 +354,27 @@ class _HomeScreen2State extends State<HomeScreen2>
       floatingActionButton: HealthyMagicGuideButton(
         section: const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][_selectedIndex]),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
-      body: SafeArea(child: HealthyPageSwitch(index: _selectedIndex, child: screens[_selectedIndex])),
+      body: SafeArea(child: Column(children: [
+        if (BetaHabitGateway.enabled && _betaAutorizado == false)
+          MaterialBanner(
+            content: const Text('Tu cuenta necesita una invitación para '
+                'utilizar hábitos, tienda y recompensas de la beta.'),
+            leading: const Icon(Icons.lock_outline),
+            actions: [
+              TextButton(
+                onPressed: _consultarAccesoBeta,
+                child: const Text('Revisar'),
+              ),
+              TextButton(
+                onPressed: _mostrarInvitacionBeta,
+                child: const Text('Ingresar código'),
+              ),
+            ],
+          ),
+        Expanded(child: HealthyPageSwitch(
+          index: _selectedIndex, child: screens[_selectedIndex],
+        )),
+      ])),
       bottomNavigationBar: KeyedSubtree(
         key: HealthyGuideTargets.mainNavigation,
         child: SafeArea(
