@@ -21,6 +21,7 @@ import 'package:image_picker/image_picker.dart';
 import 'habit_add_sheet.dart';
 import 'habit_popularity_service.dart';
 import 'habit_recommendation_service.dart';
+import '../../servicios/healthy_personalization.dart';
 import 'modelo/habit.dart';
 import 'registrar_habito_screen.dart';
 import 'personal_routines_screen.dart';
@@ -68,6 +69,8 @@ class _HabitsScreenState extends State<HabitsScreen> {
   List<BetaHabitPendingEntry> _betaPendientes = [];
   List<HabitPopularity> popularMetrics = [];
   List<HabitUsageSignal> usageHistory = [];
+  Set<String> preferredCategories = const <String>{};
+  String preferredDifficulty = 'Moderado';
   final HabitRecommendationService _recommendationService =
       const HabitRecommendationService();
   final HabitPopularityService _popularityService = const HabitPopularityService();
@@ -143,6 +146,10 @@ class _HabitsScreenState extends State<HabitsScreen> {
       final userSnapshot = results[0] as DocumentSnapshot<Map<String, dynamic>>;
       final habitsSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
       final userData = userSnapshot.data() ?? {};
+      final rawSettings = userData['settings'];
+      final userSettings = rawSettings is Map
+          ? Map<String, dynamic>.from(rawSettings)
+          : <String, dynamic>{};
       final rawXp = userData['xp'] ?? userData['currentXp'];
 
       final loadedXp =
@@ -197,6 +204,8 @@ class _HabitsScreenState extends State<HabitsScreen> {
       setState(() {
         active = loadedActive;
         usageHistory = loadedHistory;
+        preferredCategories = HealthyPersonalization.interests(userSettings);
+        preferredDifficulty = (userSettings['dificultad'] ?? 'Moderado').toString();
         xp = loadedXp;
         coins = loadedCoins;
         level = loadedLevel;
@@ -750,12 +759,15 @@ class _HabitsScreenState extends State<HabitsScreen> {
         history: usageHistory,
         activeCategories: _activeCategories,
         isUnlocked: _isUnlocked,
+        preferredCategories: preferredCategories,
+        preferredDifficulty: preferredDifficulty,
       ).take(8).toList();
 
   String _suggestionDescription() =>
       _recommendationService.explanation(
         history: usageHistory,
         activeCategories: _activeCategories,
+        preferredCategories: preferredCategories,
       );
 
   Widget _twoRowRecommendationCarousel(List<Habit> habits, {

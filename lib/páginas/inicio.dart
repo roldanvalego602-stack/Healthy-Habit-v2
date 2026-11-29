@@ -35,6 +35,7 @@ import 'estadisticas/daily_streak_screen.dart';
 import '../servicios/daily_streak_display.dart';
 import '../servicios/streak_notice_policy.dart';
 import '../servicios/healthy_reminders_service.dart';
+import 'onboarding/healthy_interests_onboarding.dart';
 import '../tema/healthy_streak_art.dart';
 
 // Firebase se inicializa realmente en lib/main.dart.
@@ -91,6 +92,7 @@ class _HomeScreen2State extends State<HomeScreen2>
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _reactionSubscription;
   bool _reactionStreamInitialized = false;
   bool _showingDailyStreak = false;
+  bool _onboardingChecked = false;
   late final DateTime _reactionListenerStartedAt = DateTime.now();
 
   /// Mensaje informativo al abrir por primera vez en el día. No concede
@@ -224,6 +226,11 @@ class _HomeScreen2State extends State<HomeScreen2>
       databaseId: 'default',
     );
     _watchLiveReactions();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || _onboardingChecked) return;
+      _onboardingChecked = true;
+      await HealthyInterestsOnboarding.showIfNeeded(context);
+    });
   }
 
   // NAVEGACIÓN PRINCIPAL

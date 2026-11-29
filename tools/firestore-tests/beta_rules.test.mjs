@@ -169,3 +169,40 @@ test('beta: nadie crea evidencias verificadas ni imágenes temporales arbitraria
     xp: 9000, createdAt: serverTimestamp(), kind: 'level_up',
   }));
 });
+
+test('beta: buzón privado admite mensajes legítimos sin suplantación', async () => {
+  await seed();
+  const path = 'users/alice/feedback/ticket1';
+  await assertSucceeds(setDoc(ref(as('alice'), path), {
+    type: 'Duda', message: 'No sé dónde ver mis hábitos.',
+    status: 'pending', createdAt: serverTimestamp(),
+  }));
+  await assertSucceeds(getDoc(ref(as('alice'), path)));
+  await assertFails(getDoc(ref(as('bob'), path)));
+  await assertFails(updateDoc(ref(as('alice'), path), {status: 'resolved'}));
+  await assertFails(deleteDoc(ref(as('alice'), path)));
+  await assertFails(setDoc(ref(as('bob'), 'users/alice/feedback/ticket2'), {
+    type: 'Error', message: 'Intenta suplantar comentario ajeno.',
+    status: 'pending', createdAt: serverTimestamp(),
+  }));
+  await assertFails(setDoc(ref(as('alice'), 'users/alice/feedback/forged'), {
+    type: 'Duda', message: 'Marcar como resuelto sin operador.',
+    status: 'resolved', createdAt: serverTimestamp(),
+  }));
+  await assertFails(setDoc(ref(as('alice'), 'users/alice/feedback/spam'), {
+    type: 'Duda', message: 'Corto', status: 'pending',
+    createdAt: serverTimestamp(),
+  }));
+});
+
+test('beta: guardar intereses y dificultad no concede XP', async () => {
+  await seed();
+  await assertSucceeds(updateDoc(ref(as('alice'), 'users/alice'), {
+    'settings.categoriasInteres': ['Hidratación', 'Bienestar'],
+    'settings.dificultad': 'Fácil',
+    'settings.interesesConfigurados': true,
+  }));
+  await assertFails(updateDoc(ref(as('alice'), 'users/alice'), {
+    'settings.isAdmin': true,
+  }));
+});

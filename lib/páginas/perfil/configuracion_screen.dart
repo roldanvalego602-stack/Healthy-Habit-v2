@@ -10,6 +10,8 @@ import '../sesion/sobre_nosotros_screen.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_visual_mode.dart';
 import '../../servicios/healthy_reminders_service.dart';
+import 'healthy_feedback_screen.dart';
+import '../../servicios/healthy_personalization.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -57,6 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       'Bienestar',
     ],
     'dificultad': 'Moderado',
+    'interesesConfigurados': false,
     'frecuencia': 'Diaria',
     'tema': 'Sistema',
     'estiloVisual': 'Healthy Original',
@@ -195,7 +198,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ref = userRef;
       if (ref == null) throw StateError('Sesión cerrada');
       await ref.set({
-        'settings': {key: value},
+        'settings': {
+          key: value,
+          if (key == 'categoriasInteres') 'interesesConfigurados': true,
+        },
       }, SetOptions(merge: true));
       committed = true;
       if (reminderKeys.contains(key)) {
@@ -782,7 +788,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: 'Se guarda como preferencia; aún no genera un plan automático.',
             ),
             _action('Categorías de interés', _categories, value: selected,
-              subtitle: 'Preferencia guardada; recomendaciones automáticas pendientes.'),
+              subtitle: 'Prioriza recomendaciones de estas categorías.'),
             _action(
               'Nivel de dificultad',
               () => _choose('dificultad', 'Dificultad', [
@@ -791,7 +797,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'Difícil',
               ]),
               value: _str('dificultad'),
-              subtitle: 'Aún no modifica automáticamente la dificultad de tus hábitos.',
+              subtitle: 'Ordena sugerencias según la dificultad preferida; no altera metas ni XP.',
             ),
             _action(
               'Frecuencia de hábitos',
@@ -809,10 +815,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _action(
               'Recalcular mis recomendaciones',
               () => _message(
-                'Tus preferencias se guardaron. La generación automática de recomendaciones requiere integrar el motor de sugerencias.',
+                'Se actualizan las sugerencias al volver a entrar en Hábitos.',
               ),
-              subtitle:
-                  'Guarda tus intereses; el motor de recomendaciones está pendiente',
+              subtitle: 'La selección utiliza intereses, dificultad y progreso',
             ),
           ]),
           _section('ASISTENTE IA', Icons.auto_awesome_outlined, [
@@ -980,6 +985,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: 'Ver detalle',
             ),
             _action('Ayuda y soporte técnico', () => _page('ayuda')),
+            _action('Comentarios y dudas', () => Navigator.push(context,
+              MaterialPageRoute<void>(builder: (_) => const HealthyFeedbackScreen())),
+              subtitle: 'Envía sugerencias, preguntas o reportes durante la beta'),
           ]),
         ],
       ),

@@ -364,6 +364,7 @@ service cloud.firestore {
               'mostrarXp', 'mostrarPuntos', 'mostrarNivelPerfil',
               'mostrarRachasDiarias', 'efectosRecompensa', 'modoDiscreto',
               'objetivoPrincipal', 'categoriasInteres', 'dificultad',
+               'interesesConfigurados',
               'frecuencia', 'tema', 'estiloVisual', 'modoVisual',
               'tamanoTexto', 'idioma', 'visibilidadLogros',
               'desafiosDe', 'horarioRecordatorio'
@@ -461,6 +462,25 @@ service cloud.firestore {
       match /shop_purchase_operations/{operationId} {
         // Solo las Cloud Functions pueden consultar o mutar este registro.
         allow read, write: if false;
+      }
+      // Mensajes de beta: cada usuario consulta sus mensajes y solo puede
+      // crear contenido validado. El equipo los revisa desde Admin SDK.
+      match /feedback/{messageId} {
+        allow get, list: if owner(uid);
+        allow create: if owner(uid)
+          && request.resource.data.keys().hasOnly([
+            'type', 'message', 'status', 'createdAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'type', 'message', 'status', 'createdAt'
+          ])
+          && request.resource.data.type in ['Duda', 'Comentario', 'Error']
+          && request.resource.data.message is string
+          && request.resource.data.message.size() >= 15
+          && request.resource.data.message.size() <= 1200
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
       }
       // Conversaciones privadas, sin privilegios económicos.
       match /healthy_chats/{chatId} {

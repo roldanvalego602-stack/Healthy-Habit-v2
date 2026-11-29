@@ -1,3 +1,4 @@
+import '../../servicios/healthy_personalization.dart';
 import 'modelo/habit.dart';
 
 /// Resumen privado del historial de un hábito oficial del propio usuario.
@@ -27,6 +28,8 @@ class HabitRecommendationService {
     required Set<String> activeCategories,
     required bool Function(Habit habit) isUnlocked,
     DateTime? now,
+    Set<String> preferredCategories = const <String>{},
+    String preferredDifficulty = '',
   }) {
     final reference = now ?? DateTime.now();
     final weights = <String, int>{};
@@ -46,7 +49,12 @@ class HabitRecommendationService {
       for (final habit in ordered)
         habit.id: (weights[habit.category] ?? 0) * 10 +
             (activeCategories.contains(habit.category) ? 12 : 0) +
-            (isUnlocked(habit) ? 5 : 0),
+            (isUnlocked(habit) ? 5 : 0) +
+            (preferredDifficulty.isEmpty && preferredCategories.isEmpty
+                ? 0
+                : HealthyPersonalization.preferenceScore(habit,
+                    interests: preferredCategories,
+                    difficulty: preferredDifficulty)),
     };
     ordered.sort((a, b) {
       final score = (scores[b.id] ?? 0).compareTo(scores[a.id] ?? 0);
@@ -58,7 +66,13 @@ class HabitRecommendationService {
   String explanation({
     required List<HabitUsageSignal> history,
     required Set<String> activeCategories,
+    Set<String> preferredCategories = const <String>{},
   }) {
+    if (preferredCategories.isNotEmpty) {
+      final preferred = preferredCategories.toList()..sort();
+      return 'Mr. Healthy prioriza tus intereses en '
+          '${preferred.join(', ').toLowerCase()} y la dificultad elegida.';
+    }
     final totals = <String, int>{};
     for (final item in history) {
       if (item.registrations > 0 && item.category.isNotEmpty) {
