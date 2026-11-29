@@ -14,11 +14,11 @@
 ## Incidencias con capturas 2026-11-29
 | ID | Prioridad | Reproducción y resultado observado | Resultado esperado | Estado |
 | --- | --- | --- | --- | --- |
-| HH-01 | P1 UX | Confirmaciones de registro, compra y equipamiento muy arriba / sobre contenido o elementos de navegación, estilos inconsistentes entre SnackBar y banner flotante; capturas 1, 2, 3, 4 | Avisos visibles en zona segura, estilo común, sin invadir FAB/teclado/barra, feedback coherente | Pendiente de corrección integral |
-| HH-02 | P1 visual | Accesorios del armario (p.ej. sudadera ecológica) permiten equipar pero escala y anclajes cubren la cara o no se adaptan al cuerpo de Mr. Healthy; capturas 4, 5 | Anclajes y proporciones por tipo de prenda, previsualización y persistencia | Pendiente |
+| HH-01 | P1 UX | Confirmaciones de registro, compra y equipamiento muy arriba / sobre contenido o elementos de navegación, estilos inconsistentes entre SnackBar y banner flotante; capturas 1, 2, 3, 4 | Avisos visibles en zona segura, estilo común, sin invadir FAB/teclado/barra, feedback coherente | Implementación inicial en main; prueba Android pendiente |
+| HH-02 | P1 visual | Accesorios del armario (p.ej. sudadera ecológica) permiten equipar pero escala y anclajes cubren la cara o no se adaptan al cuerpo de Mr. Healthy; capturas 4, 5 | Anclajes y proporciones por tipo de prenda, previsualización y persistencia | Implementación inicial en main; verificación Android pendiente |
 | HH-03 | P1 UX | Títulos: pestaña del armario solo muestra botón para abrir colección; poca visibilidad de selección y feedback sin previsualización efectiva; capturas 4, 5 | Catálogo seleccionable en la propia pestaña, estado activo/bloqueado y previsualización en perfil, confirmación | Pendiente |
-| HH-04 | P1 funcional | El expositor comprado es imagen con tres medallas fijas; no puede seleccionar ni ordenar logros reales; captura 6 | Elegir 3 logros conseguidos, editar/guardar de forma segura, mostrar esos logros en expositor personal y perfil público; sustituir arte fijo | Pendiente, requiere contrato de seguridad server |
-| HH-05 | P0 funcional | Abandonar hábito histórico fuera del catálogo falla con `Bad state: Ese hábito no pertenece al catálogo oficial.`; captura 7 | Retirar del conjunto activo sin borrar historial ni recompensas, con autorización y operación idempotente del servidor | Pendiente, requiere transacción server especial y pruebas negativas |
+| HH-04 | P1 funcional | El expositor comprado es imagen con tres medallas fijas; no puede seleccionar ni ordenar logros reales; captura 6 | Elegir 3 logros conseguidos, editar/guardar de forma segura, mostrar esos logros en expositor personal y perfil público; sustituir arte fijo | Picker y callable preparados; validación de perfil público pendiente |
+| HH-05 | P0 funcional | Abandonar hábito histórico fuera del catálogo falla con `Bad state: Ese hábito no pertenece al catálogo oficial.`; captura 7 | Retirar del conjunto activo sin borrar historial ni recompensas, con autorización y operación idempotente del servidor | Callable y pruebas unitarias preparadas; despliegue y prueba real pendientes |
 | HH-06 | P2 UX | Carga a pantalla blanca con spinner circular solitario; captura 2 | Pantalla de carga con marca Mr. Healthy, animación discreta y estados de error/tiempo razonable | Pendiente |
 
 ## Diagnóstico de código inicial
@@ -39,3 +39,18 @@
 
 ## Registro de progreso
 - **2026-11-29**: recibido inventario de seis incidencias y siete capturas. Localizados módulos causantes y separado lo visual de los cambios que requieren transacción privilegiada. Documento creado en `main`. **Próximo paso**: implementar y verificar el retiro seguro de hábitos históricos y la interfaz de títulos; después expositor y pulido visual.
+
+## Avance de implementación — 2026-11-29
+
+**Cambios únicamente en `main`, aún no desplegados a producción:**
+
+- **HH-05:** `functions/legacy_habit_cancellation.js`, `cancelLegacyHabitBeta` en `functions/index.js`, `habits_screen.dart`, pruebas unitarias. Cancelación server-only de un intento histórico (no borrado); preserva historiales y no modifica saldo/XP. Requiere inspeccionar compatibilidad con documentos históricos reales y test de emulador antes de desplegar.
+- **HH-03:** `wardrobe_screen.dart`: títulos visibles y seleccionables en la pestaña, bloqueos, indicador de equipado, estado tras transacción y vista previa del título en escenario del perfil. Se conserva `selectProfileTitleBeta`.
+- **HH-04:** `functions/achievement_shelf_transaction.js`, `setAchievementShelfBeta` en `functions/index.js`, `profile_screen.dart`, `healthy_achievement_display.dart`, tests. Hasta 3 ID de logros validados por datos almacenados en el servidor, únicamente cuando el usuario compró y equipó el expositor. Arte de iconos reales, espacios vacíos sin premios ficticios. **Pendiente importante:** vista para otros usuarios/perfil público y confirmar criterio de badges históricos no certificados; no introducir campos públicos sin actualizar reglas y pruebas.
+- **HH-02:** `wardrobe_screen.dart`: limitación de posición, tamaño y giro de ranura torso; saneamiento de ajustes guardados para evitar capucha sobre el rostro. Pendiente prueba visual en OPPO y otros cosméticos.
+- **HH-01:** `healthy_celebration.dart` introduce `HealthyNotice` compacto con color/icono, márgenes y textos acotados; integrado en Hábitos, Tienda y Armario. La terminología “push” del usuario se refiere principalmente a avisos in-app (SnackBar); no confundir con notificaciones Android remotas. Pendiente revisar todas las pantallas y safe areas.
+- **HH-06:** nuevo indicador `lib/tema/healthy_loading.dart` con logo, pulso y barra de progreso; integración inicial en Hábitos, Perfil y Armario. Pendiente comprobar tiempos, mensaje de error y múltiples tamaños.
+- CI: comprobar el resultado del último commit, no dar por válidos los pipelines cancelados por commits sucesivos.
+- Configuración segura: **NO desplegar `cancelLegacyHabitBeta` ni `setAchievementShelfBeta` aún**. Los endpoints necesitan validación de reglas, emulador y la primera prueba en la cuenta autorizada.
+
+**Próxima acción exacta:** `git pull --ff-only origin main` en la única carpeta local con cuidado de cambios no confirmados; ejecutar `npm --prefix functions test`, `flutter analyze --no-fatal-infos lib`, `flutter test` y pruebas del emulador. Corregir cualquier fallo antes de publicar Cloud Functions.
