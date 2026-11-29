@@ -814,8 +814,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             title: Text(rotation ? 'Giro del accesorio' : 'Tamaño del accesorio'),
             content: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(rotation
-                  ? 'Escribe un ángulo entre -180° y 180°.'
-                  : 'Escribe un tamaño entre 30 y 250.'),
+                  ? item.slot == 'torso'
+                      ? 'La prenda admite giros entre -12° y 12°.'
+                      : 'Escribe un ángulo entre -180° y 180°.'
+                  : item.slot == 'torso'
+                      ? 'Tamaño seguro de prenda: 90 a 135.'
+                      : 'Escribe un tamaño entre 30 y 250.'),
               const SizedBox(height: 12),
               TextFormField(
                 key: ValueKey(rotation
