@@ -1212,11 +1212,15 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       key: ValueKey('armario-objetos-$_slot'),
       padding: const EdgeInsets.all(9),
       itemCount: items.length,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 150,
+      // Mantener espacio para icono, nombre de dos líneas y estado al
+      // cambiar el tamaño de fuente del sistema.
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 185,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-        childAspectRatio: .78,
+        childAspectRatio: .78 /
+            (MediaQuery.textScalerOf(context).scale(14) / 14)
+                .clamp(1.0, 1.65),
       ),
       itemBuilder: (_, index) => _itemTile(items[index], state),
     );
