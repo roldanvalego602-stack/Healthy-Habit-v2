@@ -1029,6 +1029,13 @@ class ProfileScreen extends StatelessWidget {
                 subtitle: Text('Selecciona hasta tres logros obtenidos. '
                     'Toca otra vez para retirar uno.'),
               ),
+              Center(
+                child: HealthyAchievementDisplay(
+                  width: 230, height: 130,
+                  badgeIds: selected.take(3).toList(),
+                ),
+              ),
+              const SizedBox(height: 8),
               Expanded(child: ListView(
                 children: [
                   for (final badge in LogrosService.catalogo)
