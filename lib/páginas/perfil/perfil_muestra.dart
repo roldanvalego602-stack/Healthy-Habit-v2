@@ -12,6 +12,7 @@ import 'amigos_servicio.dart';
 import '../logros/logros_service.dart';
 import '../tienda/healthy_mascot_outfit.dart';
 import '../tienda/shop_service.dart';
+import '../tienda/healthy_achievement_display.dart';
 
 class PublicProfileScreen extends StatefulWidget {
   final String userId;
@@ -664,7 +665,30 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
             ]),
             const SizedBox(height: 12),
           ],
-          visible.isEmpty
+          exhibitor
+          ? StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: _db.collection('public_profiles').doc(widget.userId)
+                  .collection('achievement_shelf').doc('current').snapshots(),
+              builder: (context, shelfSnapshot) {
+                if (shelfSnapshot.hasError) {
+                  return Text('No se pudieron consultar las insignias.',
+                    style: TextStyle(color: HealthyAdaptive.muted));
+                }
+                if (!shelfSnapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final raw = shelfSnapshot.data?.data()?['badgeIds'];
+                final allowed = LogrosService.catalogo
+                    .map((badge) => badge.id).toSet();
+                final badges = raw is List
+                    ? raw.whereType<String>()
+                        .where(allowed.contains).take(3).toList()
+                    : <String>[];
+                return Center(child: HealthyAchievementDisplay(
+                  width: 260, height: 148, badgeIds: badges));
+              },
+            )
+          : visible.isEmpty
           ? Text(
               'Todavía no hay insignias compartidas de nivel, XP o racha.',
               style: TextStyle(color: HealthyAdaptive.muted, fontSize: 12),
