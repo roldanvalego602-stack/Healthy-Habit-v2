@@ -54,3 +54,16 @@
 - Configuración segura: **NO desplegar `cancelLegacyHabitBeta` ni `setAchievementShelfBeta` aún**. Los endpoints necesitan validación de reglas, emulador y la primera prueba en la cuenta autorizada.
 
 **Próxima acción exacta:** `git pull --ff-only origin main` en la única carpeta local con cuidado de cambios no confirmados; ejecutar `npm --prefix functions test`, `flutter analyze --no-fatal-infos lib`, `flutter test` y pruebas del emulador. Corregir cualquier fallo antes de publicar Cloud Functions.
+
+## Validación local confirmada — 2026-11-29, 21:55
+
+- Carpeta única `~/Documentos/Integradora/Healthy-Habit`, rama `main`, sincronizada por `git fetch origin main` + `git merge --ff-only origin/main`. HEAD verificado `98810e1a`.
+- `flutter analyze --no-fatal-infos lib`: **0 errores, 0 advertencias, 7 informes informativos** (`curly_braces_in_flow_control_structures`).
+- `flutter test`: **607 tests aprobados**.
+- `npm --prefix functions test`: **216 tests aprobados**; incluye nuevas pruebas de inscripción, cancelación histórica y selección de insignias.
+- GitHub Actions del commit `98810e1a`: integración **success**; emulador estricto también pasó en ejecución anterior.
+- Ningún cambio de backend de estas correcciones fue desplegado a Firebase real; la prueba del APK release con estos cambios aún pendiente.
+- El equipo conserva modificaciones locales sin confirmar (iconos Android, `android/app/google-services.json`, archivos generados). Hay un PDF personal sin seguimiento en `android/app/`; **no añadirlo al repositorio**.
+- **Revisión pendiente antes de desplegar `setAchievementShelfBeta`:** confrontar `shopInventory`, `shopEquipped.perfil_expositor` y métricas/insignias reales de `LogrosService` con el contrato del servidor. La implementación inicial calcula logros a partir de resúmenes y no sustituye una validación contra constancias auditables.
+- **Revisión pendiente antes de desplegar `cancelLegacyHabitBeta`:** confrontar `status`, `lastAttemptId`, `latestAttemptId`, y documentos antiguos de `user_habits` con datos de ensayo; no aceptar cancelaciones arbitrarias de historial.
+- **Próximo paso:** revisar contratos y corregir discrepancias mediante pruebas emuladas; después ejecutar prueba visual del APK release y obtener autorización expresa para desplegar únicamente las funciones nuevas.
