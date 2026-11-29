@@ -1,4 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'healthy_ufo_nudge.dart';
+import '../páginas/habitos/habits_screen.dart';
+import '../páginas/habitos/personal_routines_screen.dart';
+import '../páginas/catalogo/catalogo_screen.dart';
+import '../páginas/chatbot/nutrichat.dart';
+import '../páginas/tienda/store_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import '../guia/healthy_ufo_visual.dart';
@@ -264,6 +273,9 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
   bool _expanded = false;
   bool _guideOpen = false;
   double _tilt = 0;
+  HealthyUfoNudge? _tip;
+  Timer? _suggestionTimer;
+  Timer? _hideTipTimer;
 
   @override
   void initState() {
@@ -271,6 +283,9 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
     _hover = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 2000),
     )..repeat();
+    _suggestionTimer = Timer.periodic(const Duration(minutes: 6), (_) {
+      unawaited(_maybeSuggest());
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _portal.show();
     });
@@ -291,8 +306,53 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
     }
   }
 
+  Future<void> _maybeSuggest() async {
+    if (!mounted || _guideOpen || _dragging || _expanded ||
+        ModalRoute.of(context)?.isCurrent != true ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid ||
+        ModalRoute.of(context)?.isCurrent != true) return;
+    final key = 'hh_ufo_last_tip_$uid';
+    final previous = prefs.getInt(key);
+    final now = DateTime.now();
+    if (!HealthyUfoNudge.canSuggest(now,
+        previous == null ? null : DateTime.fromMillisecondsSinceEpoch(previous))) return;
+    final indexKey = 'hh_ufo_tip_index_$uid';
+    final index = (prefs.getInt(indexKey) ?? 0) % HealthyUfoNudge.nudges.length;
+    await prefs.setInt(key, now.millisecondsSinceEpoch);
+    await prefs.setInt(indexKey, index + 1);
+    if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) return;
+    setState(() => _tip = HealthyUfoNudge.nudges[index]);
+    _hideTipTimer?.cancel();
+    _hideTipTimer = Timer(const Duration(seconds: 22), () {
+      if (mounted) setState(() => _tip = null);
+    });
+  }
+
+  void _navigateTip(HealthyUfoNudge tip) {
+    _hideTipTimer?.cancel();
+    setState(() => _tip = null);
+    final Widget destination;
+    switch (tip.destination) {
+      case 'rutinas': destination = const PersonalRoutinesScreen();
+      case 'habitos': destination = const HabitsScreen();
+      case 'catalogo': destination = const CatalogoScreen();
+      case 'chatbot': destination = const NutriChatPage();
+      case 'tienda': destination = const StoreScreen();
+      default: return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => destination,
+    ));
+  }
+
   @override
   void dispose() {
+    _suggestionTimer?.cancel();
+    _hideTipTimer?.cancel();
     _hover.dispose();
     super.dispose();
   }
@@ -323,7 +383,13 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
             : (minY + (maxY - minY) * relative.dy)
                 .clamp(minY, maxY).toDouble();
 
-        return Positioned(
+        final tip = _tip;
+        final bubbleLeft = (x + _diameter + 12 + 245 < screen.width
+            ? x + _diameter + 8
+            : x - 248).clamp(8.0, math.max(8.0, screen.width - 248));
+        final bubbleTop = (y - 30).clamp(minY, math.max(minY, maxY));
+        return Stack(children: [
+        Positioned(
           left: x,
           top: y,
           child: Semantics(
@@ -336,8 +402,12 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
               dragStartBehavior: DragStartBehavior.down,
               onPanStart: (_) => setState(() => _dragging = true),
               onPanUpdate: (details) {
-                final nx = (x + details.delta.dx).clamp(minX, maxX).toDouble();
-                final ny = (y + details.delta.dy).clamp(minY, maxY).toDouble();
+                final drag = HealthyUfoNudge.applyDrag(
+                  Offset(x, y), details.delta,
+                  minX: minX, maxX: maxX, minY: minY, maxY: maxY,
+                );
+                final nx = drag.dx;
+                final ny = drag.dy;
                 setState(() {
                   _savedRelativePosition = Offset(
                     maxX > minX ? (nx - minX) / (maxX - minX) : 0,
@@ -445,7 +515,46 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
               ),
             ),
           ),
-        );
+        ),
+        if (tip != null && !_guideOpen)
+          Positioned(
+            left: bubbleLeft.toDouble(),
+            top: bubbleTop.toDouble(),
+            child: Material(
+              color: Theme.of(overlayContext).colorScheme.surface,
+              elevation: 8,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: SizedBox(width: 235, child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Icon(Icons.auto_awesome_rounded,
+                      color: Color(0xFF198568), size: 19),
+                    const SizedBox(width: 7),
+                    Expanded(child: Text(tip.title,
+                      style: const TextStyle(fontWeight: FontWeight.bold))),
+                    IconButton(
+                      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                      padding: EdgeInsets.zero,
+                      tooltip: 'Cerrar sugerencia',
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      onPressed: () => setState(() => _tip = null),
+                    ),
+                  ]),
+                  const SizedBox(height: 4),
+                  Text(tip.message, style: const TextStyle(fontSize: 12)),
+                  Align(alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => _navigateTip(tip),
+                      child: const Text('Explorar'),
+                    )),
+                ]),
+              )),
+            ),
+          ),
+        ]);
       },
       child: const SizedBox(width: _diameter, height: _diameter),
     );

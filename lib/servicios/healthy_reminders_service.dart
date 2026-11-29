@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'streak_notice_policy.dart';
 import 'habit_reminder_policy.dart';
+import 'healthy_discovery_notice_policy.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -23,6 +24,7 @@ class HealthyRemindersService {
 
   static const int _firstId = 8100;
   static const int _diagnosticId = 8198;
+  static const int _discoveryBaseId = 8150;
   static const int _habitTodayId = 8129;
   static const int _streakReminderId = 8130;
   static const int _streakWarningId = 8131;
@@ -63,6 +65,11 @@ class HealthyRemindersService {
     await _plugin.cancel(_habitTodayId);
     await _plugin.cancel(_streakReminderId);
     await _plugin.cancel(_streakWarningId);
+    for (var day = 1; day <= 7; day++) {
+      for (var slot = 0; slot < 2; slot++) {
+        await _plugin.cancel(_discoveryBaseId + day * 2 + slot);
+      }
+    }
     for (var kind = 0; kind < 3; kind++) {
       for (var day = 0; day < 8; day++) {
         await _plugin.cancel(_firstId + kind * 10 + day);
@@ -288,6 +295,27 @@ class HealthyRemindersService {
         }
       }
     }
+    // Estos avisos no consultan ni exponen datos privados; Android los
+    // ejecuta aproximadamente en el horario elegido, incluso con la app cerrada.
+    for (final notice in HealthyDiscoveryNoticePolicy.plan(settings)) {
+      if (revision != _revision) return false;
+      final now = tz.TZDateTime.now(tz.local);
+      var next = tz.TZDateTime(tz.local, now.year, now.month, now.day,
+          notice.hour, notice.minute);
+      next = tz.TZDateTime(tz.local, now.year, now.month,
+          now.day + (notice.weekday - next.weekday + 7) % 7,
+          notice.hour, notice.minute);
+      if (!next.isAfter(now)) {
+        next = tz.TZDateTime(tz.local, next.year, next.month,
+          next.day + 7, notice.hour, notice.minute);
+      }
+      await _plugin.zonedSchedule(
+        _discoveryBaseId + notice.weekday * 2 + notice.slot,
+        notice.title, notice.body, next, details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      );
+    }
     return true;
   }
 
@@ -372,7 +400,7 @@ class HealthyRemindersService {
     final requests = await _plugin.pendingNotificationRequests();
     return requests.where((request) =>
       request.id >= _firstId &&
-      request.id < _firstId + 3 * 10 + 8).length;
+      request.id < _diagnosticId).length;
   }
 
   /// Consulta el estado del permiso sin solicitarlo.
