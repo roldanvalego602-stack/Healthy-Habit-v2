@@ -662,6 +662,27 @@ service cloud.firestore {
         ]);
       allow delete: if owner(uid);
 
+      // Expositor acreditado por Cloud Functions. Nunca editable por Flutter.
+      // Los IDs de insignias se leen solo según la privacidad del perfil.
+      match /achievement_shelf/{shelfId} {
+        allow get: if shelfId == 'current' && authenticated()
+          && (owner(uid)
+            || (exists(/databases/$(database)/documents/public_profiles/$(uid))
+              && (
+                get(/databases/$(database)/documents/public_profiles/$(uid))
+                  .data.get('settings', {}).get('visibilidadLogros', 'Solo amigos')
+                    == 'Todos'
+                || (
+                  get(/databases/$(database)/documents/public_profiles/$(uid))
+                    .data.get('settings', {}).get('visibilidadLogros', 'Solo amigos')
+                      == 'Solo amigos'
+                  && exists(friendsRef(uid, request.auth.uid))
+                  && exists(friendsRef(request.auth.uid, uid))
+                )
+              )));
+        allow list, create, update, delete: if false;
+      }
+
       // Cronología oficial: solo Admin SDK puede crear eventos. Las
       // cuentas únicamente leen eventos de amistades recíprocas.
       match /activity_events/{eventId} {
