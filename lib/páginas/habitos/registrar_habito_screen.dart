@@ -242,7 +242,8 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   Future<void> _seleccionarImagen(ImageSource origen) async {
     if (_guardando || _cargando) return;
     if (BetaHabitGateway.enabled && !BetaEvidenceService.enabled) {
-      _mostrarMensaje('La evidencia fotográfica de beta todavía no está habilitada.');
+      _mostrarMensaje('El servicio de fotografías beta aún no está habilitado. '
+        'El análisis local no demuestra cumplimiento.');
       return;
     }
     try {
@@ -511,10 +512,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             );
             if (!mounted) return;
             visualSummary = assessment['status'] == 'visual_match_only'
-                ? ' · Coincidencia visual orientativa'
+                ? ' · Objeto esperado reconocido (no prueba consumo)'
                 : assessment['status'] == 'unsupported_habit'
-                    ? ' · Este hábito no se valida mediante una foto'
-                    : ' · Foto inconclusa; registro declarado';
+                    ? ' · Hábito no verificable por foto'
+                    : ' · Foto sin coincidencia suficiente';
           } catch (_) {
             // El registro confirmado conserva su recompensa normal.
             visualSummary = ' · Análisis opcional no disponible';
@@ -570,8 +571,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             subtitle: '+$xp XP'
                 '${coins > 0 ? ' · +$coins Habit Coins' : ''}'
                 ' · $progress/$target registros'
-                "${response['evidenceAttached'] == true ? ' · Foto vinculada (sin verificar consumo)' : ''}"
-                '$visualSummary',
+                "${response['evidenceAttached'] == true ? ' · Foto recibida y vinculada' : ''}"
+                '$visualSummary'
+                "${photoBytes != null && response['evidenceAttached'] != true ? ' · No se confirmó la imagen' : ''}",
             icon: completed
                 ? Icons.emoji_events_rounded : Icons.check_circle_rounded,
             effect: completed ? CosmosEffect.habit : CosmosEffect.reward,
@@ -836,9 +838,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
 
   void _mostrarMensaje(String mensaje) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(mensaje)));
+    HealthyNotice.show(context, mensaje,
+      error: mensaje.toLowerCase().contains('error') ||
+          mensaje.toLowerCase().contains('no se pudo') ||
+          mensaje.toLowerCase().contains('no está habilitada'));
   }
 
   @override
