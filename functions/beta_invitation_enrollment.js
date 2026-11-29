@@ -54,7 +54,7 @@ async function betaInvitationAction({request, db, auth, env = process.env,
   if (!Object.hasOwn(data, "code")) {
     // Estado sin revelar el código, UIDs de terceros ni los datos de invitación.
     const member = await memberRef.get();
-    return {authorized: allowed || hasClaim || member.exists,
+    return {authorized: allowed || hasClaim,
       enrolled: member.exists};
   }
   if (allowed || hasClaim) return {authorized: true, enrolled: false};
