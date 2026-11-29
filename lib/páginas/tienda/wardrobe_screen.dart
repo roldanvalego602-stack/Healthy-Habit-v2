@@ -630,7 +630,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         builder: (dialogContext, setDialogState) {
           void apply() {
             final parsed = double.tryParse(draft.trim());
-            final torso = item!.slot == 'torso';
+            final torso = item.slot == 'torso';
             final min = rotation ? (torso ? -12.0 : -180.0)
                 : (torso ? 90.0 : 30.0);
             final max = rotation ? (torso ? 12.0 : 180.0)
