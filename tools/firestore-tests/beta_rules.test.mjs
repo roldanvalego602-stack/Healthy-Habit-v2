@@ -108,6 +108,46 @@ test('beta: estadísticas públicas no se falsifican, aunque el UID sea propio',
     {name: 'suplantación'}));
 });
 
+test('beta: el expositor del servidor respeta visibilidad y es inmutable', async () => {
+  await seed('alice');
+  await seed('bob');
+  await env.withSecurityRulesDisabled(async (admin) => {
+    const db = admin.firestore();
+    await setDoc(ref(db, 'public_profiles/alice'), {
+      name: 'Alice', username: 'alice', xp: 0,
+      settings: {visibilidadLogros: 'Solo yo'},
+    });
+    await setDoc(ref(db, 'public_profiles/alice/achievement_shelf/current'), {
+      badgeIds: ['primer_paso'],
+    });
+  });
+  const shelf = 'public_profiles/alice/achievement_shelf/current';
+  await assertSucceeds(getDoc(ref(as('alice'), shelf)));
+  await assertFails(getDoc(ref(as('bob'), shelf)));
+  await assertFails(getDoc(ref(env.unauthenticatedContext().firestore(), shelf));
+  await assertFails(setDoc(ref(as('alice'), shelf), {badgeIds: ['nivel_5']}));
+  await assertFails(deleteDoc(ref(as('alice'), shelf)));
+
+  await env.withSecurityRulesDisabled(async (admin) => {
+    await updateDoc(ref(admin.firestore(), 'public_profiles/alice'), {
+      'settings.visibilidadLogros': 'Todos',
+    });
+  });
+  await assertSucceeds(getDoc(ref(as('bob'), shelf)));
+  await env.withSecurityRulesDisabled(async (admin) => {
+    await updateDoc(ref(admin.firestore(), 'public_profiles/alice'), {
+      'settings.visibilidadLogros': 'Solo amigos',
+    });
+  });
+  await assertFails(getDoc(ref(as('bob'), shelf)));
+  await env.withSecurityRulesDisabled(async (admin) => {
+    const db = admin.firestore();
+    await setDoc(ref(db, 'users/alice/friends/bob'), {createdAt: new Date()});
+    await setDoc(ref(db, 'users/bob/friends/alice'), {createdAt: new Date()});
+  });
+  await assertSucceeds(getDoc(ref(as('bob'), shelf)));
+});
+
 test('beta: registros, logros y constancias requieren Admin SDK', async () => {
   await seed();
   const db = as('alice');
