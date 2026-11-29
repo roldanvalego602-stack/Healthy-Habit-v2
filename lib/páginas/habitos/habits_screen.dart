@@ -1,3 +1,4 @@
+import '../../tema/healthy_loading.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -988,7 +989,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
       body: SafeArea(
         child:
             loading
-                ? Center(child: CircularProgressIndicator(color: green))
+                ? const HealthyLoadingView(message: 'Cargando tus hábitos...')
                 : Column(
                   children: [
                     KeyedSubtree(key: HealthyGuideTargets.habitsHeader,
