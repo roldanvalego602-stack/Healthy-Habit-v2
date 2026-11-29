@@ -125,3 +125,19 @@
 - Resultado: **assembleRelease satisfactorio** (469,2 s). Archivo local `build/app/outputs/flutter-apk/app-release.apk`, tamaño reportado **261,2 MB**. Optimización de fuente MaterialIcons informativa, no error.
 - **No consta instalación ni prueba funcional Android todavía**, tampoco despliegue de las funciones o reglas beta pendientes. La compilación demuestra que se generó APK, no que los flujos de backend no desplegados ya funcionen.
 - Próximas comprobaciones: instalación sin perder datos locales ni desinstalar por incompatibilidad de firmas, evaluación visual HH-01/02/03/04/06, verificación de privacy/perfiles y cancelación histórica solo después de autorizar despliegue coordinado.
+
+## Correcciones visuales tras ensayo APK — capturas 2026-11-29
+
+Observaciones aportadas en Android:
+- **Armario/Perfil:** previsualización comprimida; marco y título se superponen y parte del contenido no es alcanzable con desplazamiento.
+- **Perfil/Logros:** el expositor equipado convive con el estante anterior; el usuario requiere que lo sustituya.
+- **Guardar selección:** respuesta `NOT_FOUND`. El APK contiene la llamada a `setAchievementShelfBeta` pero la función continúa **sin desplegar**; no abrir escritura cliente como solución.
+- **Avisos flotantes:** las confirmaciones aparecen sobre tarjetas y controles y ocultan información.
+
+Cambios preparados únicamente en `main`:
+- `wardrobe_screen.dart`: modo Perfil en `SingleChildScrollView` vertical, escenario de altura explícita, banner, avatar, insignia de expositor y título dispuestos secuencialmente sin superposición; lista de títulos/cosméticos mantiene scroll propio. Mr. Healthy y OVNI conservan su composición anterior.
+- `profile_screen.dart`: el expositor equipado reemplaza el bloque visual del estante predeterminado (logro siguiente + barra de progreso). Se conserva el acceso a todos los logros. Avisos de guardado del expositor usan `HealthyNotice`; `not-found` informa que el servicio remoto no está disponible en vez de mostrar el código bruto. **No se simula guardado ni se eluden permisos**.
+- `healthy_celebration.dart`: los dos tipos de mensajes habituales usan `SnackBarBehavior.fixed` sin márgenes flotantes, para que Scaffold reserve espacio y no tapen las tarjetas; pendiente comprobar experiencia con bottom navigation, FAB y teclado.
+- Commits: `8770320d`, `adc6feb9`, `19b1efa0`.
+- **Sin ejecución local de Flutter desde este entorno**. Antes de dar estas correcciones por aprobadas: `flutter analyze --no-fatal-infos lib`, `flutter test`, compilar APK release y probar en el Android usado para las capturas. Las 838 pruebas previas NO cubren estos commits nuevos.
+- No desplegar nuevas funciones/reglas sin consentimiento explícito y plan coordinado; la beta general continúa cerrada.
