@@ -52,6 +52,54 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _showRecoveryMessage() async {
+    final continuar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: HealthyAdaptive.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.favorite_rounded, color: AppColors.greenDark),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Mr. Healthy te acompaña',
+                  style: TextStyle(color: AppColors.textDark, fontSize: 19)),
+            ),
+          ],
+        ),
+        content: Text(
+          '¿Olvidaste tu contraseña? No te preocupes: tus hábitos y tu progreso '
+          'siguen asociados a tu cuenta. Te ayudaremos a recuperar el acceso '
+          'mediante un enlace seguro enviado a tu correo electrónico.',
+          style: TextStyle(color: AppColors.textGrey, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Ahora no'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.greenDark),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Recuperar mi cuenta'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || continuar != true) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(
+          initialEmail: _emailController.text.trim(),
+        ),
+      ),
+    );
+  }
+
   // Método para iniciar sesión con correo y contraseña
 
   Future<void> _handleLogin() async {
@@ -274,14 +322,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ForgotPasswordScreen(),
-                      ),
-                    );
-                  },
+                  onPressed: _showRecoveryMessage,
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 0),
