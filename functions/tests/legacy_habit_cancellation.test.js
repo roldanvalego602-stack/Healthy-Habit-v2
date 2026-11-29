@@ -85,3 +85,38 @@ test("no cancela intentos completados ni modifica recompensas", async () => {
     {code: "failed-precondition"});
   assert.equal(f.map.get("users/tester").habitCoins, 120);
 });
+
+test("con ambos punteros actuales se sincroniza el resumen del hábito", async () => {
+  const f = fixture();
+  const parent = f.map.get("users/tester/user_habits/historico_2024");
+  parent.latestAttemptId = f.data.attemptId;
+  parent.lastStatus = "inProgress";
+  await cancelLegacyHabit(f);
+  assert.equal(parent.lastStatus, "cancelled");
+  assert.equal(parent.latestStatus, "cancelled");
+  assert.equal(f.map.get("users/tester").habitCoins, 120);
+});
+
+test("sin punteros no sobrescribe un resumen histórico ajeno", async () => {
+  const f = fixture();
+  const parent = f.map.get("users/tester/user_habits/historico_2024");
+  delete parent.lastAttemptId;
+  parent.latestStatus = "completed";
+  parent.lastStatus = "completed";
+  await cancelLegacyHabit(f);
+  assert.equal(parent.latestStatus, "completed");
+  assert.equal(parent.lastStatus, "completed");
+  assert.equal(f.map.get(
+    "users/tester/user_habits/historico_2024/attempts/attempt-1"
+  ).status, "cancelled");
+});
+
+test("el intento histórico no puede cancelar el intento más reciente", async () => {
+  const f = fixture();
+  const parent = f.map.get("users/tester/user_habits/historico_2024");
+  parent.latestAttemptId = "attempt-newer";
+  await assert.rejects(cancelLegacyHabit(f), {code: "failed-precondition"});
+  assert.equal(f.map.get(
+    "users/tester/user_habits/historico_2024/attempts/attempt-1"
+  ).status, "inProgress");
+});
