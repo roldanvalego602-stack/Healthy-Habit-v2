@@ -4,6 +4,45 @@ import 'healthy_theme.dart';
 import 'cosmos_theme.dart';
 import 'cosmos_interaction_fx.dart';
 
+/// Aviso compacto y consistente para operaciones ordinarias.
+/// Floating SnackBar respeta automáticamente la navegación inferior y teclado.
+class HealthyNotice {
+  const HealthyNotice._();
+
+  static void show(BuildContext context, String text, {
+    bool error = false,
+  }) {
+    if (!context.mounted) return;
+    final scheme = Theme.of(context).colorScheme;
+    final accent = error ? scheme.error : HealthyAdaptive.accent;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      duration: const Duration(milliseconds: 2800),
+      backgroundColor: scheme.surface,
+      elevation: 3,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: accent.withValues(alpha: .65)),
+      ),
+      content: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(error ? Icons.error_outline_rounded
+            : Icons.check_circle_outline_rounded,
+          color: accent, size: 23),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: scheme.onSurface,
+            fontWeight: FontWeight.w700, fontSize: 13))),
+      ]),
+    ));
+  }
+}
+
 /// Feedback exclusivamente visual: jamás concede XP, monedas ni desbloqueos.
 class HealthyCelebration {
   HealthyCelebration._();
@@ -21,9 +60,10 @@ class HealthyCelebration {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      duration: const Duration(milliseconds: 2600),
+      duration: const Duration(milliseconds: 2400),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       backgroundColor: Theme.of(context).colorScheme.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: color ?? Theme.of(context).colorScheme.primary),
@@ -62,16 +102,18 @@ class HealthyCelebrationBanner extends StatelessWidget {
     final body = Row(
       children: [
         HealthyAdaptive.isCosmos
-            ? CosmosOrbitingIcon(icon: icon, size: 32)
-            : Icon(icon, color: accent, size: 32),
+            ? CosmosOrbitingIcon(icon: icon, size: 27)
+            : Icon(icon, color: accent, size: 27),
         const SizedBox(width: 12),
         Expanded(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: TextStyle(color: scheme.onSurface,
+            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: scheme.onSurface,
               fontWeight: FontWeight.w800, fontSize: 15)),
-            Text(subtitle, style: TextStyle(color: scheme.onSurfaceVariant,
+            Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: scheme.onSurfaceVariant,
               fontSize: 12)),
           ],
         )),
@@ -80,7 +122,7 @@ class HealthyCelebrationBanner extends StatelessWidget {
 
     final decorated = HealthyAdaptive.isCosmos
         ? SizedBox(
-            height: 75,
+            height: 58,
             child: Stack(
               fit: StackFit.expand,
               children: [
