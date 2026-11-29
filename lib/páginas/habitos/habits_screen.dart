@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -514,8 +515,68 @@ class _HabitsScreenState extends State<HabitsScreen> {
     }
   }
 
+  Future<void> _confirmLegacyHabitCancellation(
+      _ActiveHabitEntry entry) async {
+    if (!BetaHabitGateway.enabled) {
+      _showMessage('Este hábito histórico requiere la versión beta actual.');
+      return;
+    }
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Retirar hábito antiguo?'),
+        content: Text('Se retirará “${entry.habit.title}” de tus hábitos '
+            'activos. Se conservarán el historial, las sesiones '
+            'anteriores, tus monedas y tu XP.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Conservar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Retirar'),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true || !mounted) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    setState(() => saving = true);
+    try {
+      final operationId = _db.collection('_local_operation_ids').doc().id;
+      await FirebaseFunctions.instanceFor(
+        app: Firebase.app(), region: 'us-central1',
+      ).httpsCallable('cancelLegacyHabitBeta').call({
+        'habitId': entry.habit.id,
+        'attemptId': entry.attempt.id,
+        'operationId': operationId,
+      });
+      if (FirebaseAuth.instance.currentUser?.uid != uid) {
+        throw StateError('La sesión cambió.');
+      }
+      await HealthyRemindersService.instance.refreshForCurrentUser();
+      if (!mounted) return;
+      _showMessage('Hábito antiguo retirado. Tu historial se conserva.');
+      await _load();
+    } on FirebaseFunctionsException catch (error) {
+      if (mounted) _showMessage(
+        'No se pudo retirar el hábito: ${error.message ?? error.code}');
+    } catch (_) {
+      if (mounted) _showMessage(
+        'No se pudo retirar el hábito antiguo. Comprueba tu conexión.');
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   Future<void> _confirmCancelHabit(_ActiveHabitEntry entry) async {
     if (saving) return;
+    if (HabitActionService.findCatalogHabit(entry.habit.id) == null) {
+      await _confirmLegacyHabitCancellation(entry);
+      return;
+    }
     late final HabitActionPreview preview;
     try {
       preview = await _habitActions.preview(entry.habit.id, remove: true);
