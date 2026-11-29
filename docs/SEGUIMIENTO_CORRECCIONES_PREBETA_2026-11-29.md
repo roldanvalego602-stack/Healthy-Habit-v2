@@ -78,3 +78,15 @@
 
 - **Vista previa del expositor (commit `feaef0f5`):** el panel «Diseñar mi expositor» muestra en vivo las tres insignias conforme el usuario las selecciona; todavía necesita validación visual y endpoint `setAchievementShelfBeta` desplegado para persistir.
 - **Estado del cierre:** pruebas automatizadas finales en ejecución tras los commits recientes. No se garantiza aptitud para distribuir hasta que CI y ensayo manual sean satisfactorios.
+
+## Continuación postbeta — exposición pública segura de insignias (2026-11-29)
+
+- **HH-04, cambios preparados en main, no desplegados:** la callable `setAchievementShelfBeta` ahora publica la selección verificada también en `public_profiles/{uid}/achievement_shelf/current` dentro de la misma transacción de Firestore que actualiza `users/{uid}.profileShelfAchievements`. El documento subordinado contiene únicamente `badgeIds` (máximo tres) y `updatedAt`, sin inventario, datos privados, correo ni progreso de hábitos.
+- La sincronización de `HealthyPublicProfileService` mantiene su contrato actual y **no puede borrar la proyección del servidor**, pues actualiza solo el documento padre `public_profiles/{uid}`.
+- `firestore.beta.rules`: lectura individual del expositor disponible solo para propietario, visibilidad `Todos`, o `Solo amigos` con dos amistades recíprocas. Se prohíbe listar, crear, actualizar o eliminar desde cualquier cliente. No se han cambiado reglas productivas ni se han desplegado reglas.
+- `perfil_muestra.dart`: cuando el expositor está equipado, se consultan las insignias certificadas en lugar de las tres insignias inferidas por nivel, XP o racha. El resto de la tarjeta conserva su visualización preexistente. Se respeta el control actual de visibilidad del módulo.
+- Tests agregados para la escritura transaccional doble y para lecturas permitidas/denegadas y prohibición de escritura por el cliente.
+- Commits: `8210f5e6`, `6ab98e86`, `e320c51e`, `a4443385`, `ff7b297d`.
+- **Sin comprobación local de Flutter ni del emulador en esta sesión**: ejecutar suites de tests/CI sobre el último HEAD, revisar en Android el perfil de otro usuario y la política de privacidad antes de cualquier despliegue.
+- **Compatibilidad:** los usuarios con una selección privada anterior no mostrarán su expositor público hasta que vuelvan a guardar su selección usando la nueva callable; no se migra ni publica datos históricos automáticamente.
+- **Requiere despliegue coordinado futuro:** reglas de lectura de `achievement_shelf` y callable actualizada antes de probar en cuenta autorizada. **No se autoriza publicar ni distribuir APK todavía.**
