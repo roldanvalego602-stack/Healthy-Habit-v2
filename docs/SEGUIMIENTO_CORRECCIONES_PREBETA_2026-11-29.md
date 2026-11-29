@@ -75,3 +75,6 @@
 - La pantalla de carga utiliza un recurso existente declarado en `pubspec.yaml`: `assets/logo/logo.png`.
 - **Aún sin cerrar:** previsualización pública del expositor. `firestore.beta.rules` actualmente solo admite una lista limitada de campos en `public_profiles/{uid}`. No se debe agregar `profileShelfAchievements` a ese documento público sin plan de privacidad, migración y pruebas negativas de reglas. La vista propia sí lee el campo privado del usuario.
 - Las modificaciones permanecen exclusivamente en `main`, sin despliegues nuevos a producción. Comprobar los CI que correspondan al HEAD final antes de construir APK, y realizar ensayo seguro con documentos históricos auténticos.
+
+- **Vista previa del expositor (commit `feaef0f5`):** el panel «Diseñar mi expositor» muestra en vivo las tres insignias conforme el usuario las selecciona; todavía necesita validación visual y endpoint `setAchievementShelfBeta` desplegado para persistir.
+- **Estado del cierre:** pruebas automatizadas finales en ejecución tras los commits recientes. No se garantiza aptitud para distribuir hasta que CI y ensayo manual sean satisfactorios.
