@@ -66,10 +66,10 @@ test('armario permite cifras exactas, y títulos bloqueados no se seleccionan', 
 test('sudadera mantiene rostro visible en armario, perfil y chat', () => {
   assert.match(outfit, /class HealthyHoodieOverlay/);
   assert.match(outfit, /ClipOval/);
-  assert.match(outfit, /assets\\/mascot\\/healthy\\.png/);
+  assert.match(outfit, /assets\/mascot\/healthy\.png/);
   assert.match(outfit, /id == 'leaf_hoodie'/);
-  assert.match(wardrobe, /HealthyHoodieOverlay\\(size: placement\\.size\\)/);
-  assert.match(mascot, /HealthyHoodieOverlay\\(/);
+  assert.match(wardrobe, /HealthyHoodieOverlay\(size: placement\.size\)/);
+  assert.match(mascot, /HealthyHoodieOverlay\(/);
   assert.match(wardrobe, /armario-compact-scroll/);
   assert.match(wardrobe, /armario-perfil-scroll/);
   assert.match(wardrobe, /_slotScroller/);
