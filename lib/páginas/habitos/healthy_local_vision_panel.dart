@@ -318,13 +318,18 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
                       Text(match.isMatch
                             ? (exploratory
                                 ? 'Coincidencia exploratoria'
-                                : 'Coincidencia visual encontrada')
-                            : 'Coincidencia no confirmada',
+                                : 'Imagen compatible con el hábito')
+                            : 'Imagen sin coincidencia suficiente',
                         style: TextStyle(color: resultColor,
                             fontWeight: FontWeight.w800)),
                       const SizedBox(height: 5),
                       Text(match.message, style: TextStyle(
                           color: HealthyAdaptive.text, fontSize: 12)),
+                      const SizedBox(height: 5),
+                      Text('Resultado de reconocimiento visual: '
+                        'no verifica que realizaste el hábito ni modifica XP.',
+                        style: TextStyle(color: HealthyAdaptive.muted,
+                          fontSize: 11)),
                       if (exploratory) ...[
                         const SizedBox(height: 5),
                         Text('El hábito activo espera '
