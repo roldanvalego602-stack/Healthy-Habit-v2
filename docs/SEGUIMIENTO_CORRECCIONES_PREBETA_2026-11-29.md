@@ -365,3 +365,24 @@ El propietario actualizó `main` desde `73a5868f` hasta `9cebcaf9` mediante `git
 **Pendiente:** ejecutar en el equipo del propietario `flutter pub get`, `flutter analyze --no-fatal-infos lib`, `flutter test test/healthy_offline_companion_test.dart` y `flutter test` completa. **No se han ejecutado estas pruebas nuevas desde el entorno remoto del asistente**; los resultados 621/2 pertenecen al commit anterior. No compilar ni instalar APK nuevo hasta verificar. Las pruebas Dart no sustituyen el control en Android o web del almacenamiento real y el análisis fotográfico.
 
 Conservar intactos los cambios locales de configuración Firebase, iconos, `pubspec.lock`, complementos generados, PDFs y emulador. Sin nuevas ramas, carpetas de proyecto, acciones de despliegue ni modificaciones de producción Firebase.
+
+## Regresión de modalidad local — Sudoku no estabiliza el test (2026-11-30)
+
+**Evidencia del propietario:** tras integrar `main` hasta `12aa3fa8`, `flutter pub get` terminó correctamente y `flutter analyze --no-fatal-infos lib` informó **«No issues found»**. `flutter test test/healthy_offline_companion_test.dart` aprobó la primera prueba de persistencia pero falló la segunda, «Sudoku y niveles se ofrecen como actividades independientes», en `test/healthy_offline_companion_test.dart:58` con **`pumpAndSettle timed out`**. La suite total terminó **622 aprobados y 1 fallido**, el mismo test. Los avisos sobre paquetes con versiones nuevas son informativos, no errores de resolución.
+
+**Diagnóstico de código:** `HealthyOfflineCompanionScreen` utiliza `SharedPreferencesAsync`, mientras que `MentalSudokuScreen`, `MentalWordSearchScreen` y `MentalProgressService` todavía consultan la API clásica `SharedPreferences.getInstance()`. El test solo inicializaba el mock asíncrono. Al navegar a Sudoku podía quedarse en `CircularProgressIndicator`, que programa fotogramas y evita que `pumpAndSettle` termine. Este es el motivo probable a confirmar con la nueva ejecución; el stack de Flutter demuestra el timeout, pero no registra por sí solo el resultado concreto de la llamada a SharedPreferences.
+
+**Cambios correctivos solamente en `main`:**
+- `test/healthy_offline_companion_test.dart`: simular ambas API de preferencias: `SharedPreferences.setMockInitialValues({})` para Sudoku/Sopa y `InMemorySharedPreferencesAsync.empty()` para el diario local. Verificar que los juegos abren realmente, que se renderiza su tablero y que desaparece el indicador de carga. Agregar tercera prueba para Sopa de letras.
+- `lib/páginas/mente/mental_sudoku_screen.dart` y `mental_word_search_screen.dart`: el error al leer las preferencias locales ya no deja un indicador animado indefinidamente. Cada juego muestra un error claro con botón «Reintentar», sin fingir que se guardó un progreso ni premiar al usuario.
+- Inspección de balance de delimitadores en los tres archivos Dart modificados: sin problemas detectados. **Flutter no se ha ejecutado desde este entorno**, por lo que la aprobación del lote requiere resultados nuevos del propietario.
+
+**Validación requerida:**
+```bash
+git fetch origin main
+git merge --ff-only origin/main
+flutter analyze --no-fatal-infos lib
+flutter test test/healthy_offline_companion_test.dart
+flutter test
+```
+No compilar ni distribuir APK hasta el resultado completo. Las modificaciones locales del propietario, configuraciones Firebase, iconos, documentos privados y locks deben permanecer intactas. No crear ramas adicionales ni desplegar Firebase.
