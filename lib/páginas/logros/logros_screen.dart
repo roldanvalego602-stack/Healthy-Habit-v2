@@ -260,7 +260,7 @@ class _LogrosColeccionState extends State<LogrosColeccion> {
               ),
             ),
             const SizedBox(height: 8),
-            Text('Las insignias muestran progreso, sin generar XP ni monedas adicionales.',
+            Text('Colecciona sellos visuales únicos. No crean XP, monedas ni artículos de tienda adicionales.',
               style: TextStyle(color: _Palette.secondary, fontSize: 12)),
           ],
         ),
@@ -428,7 +428,7 @@ class LogroSteamCard extends StatelessWidget {
                 Flexible(child: Text(
                   achievement.id == LogrosService.primerPasoId
                     ? 'Desbloqueado · recompensa inicial existente'
-                    : 'Logro desbloqueado',
+                    : 'Sello obtenido · ${achievement.recompensaVisual}',
                   softWrap: true, style: TextStyle(color: _Palette.green,
                     fontSize: 11.5, fontWeight: FontWeight.w700))),
               ])
