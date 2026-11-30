@@ -200,7 +200,7 @@ internal object HealthyFoodModelEngine {
         if (session == null) {
             val env = OrtEnvironment.getEnvironment()
             val options = OrtSession.SessionOptions()
-            options.setIntraOpNumThreads(2)
+            options.setIntraOpNumThreads(1)
             session = env.createSession(
                 File(modelDir(context), name).absolutePath, options)
             options.close()
@@ -213,6 +213,16 @@ internal object HealthyFoodModelEngine {
     private fun preprocess(bytes: ByteArray): FloatArray {
         require(bytes.size in 12..(250 * 1024)) {
             "La fotografía debe ser JPEG de hasta 250 KB."
+        }
+        // Verificar cabeceras antes de reservar los píxeles en memoria.
+        val bounds = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        require(bounds.outWidth in 1..1600 &&
+                bounds.outHeight in 1..1600 &&
+                bounds.outWidth.toLong() * bounds.outHeight <= 2560000L) {
+            "La resolución supera el límite del motor local."
         }
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             ?: throw IllegalArgumentException("Fotografía inválida")
