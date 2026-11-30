@@ -54,20 +54,9 @@ class RankingScreen extends StatelessWidget {
   }
 
   Widget _levelBadge(int xp, {double size = 35}) {
-    final level = LevelSystem.fromXp(xp);
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: level.accentColor.withValues(alpha: 0.14),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: level.accentColor.withValues(alpha: 0.5),
-          width: 1.5,
-        ),
-      ),
-      child: Icon(level.icon, color: level.accentColor, size: size * 0.55),
+    return HealthyLevelMedallion(
+      level: LevelSystem.fromXp(xp),
+      size: size,
     );
   }
 
