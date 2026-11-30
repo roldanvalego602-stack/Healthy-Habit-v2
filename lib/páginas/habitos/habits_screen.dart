@@ -559,15 +559,17 @@ class _HabitsScreenState extends State<HabitsScreen> {
         throw StateError('La sesión cambió.');
       }
       await HealthyRemindersService.instance.refreshForCurrentUser();
-      if (!mounted) return;
+      if (!mounted) { return; }
       _showMessage('Hábito antiguo retirado. Tu historial se conserva.');
       await _load();
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) _showMessage(
-        'No se pudo retirar el hábito: ${error.message ?? error.code}');
+      if (mounted) {
+        _showMessage('No se pudo retirar el hábito: ${error.message ?? error.code}');
+      }
     } catch (_) {
-      if (mounted) _showMessage(
-        'No se pudo retirar el hábito antiguo. Comprueba tu conexión.');
+      if (mounted) {
+        _showMessage('No se pudo retirar el hábito antiguo. Comprueba tu conexión.');
+      }
     } finally {
       if (mounted) setState(() => saving = false);
     }
