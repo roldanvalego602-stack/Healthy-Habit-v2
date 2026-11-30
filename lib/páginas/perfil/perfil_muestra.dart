@@ -13,6 +13,7 @@ import '../logros/logros_service.dart';
 import '../tienda/healthy_mascot_outfit.dart';
 import '../tienda/shop_service.dart';
 import '../tienda/healthy_achievement_display.dart';
+import '../niveles/levels_system.dart';
 
 class PublicProfileScreen extends StatefulWidget {
   final String userId;
@@ -442,6 +443,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   }
 
   Widget _levelCard(int level) {
+    final safeLevel = level.clamp(1, LevelSystem.levels.length).toInt();
+    final stage = LevelSystem.levels[safeLevel - 1];
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -452,52 +455,28 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 54,
-            height: 60,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              border: Border.all(color: mint, width: 2),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              '$level',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'NIVEL DE HÁBITOS',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Cultivador Nivel $level',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      child: Row(children: [
+        HealthyLevelMedallion(level: stage, size: 62),
+        const SizedBox(width: 15),
+        Expanded(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('NIVEL DE HÁBITOS',
+              style: TextStyle(color: Colors.white70,
+                fontSize: 10, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(stage.name, maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white,
+                fontSize: 16, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text('Nivel ${stage.number} · '
+              'Rango ${LevelSystem.prestigeName(stage.number)}',
+              style: const TextStyle(color: Color(0xFFFFE09C),
+                fontSize: 11, fontWeight: FontWeight.w700)),
+          ],
+        )),
+      ]),
     );
   }
 
