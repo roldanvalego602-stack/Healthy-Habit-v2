@@ -1,5 +1,6 @@
 package com.example.healthy_habit
 
+import android.app.ActivityManager
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,6 +19,24 @@ class MainActivity : FlutterActivity() {
             "healthy_habit/food_model")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "memoryStatus" -> {
+                        val manager = getSystemService(ACTIVITY_SERVICE)
+                            as? ActivityManager
+                        if (manager == null) {
+                            result.error("memory-unavailable",
+                                "No se pudo revisar la memoria.", null)
+                        } else {
+                            val memory = ActivityManager.MemoryInfo()
+                            manager.getMemoryInfo(memory)
+                            result.success(mapOf(
+                                "lowMemory" to memory.lowMemory,
+                                "availableMB" to memory.availMem /
+                                    (1024L * 1024L),
+                                "thresholdMB" to memory.threshold /
+                                    (1024L * 1024L),
+                            ))
+                        }
+                    }
                     "status" -> {
                         result.success(
                             HealthyFoodModelEngine.status(applicationContext))
