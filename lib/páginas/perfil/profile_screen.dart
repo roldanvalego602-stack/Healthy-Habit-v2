@@ -31,6 +31,8 @@ import 'profile_habit_insights.dart';
 import '../tienda/wardrobe_screen.dart';
 import '../tienda/healthy_mascot_live.dart';
 import '../tienda/healthy_achievement_display.dart';
+import '../niveles/levels_system.dart';
+import '../niveles/camino_niveles_screen.dart';
 import '../splash_screen.dart';
 import '../../servicios/beta_habit_gateway.dart';
 
@@ -166,7 +168,7 @@ class ProfileScreen extends StatelessWidget {
                     child: _friendsCard(context, user.uid)),
                   const SizedBox(height: 22),
                   if (showLevel || showXp) ...[
-                    _levelCard(level: level, xp: xp,
+                    _levelCard(context, xp: xp,
                       showLevel: showLevel, showXp: showXp),
                     const SizedBox(height: 14),
                   ],
@@ -737,20 +739,22 @@ class ProfileScreen extends StatelessWidget {
     _open(context, AmigosScreen(initialTab: tab));
   }
 
-  Widget _levelCard({required int level, required int xp, required bool showLevel, required bool showXp}) {
-    const xpForNextLevel = 1000;
-    final xpInLevel = xp % xpForNextLevel;
-    final progress = xpInLevel / xpForNextLevel;
-    final remaining = xpForNextLevel - xpInLevel;
+  Widget _levelCard(BuildContext context, {
+    required int xp,
+    required bool showLevel,
+    required bool showXp,
+  }) {
+    final current = LevelSystem.fromXp(xp);
+    final next = LevelSystem.nextLevel(xp);
+    final progress = LevelSystem.progress(xp);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(25),
         gradient: LinearGradient(
           colors: HealthyAdaptive.isCosmos
-              ? const [
-                  Color(0xFF253C7C), Color(0xFF492B71), Color(0xFF10192F),
-                ]
+              ? const [Color(0xFF253C7C), Color(0xFF492B71),
+                  Color(0xFF10192F)]
               : const [Color(0xFF112F3C), Color(0xFF285566)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -760,100 +764,77 @@ class ProfileScreen extends StatelessWidget {
             : null,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (showLevel) Row(
-            children: [
-              Container(
-                width: 60,
-                height: 68,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border.all(color: mint, width: 2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '$level',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 15),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TU NIVEL ACTUAL',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 5),
-                    Text(
-                      'Raíces fuertes',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 5),
-                    Text(
-                      'Rango Brote · sigue creciendo',
-                      style: TextStyle(color: Colors.white60, fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          if (showLevel)
+            Row(children: [
+              HealthyLevelMedallion(
+                level: current, size: 66, current: true),
+              const SizedBox(width: 14),
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('TU NIVEL ACTUAL',
+                    style: TextStyle(color: Colors.white70,
+                      fontSize: 10, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(current.name, maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white,
+                      fontSize: 18, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 4),
+                  Text('Rango ${LevelSystem.prestigeName(current.number)}',
+                    style: const TextStyle(color: Color(0xFFFFE09C),
+                      fontSize: 11, fontWeight: FontWeight.w700)),
+                ],
+              )),
+            ]),
           if (showXp) ...[
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$xpInLevel / $xpForNextLevel XP',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
-                ),
-              ),
-              Text(
-                '${(progress * 100).round()} %',
-                style: const TextStyle(
-                  color: mint,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: HealthyAdaptive.isCosmos
-                ? CosmosEnergyBar(value: progress, height: 9)
-                : LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 9,
-                    backgroundColor: const Color(0xFF42616B),
-                    valueColor: const AlwaysStoppedAnimation<Color>(mint),
-                  ),
-          ),
-          const SizedBox(height: 9),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Te faltan $remaining XP para el siguiente nivel.',
-              style: const TextStyle(color: Colors.white70, fontSize: 11),
+            if (showLevel) const SizedBox(height: 18),
+            Row(children: [
+              Expanded(child: Text(
+                next == null
+                    ? 'Nivel máximo alcanzado'
+                    : '${LevelSystem.xpEarnedThisLevel(xp)}'
+                      ' / ${LevelSystem.xpNeededThisLevel(xp)} XP',
+                style: const TextStyle(color: Colors.white,
+                  fontWeight: FontWeight.w800, fontSize: 12),
+              )),
+              Text('${(progress * 100).round()} %',
+                style: const TextStyle(color: mint,
+                  fontWeight: FontWeight.w900)),
+            ]),
+            const SizedBox(height: 9),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: HealthyAdaptive.isCosmos
+                  ? CosmosEnergyBar(value: progress, height: 9)
+                  : LinearProgressIndicator(
+                      value: progress, minHeight: 9,
+                      backgroundColor: const Color(0xFF42616B),
+                      valueColor: const AlwaysStoppedAnimation<Color>(mint),
+                    ),
             ),
-          ),
+            const SizedBox(height: 9),
+            Text(next == null
+                ? 'Has alcanzado el último nivel disponible.'
+                : 'Faltan ${LevelSystem.remainingXp(xp)} XP '
+                  'para ${next.name}.',
+              style: const TextStyle(color: Colors.white70,
+                fontSize: 12)),
+          ],
+          if (showLevel) ...[
+            const SizedBox(height: 11),
+            Align(alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                key: const ValueKey('profile-open-levels'),
+                onPressed: () => _open(context, CaminoNivelesScreen(xp: xp)),
+                icon: const Icon(Icons.route_rounded, size: 18),
+                label: const Text('Explorar mis niveles'),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF9FE9D2)),
+              ),
+            ),
           ],
         ],
       ),
