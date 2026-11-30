@@ -207,3 +207,18 @@ Cambios preparados únicamente en `main`:
 **Puerta de aceptación antes de distribuir una nueva APK:** `flutter analyze --no-fatal-infos lib` (esperado sin diagnósticos), `flutter test`, `npm --prefix functions test`, `node --test tools/tests/demo_monetization_wardrobe_breathing.test.mjs`, pruebas de emuladores en reglas candidatas según el plan existente, `flutter build apk --release --dart-define=HH_BETA_HABITS_CLIENT=true` y prueba de navegación/hábitos/medallas/pase/ranking/Sudoku/Sopa en Android real. Un `git pull` + `adb install` del APK anterior **no incorpora modificaciones**. No hacer `git reset --hard`, limpiar cambios del propietario ni desplegar reglas/Functions sin autorización y auditoría de seguridad.
 
 **Bloqueos independientes de estética:** expositores públicos y evidencias remotas requieren sus Functions, reglas y permisos verificados; el código de invitación sigue almacenado fuera del repositorio. El sistema no puede prometer ausencia de errores futuros, sino regresiones detectables por pruebas.
+
+## Corrección de regresiones reportadas en Flutter (registro recibido 2026-11-29)
+
+El propietario compiló el lote `8dd5502f` y encontró tres diagnósticos en `flutter analyze`:
+- `inicio.dart:461`: uso de `HealthyVisualEffects` sin importar `healthy_visual_mode.dart`; añadida la importación.
+- `ranking_screen.dart:248`: `_myPosition` utiliza `BuildContext` sin recibirlo; se añadió el argumento y se actualizó la invocación.
+- `mental_word_search_screen.dart:163`: condición de punto fuera de límites sin llaves; ahora devuelve `null` en un bloque explícito.
+
+La mayor parte de las cargas de tests Flutter fallaron como consecuencia de los dos errores de compilación anteriores. Además, se observaron cuatro incompatibilidades de pruebas con la UX renovada:
+- Sudoku: el test tocaba botones fuera del área de 800×600 después de cambiar el teclado a 3×3; las dos pruebas ahora declaran `Size(420, 1120)`, esperan a que finalice el scroll y comprueban el resultado correcto o error sin guardar.
+- `habit_add_sheet_test.dart`: se esperaba que el selector de herramientas y el sobre de recompensas se vieran desde el inicio, aunque la nueva UI los pliega por diseño. Las pruebas ahora verifican el plegado predeterminado, la apertura explícita y la confirmación del registro manual. Se agregó un test de acceso a herramientas avanzadas.
+
+**Evidencia aportada por el propietario:** `npm --prefix functions test`: 221 aprobadas, 0 fallos; `node --test tools/tests/demo_monetization_wardrobe_breathing.test.mjs`: 8 aprobadas, 0 fallos. Estos resultados corresponden al commit previo, no validan los cambios Flutter nuevos.
+
+**Estado:** correcciones guardadas exclusivamente en `main`; sin despliegues, ramas nuevas, carpetas del proyecto ni cambios de configuración Firebase. Git local contiene modificaciones previas (por ejemplo, `google-services.json`, iconos, archivos generados y `pubspec.lock`); no eliminarlas ni usar reset/clean. Pendiente `flutter analyze --no-fatal-infos lib`, tests Flutter focalizados y `flutter test` íntegro en el entorno local del propietario. No afirmar pruebas Flutter aprobadas antes de ver su salida.
