@@ -12,10 +12,13 @@ class XpJourneyPath extends StatefulWidget {
     super.key,
     required this.currentLevel,
     required this.claimedRewards,
+    this.nearbyOnly = false,
   });
 
   final int currentLevel;
   final Set<int> claimedRewards;
+  /// Muestra el tramo cercano al usuario para no recorrer veinte tarjetas.
+  final bool nearbyOnly;
 
   @override
   State<XpJourneyPath> createState() => _XpJourneyPathState();
@@ -25,13 +28,26 @@ class _XpJourneyPathState extends State<XpJourneyPath>
     with SingleTickerProviderStateMixin {
   late final AnimationController _reveal;
   bool _started = false;
+  int? _selectedLevel;
 
   int get _lastReached => widget.currentLevel.clamp(
         1, LevelSystem.levels.length).toInt();
 
   Duration get _travelDuration => Duration(
-        milliseconds: math.min(4600, 640 + (LevelSystem.levels.length - 1) * 170),
+        milliseconds: math.min(3100,
+          650 + (LevelSystem.levels.length - 1) * 110),
       );
+
+  Iterable<int> get _visibleIndexes sync* {
+    final total = LevelSystem.levels.length;
+    final start = widget.nearbyOnly
+        ? math.max(0, _lastReached - 3) : 0;
+    final end = widget.nearbyOnly
+        ? math.min(total, _lastReached + 3) : total;
+    for (var i = start; i < end; i++) {
+      yield i;
+    }
+  }
 
   @override
   void initState() {
@@ -100,7 +116,7 @@ class _XpJourneyPathState extends State<XpJourneyPath>
         return Column(
           key: const Key('xp-journey-path'),
           children: [
-            for (var i = 0; i < LevelSystem.levels.length; i++)
+            for (final i in _visibleIndexes)
               _XpJourneyStop(
                 key: ValueKey('xp-journey-node-${i + 1}'),
                 level: LevelSystem.levels[i],
@@ -108,10 +124,18 @@ class _XpJourneyPathState extends State<XpJourneyPath>
                 position: position,
                 unlocked: i < _lastReached,
                 current: i == _lastReached - 1,
-                first: i == 0,
-                last: i == LevelSystem.levels.length - 1,
+                first: widget.nearbyOnly
+                    ? i == math.max(0, _lastReached - 3) : i == 0,
+                last: widget.nearbyOnly
+                    ? i == math.min(LevelSystem.levels.length,
+                        _lastReached + 3) - 1
+                    : i == LevelSystem.levels.length - 1,
                 rewardClaimed: widget.claimedRewards.contains(i + 1),
                 motion: motion,
+                selected: _selectedLevel == i + 1,
+                onTap: () => setState(() {
+                  _selectedLevel = _selectedLevel == i + 1 ? null : i + 1;
+                }),
               ),
           ],
         );
@@ -212,6 +236,8 @@ class _XpJourneyStop extends StatelessWidget {
     required this.last,
     required this.rewardClaimed,
     required this.motion,
+    required this.selected,
+    required this.onTap,
   });
 
   final HealthyLevel level;
@@ -223,6 +249,8 @@ class _XpJourneyStop extends StatelessWidget {
   final bool last;
   final bool rewardClaimed;
   final bool motion;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -306,50 +334,11 @@ class _XpJourneyStop extends StatelessWidget {
               ),
               child: Align(
                 alignment: Alignment.topCenter,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: Color.lerp(
-                      unlocked
-                          ? const Color(0xFF293943)
-                          : Color.lerp(waitingStart, unlitStart, fused)!,
-                      current ? const Color(0xFF20AD80) : reachedColor,
-                      reveal,
-                    ),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      width: current && activated ? 3 : 2,
-                      color: current && activated
-                          ? const Color(0xFFA8FFE2)
-                          : Color.lerp(
-                              const Color(0xFF667683),
-                              const Color(0xFFB0F4D9),
-                              reveal,
-                            )!,
-                    ),
-                    boxShadow: current && activated && motion
-                        ? [BoxShadow(
-                            color: lineBright.withValues(alpha: 0.5),
-                            blurRadius: 16,
-                            spreadRadius: 2,
-                          )]
-                        : null,
-                  ),
-                  child: Center(
-                    child: activated
-                        ? Text('${level.number}',
-                            style: const TextStyle(
-                              color: Color(0xFF102F2A),
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                            ))
-                        : Icon(Icons.lock_outline_rounded,
-                            color: activated
-                                ? Colors.white
-                                : const Color(0xFFC3CED3),
-                            size: 22),
-                  ),
+                child: HealthyLevelMedallion(
+                  level: level,
+                  size: 53,
+                  unlocked: activated,
+                  current: current && activated,
                 ),
               ),
             ),
@@ -359,7 +348,11 @@ class _XpJourneyStop extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: RepaintBoundary(
-                child: Container(
+                child: InkWell(
+                  key: ValueKey('xp-path-open-${level.number}'),
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(19),
+                  child: Container(
                   key: ValueKey('xp-path-card-${level.number}'),
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
@@ -390,8 +383,10 @@ class _XpJourneyStop extends StatelessWidget {
                           )]
                         : null,
                   ),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      Row(children: [
                       Icon(level.icon, size: 29, color: accent),
                       const SizedBox(width: 11),
                       Expanded(
@@ -472,8 +467,47 @@ class _XpJourneyStop extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ]),
+                    AnimatedSize(
+                      duration: motion ? const Duration(milliseconds: 210)
+                          : Duration.zero,
+                      alignment: Alignment.topCenter,
+                      curve: Curves.easeOutCubic,
+                      child: selected
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 13),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Divider(color: fg.withValues(alpha: .19),
+                                    height: 1),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    current
+                                        ? 'Tu nivel actual · continúa '
+                                          'registrando hábitos para avanzar.'
+                                        : unlocked
+                                            ? 'Nivel alcanzado · esta etapa '
+                                              'ya forma parte de tu camino.'
+                                            : 'Nivel por descubrir · alcanza '
+                                              '${level.requiredXp} XP para '
+                                              'desbloquearlo.',
+                                    style: TextStyle(color: fg,
+                                      fontSize: 12, height: 1.3),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text('Rango ${LevelSystem.prestigeName(
+                                      level.number)} · toca para contraer',
+                                    style: TextStyle(color: muted,
+                                      fontSize: 11)),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),
