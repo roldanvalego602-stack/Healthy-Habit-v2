@@ -1121,6 +1121,12 @@ class ProfileScreen extends StatelessWidget {
           final next = LogrosService.siguiente(
             profile, habits.length, completed, ids,
           );
+          final nextProgress = next == null ? 0
+              : LogrosService.progreso(
+                  next, profile, habits.length, completed, ids);
+          final nextPercent = next == null || next.meta <= 0
+              ? 1.0
+              : (nextProgress / next.meta).clamp(0.0, 1.0).toDouble();
           final total = LogrosService.catalogo.length;
           final fraction = total == 0 ? 0.0 : obtained / total;
           final equipment = profile['shopEquipped'];
@@ -1173,22 +1179,36 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if (!hasDisplay) ...[
+                    // El objetivo real y su propio icono se muestran incluso
+                    // cuando el usuario equipa el expositor de tres insignias.
                     const SizedBox(height: 16),
                     Row(children: [
                       Container(
-                        width: 64, height: 64,
+                        key: const ValueKey('profile-next-achievement-icon'),
+                        width: 72, height: 72,
                         decoration: BoxDecoration(
                           color: HealthyAdaptive.mint,
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: HealthyAdaptive.accent, width: 2),
                         ),
-                        child: Icon(next?.icono ?? Icons.workspace_premium_rounded,
-                          color: HealthyAdaptive.accent, size: 32),
+                        child: Icon(
+                          next?.icono ?? Icons.workspace_premium_rounded,
+                          color: HealthyAdaptive.accent, size: 42,
+                          semanticLabel: next == null
+                              ? 'Todos los logros obtenidos'
+                              : 'Insignia del logro ${next.nombre}'),
                       ),
                       const SizedBox(width: 14),
                       Expanded(child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(next == null
+                              ? 'COLECCIÓN COMPLETA'
+                              : 'PRÓXIMO LOGRO · ${next.rareza.etiqueta.toUpperCase()}',
+                            style: TextStyle(color: HealthyAdaptive.accent,
+                              fontSize: 10, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 5),
                           Text(next?.nombre ?? '¡Colección completa!',
                             style: TextStyle(color: navy,
                               fontSize: 15, fontWeight: FontWeight.w800)),
@@ -1200,16 +1220,33 @@ class ProfileScreen extends StatelessWidget {
                       )),
                       Icon(Icons.chevron_right_rounded, color: muted),
                     ]),
-                    const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: LinearProgressIndicator(
-                        value: fraction, minHeight: 7,
-                        backgroundColor: HealthyAdaptive.border,
-                        color: HealthyAdaptive.accent,
+                    const SizedBox(height: 10),
+                    if (next != null) ...[
+                      Row(children: [
+                        Expanded(child: Text(
+                          'Progreso del logro seleccionado',
+                          style: TextStyle(color: muted,
+                              fontSize: 11, fontWeight: FontWeight.w700))),
+                        Text('${nextProgress.clamp(0, next.meta)}/${next.meta}',
+                          style: TextStyle(color: navy,
+                              fontSize: 11, fontWeight: FontWeight.w900)),
+                      ]),
+                      const SizedBox(height: 5),
+                      Semantics(
+                        label: 'Progreso de ${next.nombre}, '
+                            '${(nextPercent * 100).round()} por ciento',
+                        child: LinearProgressIndicator(
+                          value: nextPercent, minHeight: 9,
+                          borderRadius: BorderRadius.circular(8),
+                          backgroundColor: HealthyAdaptive.border,
+                          color: HealthyAdaptive.accent,
+                        ),
                       ),
-                    ),
                     ],
+                    const SizedBox(height: 10),
+                    Text('Colección total: $obtained de $total',
+                      style: TextStyle(color: muted, fontSize: 11)),
+                    
                     const SizedBox(height: 8),
                     Text('Toca para ver los detalles de tus insignias',
                       style: TextStyle(color: muted, fontSize: 11)),
