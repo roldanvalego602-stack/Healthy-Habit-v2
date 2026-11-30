@@ -147,7 +147,7 @@ class RankingScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
 
-              _myPosition(users, myIndex),
+              _myPosition(context, users, myIndex),
 
               const SizedBox(height: 22),
 
@@ -231,6 +231,7 @@ class RankingScreen extends StatelessWidget {
   }
 
   Widget _myPosition(
+    BuildContext context,
     List<QueryDocumentSnapshot<Map<String, dynamic>>> users,
     int myIndex,
   ) {
