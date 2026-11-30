@@ -523,7 +523,7 @@ class _HomeScreen2State extends State<HomeScreen2>
     final userRef = _db.collection('users').doc(user.uid);
 
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: userRef.snapshots(),
+      stream: userRef.snapshots(includeMetadataChanges: true),
       builder: (context, profile) {
         if (profile.hasError) {
           return const Center(child: Text('No se pudo cargar tu perfil.'));
@@ -559,7 +559,8 @@ class _HomeScreen2State extends State<HomeScreen2>
         final streak = DailyStreakDisplay.current(data);
 
         return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: userRef.collection('user_habits').snapshots(),
+          stream: userRef.collection('user_habits')
+              .snapshots(includeMetadataChanges: true),
           builder: (context, habits) {
             if (habits.hasError) {
               return const Center(
@@ -578,6 +579,8 @@ class _HomeScreen2State extends State<HomeScreen2>
               avatarPreset: avatarPreset,
               xp: xp,
               level: level,
+              fromCache: profile.data!.metadata.isFromCache ||
+                  habits.data!.metadata.isFromCache,
               streak: streak,
               streakArtState: HealthyStreakArt.fromProfile(data),
               habits: habits.data!.docs,
@@ -618,6 +621,7 @@ class _HomeContent extends StatelessWidget {
     required this.avatarPreset,
     required this.xp,
     required this.level,
+    required this.fromCache,
     required this.streak,
     required this.streakArtState,
     required this.habits,
@@ -634,6 +638,7 @@ class _HomeContent extends StatelessWidget {
 
   final int xp;
   final int level;
+  final bool fromCache;
   final int streak;
   final HealthyStreakArtState streakArtState;
   final int coins;
@@ -669,6 +674,8 @@ class _HomeContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          HealthyCachedDataNotice(fromCache: fromCache),
+          if (fromCache) const SizedBox(height: 11),
           // ENCABEZADO
           KeyedSubtree(
             key: HealthyGuideTargets.homeHeader,
