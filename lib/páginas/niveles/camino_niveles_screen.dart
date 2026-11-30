@@ -91,7 +91,8 @@ class _CaminoNivelesScreenState extends State<CaminoNivelesScreen> {
           usuario == null
               ? const Center(child: Text('Inicia sesión para ver tus niveles.'))
               : StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                stream: db.collection('users').doc(usuario.uid).snapshots(),
+                stream: db.collection('users').doc(usuario.uid)
+                    .snapshots(includeMetadataChanges: true),
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return Center(child: Padding(
@@ -134,6 +135,10 @@ class _CaminoNivelesScreenState extends State<CaminoNivelesScreen> {
                   return ListView(
                     padding: const EdgeInsets.all(18),
                     children: [
+                      HealthyCachedDataNotice(
+                        fromCache: snapshot.data!.metadata.isFromCache),
+                      if (snapshot.data!.metadata.isFromCache)
+                        const SizedBox(height: 12),
                       _summary(context, current, next, xpActual),
                       const SizedBox(height: 12),
                       Container(
