@@ -268,9 +268,9 @@ class _XpJourneyStop extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     const unlitStart = Color(0xFF26343E);
     const unlitEnd = Color(0xFF192630);
-    const unlitInk = Color(0xFFB3BEC6);
-    const waitingStart = Color(0xFF425966);
-    const waitingEnd = Color(0xFF344954);
+    const unlitInk = Color(0xFFE0E8EB);
+    const waitingStart = Color(0xFF3A5565);
+    const waitingEnd = Color(0xFF2B4553);
     const lineBright = Color(0xFF30D8A2);
     final reachedColor = level.accentColor;
 
@@ -288,13 +288,13 @@ class _XpJourneyStop extends StatelessWidget {
         : Color.lerp(const Color(0xFFE5EDF1), unlitInk, fused)!;
     final muted = unlocked
         ? Color.lerp(
-            const Color(0xFF91A0A9),
-            fgLive.withValues(alpha: 0.78),
+            const Color(0xFFC4D5D9),
+            fgLive.withValues(alpha: 0.90),
             reveal,
           )!
         : Color.lerp(
             const Color(0xFFCEDAE0),
-            const Color(0xFF91A0A9),
+            const Color(0xFFCED9DD),
             fused,
           )!;
     final accent = Color.lerp(
@@ -337,7 +337,7 @@ class _XpJourneyStop extends StatelessWidget {
                 alignment: Alignment.topCenter,
                 child: HealthyLevelMedallion(
                   level: level,
-                  size: 53,
+                  size: 56,
                   unlocked: activated,
                   current: current && activated,
                 ),
