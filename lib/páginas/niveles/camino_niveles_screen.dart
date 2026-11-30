@@ -93,6 +93,21 @@ class _CaminoNivelesScreenState extends State<CaminoNivelesScreen> {
               : StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
                 stream: db.collection('users').doc(usuario.uid).snapshots(),
                 builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Center(child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        'No se pudo sincronizar tu camino de niveles. '
+                        'Revisa la conexión e inténtalo nuevamente.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: HealthyAdaptive.text),
+                      ),
+                    ));
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(
+                      child: CircularProgressIndicator());
+                  }
                   final datos = snapshot.data?.data() ?? <String, dynamic>{};
 
                   int leerNumero(dynamic valor, int defecto) {
