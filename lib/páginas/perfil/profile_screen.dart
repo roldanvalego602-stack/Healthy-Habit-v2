@@ -1,5 +1,6 @@
 import '../../tema/healthy_loading.dart';
 import '../../tema/healthy_celebration.dart';
+import '../../tema/healthy_motion.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -64,7 +65,7 @@ class ProfileScreen extends StatelessWidget {
     }
     final userRef = _db.collection('users').doc(user.uid);
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: userRef.snapshots(),
+      stream: userRef.snapshots(includeMetadataChanges: true),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Scaffold(
@@ -146,6 +147,10 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  HealthyCachedDataNotice(
+                    fromCache: snapshot.data!.metadata.isFromCache),
+                  if (snapshot.data!.metadata.isFromCache)
+                    const SizedBox(height: 10),
                   KeyedSubtree(
                     key: HealthyGuideTargets.profileHeader,
                     child: _header(context)),
