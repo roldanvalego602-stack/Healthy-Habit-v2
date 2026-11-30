@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_motion.dart';
+import '../../tema/healthy_visual_mode.dart';
 import 'mental_progress_service.dart';
 import 'mental_puzzles.dart';
 
@@ -22,6 +23,9 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
   Set<String> _found = {};
   int? _start;
   int? _hintCell;
+  int? _dragEnd;
+  int? _invalidCell;
+  bool _lastAttemptFailed = false;
   int _hints = 0;
   bool _completed = false;
   bool _loading = true;
@@ -54,8 +58,11 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
   Future<void> _select(int index) async {
     if (_loading || _completed) return;
     if (_start == null) {
+      HapticFeedback.selectionClick();
       setState(() {
         _start = index;
+        _invalidCell = null;
+        _lastAttemptFailed = false;
         _hintCell = null;
         _feedback = 'Ahora selecciona la última letra '
             'de la palabra en cualquier dirección.';
@@ -66,25 +73,32 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
     if (first == index) {
       setState(() {
         _start = null;
+        _invalidCell = null;
+        _lastAttemptFailed = false;
         _feedback = 'Selección cancelada. Elige una nueva letra.';
       });
       return;
     }
     final word = _puzzle.wordBetween(first, index);
     if (word == null || _found.contains(word)) {
+      HapticFeedback.mediumImpact();
       setState(() {
         _start = index;
+        _invalidCell = index;
+        _lastAttemptFailed = true;
         _feedback = 'No coincide con las palabras restantes. '
             'Esta letra será el nuevo punto de partida.';
       });
       return;
     }
-    HapticFeedback.selectionClick();
+    HapticFeedback.lightImpact();
     final found = {..._found, word};
     setState(() {
       _found = found;
       _start = null;
       _hintCell = null;
+      _invalidCell = null;
+      _lastAttemptFailed = false;
       _feedback = 'Encontraste ${word.toLowerCase()} · '
           '${found.length}/${_puzzle.words.length} palabras.';
     });
@@ -110,11 +124,23 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
     setState(() {
       _hintCell = start;
       _start = null;
+      _invalidCell = null;
+      _lastAttemptFailed = false;
       _hints++;
       _feedback = 'Pista $_hints/3: la primera letra '
           'de «${word.toLowerCase()}» está resaltada. '
           'Busca su última letra.';
     });
+  }
+
+  // Convierte el gesto horizontal/vertical/diagonal en una casilla del tablero.
+  // Las letras pueden seguir seleccionándose con dos toques accesibles.
+  int? _cellAt(Offset point, double extent) {
+    if (extent <= 0 || point.dx < 0 || point.dy < 0 ||
+        point.dx >= extent || point.dy >= extent) return null;
+    final col = (point.dx / extent * _puzzle.size).floor();
+    final row = (point.dy / extent * _puzzle.size).floor();
+    return row * _puzzle.size + col;
   }
 
   @override
@@ -175,8 +201,39 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 470),
-                    child: AspectRatio(
+                    child: LayoutBuilder(
+                      builder: (context, board) => AspectRatio(
                       aspectRatio: 1,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onPanStart: _completed ? null : (details) {
+                          final index = _cellAt(
+                            details.localPosition, board.maxWidth);
+                          if (index == null) return;
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            _start = index;
+                            _dragEnd = index;
+                            _invalidCell = null;
+                            _lastAttemptFailed = false;
+                            _feedback = 'Desliza hasta la última letra '
+                                'de la palabra.';
+                          });
+                        },
+                        onPanUpdate: _completed ? null : (details) {
+                          final index = _cellAt(
+                            details.localPosition, board.maxWidth);
+                          if (index != null && index != _dragEnd) {
+                            setState(() => _dragEnd = index);
+                          }
+                        },
+                        onPanEnd: _completed ? null : (_) {
+                          final end = _dragEnd;
+                          setState(() => _dragEnd = null);
+                          if (end != null && end != _start) {
+                            _select(end);
+                          }
+                        },
                       child: GridView.builder(
                         key: const ValueKey('mental-wordsearch-grid'),
                         physics: const NeverScrollableScrollPhysics(),
@@ -186,7 +243,8 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                           crossAxisCount: _puzzle.size,
                         ),
                         itemBuilder: (context, index) {
-                          final selected = _start == index;
+                          final selected = _start == index ||
+                              _dragEnd == index;
                           final isFound = marked.contains(index);
                           final highlighted = _hintCell == index;
                           return Semantics(
@@ -203,13 +261,18 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(4),
-                                  color: selected || highlighted
+                                  color: _invalidCell == index
+                                      ? Theme.of(context).colorScheme.error
+                                          .withValues(alpha: .21)
+                                      : selected || highlighted
                                       ? accent.withValues(alpha: .4)
                                       : isFound
                                           ? accent.withValues(alpha: .24)
                                           : HealthyAdaptive.surface,
                                   border: Border.all(
-                                    color: selected || highlighted
+                                    color: _invalidCell == index
+                                        ? Theme.of(context).colorScheme.error
+                                        : selected || highlighted
                                         ? accent : HealthyAdaptive.border,
                                     width: selected || highlighted ? 1.6 : .4,
                                   ),
@@ -230,6 +293,8 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                             ),
                           );
                         },
+                      ),
+                      ),
                       ),
                     ),
                   ),
@@ -280,13 +345,39 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                       '(${3 - _hints} pistas)'),
                 ),
                 const SizedBox(height: 12),
-                Card(
-                  child: Padding(
+                AnimatedSwitcher(
+                  duration: HealthyVisualEffects.duration(context,
+                      const Duration(milliseconds: 220)),
+                  child: AnimatedContainer(
+                    key: ValueKey('sopa-feedback-$_feedback'),
+                    duration: HealthyVisualEffects.duration(context,
+                      const Duration(milliseconds: 220)),
                     padding: const EdgeInsets.all(14),
-                    child: Text(_feedback, style: TextStyle(
-                      color: _completed ? accent : text,
-                      fontSize: 13,
-                    )),
+                    decoration: BoxDecoration(
+                      color: _lastAttemptFailed
+                          ? Theme.of(context).colorScheme.errorContainer
+                          : HealthyAdaptive.mint,
+                      border: Border.all(color: _lastAttemptFailed
+                          ? Theme.of(context).colorScheme.error
+                          : accent.withValues(alpha: .4)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(children: [
+                      Icon(_lastAttemptFailed
+                          ? Icons.info_outline_rounded
+                          : Icons.auto_awesome_rounded,
+                          color: _lastAttemptFailed
+                              ? Theme.of(context).colorScheme.error
+                              : accent),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text(_feedback, style: TextStyle(
+                        color: _lastAttemptFailed
+                            ? Theme.of(context).colorScheme.onErrorContainer
+                            : text,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ))),
+                    ]),
                   ),
                 ),
                 const SizedBox(height: 12),
