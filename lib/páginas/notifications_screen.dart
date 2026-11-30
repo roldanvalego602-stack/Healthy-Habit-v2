@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../tema/healthy_magic_guide.dart';
 
 import '../tema/healthy_theme.dart';
+import '../tema/healthy_celebration.dart';
 import '../servicios/healthy_reminders_service.dart';
 import 'perfil/configuracion_screen.dart';
 import 'perfil/reacciones_recibidas_panel.dart';
@@ -51,10 +52,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   void _mensaje(String text) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+    if (!mounted) { return; }
+    HealthyNotice.show(context, text,
+      error: text.startsWith('No se pudo') ||
+          text.startsWith('Android no concedió'));
   }
 
   Future<void> _reprogramar(Map<String, dynamic> settings) async {
