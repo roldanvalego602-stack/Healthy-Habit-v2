@@ -65,6 +65,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
   int _suggestedPage = 0;
   int _popularPage = 0;
   bool loading = true;
+  bool _fromCachedData = false;
   bool saving = false;
   bool loadingPopularity = false;
   bool _recuperando = false;
@@ -149,6 +150,8 @@ class _HabitsScreenState extends State<HabitsScreen> {
       final userSnapshot = results[0] as DocumentSnapshot<Map<String, dynamic>>;
       final habitsSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
       final userData = userSnapshot.data() ?? {};
+      final fromCache = userSnapshot.metadata.isFromCache ||
+          habitsSnapshot.metadata.isFromCache;
       final rawSettings = userData['settings'];
       final userSettings = rawSettings is Map
           ? Map<String, dynamic>.from(rawSettings)
@@ -213,6 +216,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
         coins = loadedCoins;
         level = loadedLevel;
         habitSlots = loadedSlots;
+        _fromCachedData = fromCache;
         loading = false;
       });
     } catch (e, stackTrace) {
@@ -1003,6 +1007,9 @@ class _HabitsScreenState extends State<HabitsScreen> {
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                         children: [
+                          HealthyCachedDataNotice(fromCache: _fromCachedData),
+                          if (_fromCachedData)
+                            const SizedBox(height: 12),
                           Text(
                             '¿Qué quieres mejorar?',
                             style: TextStyle(
