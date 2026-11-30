@@ -27,17 +27,29 @@ class HealthyNotice {
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: accent.withValues(alpha: .65)),
       ),
-      content: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(error ? Icons.error_outline_rounded
-            : Icons.check_circle_outline_rounded,
-          color: accent, size: 23),
-        const SizedBox(width: 10),
-        Expanded(child: Text(text,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: scheme.onSurface,
-            fontWeight: FontWeight.w700, fontSize: 13))),
-      ]),
+      content: TweenAnimationBuilder<double>(
+        key: ValueKey('healthy-notice-$text'),
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: HealthyVisualEffects.duration(
+          context, const Duration(milliseconds: 280)),
+        curve: Curves.easeOutCubic,
+        builder: (context, amount, child) => Opacity(
+          opacity: amount.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, 6 * (1 - amount)), child: child),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(error ? Icons.error_outline_rounded
+              : Icons.check_circle_outline_rounded,
+            color: accent, size: 23),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: scheme.onSurface,
+              fontWeight: FontWeight.w700, fontSize: 13))),
+        ]),
+      ),
     ));
   }
 }
