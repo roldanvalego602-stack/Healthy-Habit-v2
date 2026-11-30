@@ -30,6 +30,7 @@ import 'páginas/desafios/desafios_screen.dart';
 import 'páginas/splash_screen.dart';
 import 'páginas/notifications_screen.dart';
 import 'páginas/habitos/registrar_habito_screen.dart';
+import 'páginas/healthy_offline_companion_screen.dart';
 import 'páginas/chatbot/nutrichat.dart';
 import 'páginas/perfil/feed_amigos_screen.dart';
 
@@ -38,6 +39,23 @@ late final FirebaseFirestore firestoreDb;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Vista local disponible en web, Linux, Windows, macOS o iOS sin Firebase.
+  // Requiere flag explícito. Nunca se combina con beta o demo oficial.
+  const localCompanion = bool.fromEnvironment(
+    'HH_PLATFORM_COMPANION', defaultValue: false);
+  if (localCompanion) {
+    if (BetaHabitGateway.enabled ||
+        ShopDemoBootstrap.enabled ||
+        ShopDemoBootstrap.officialHabitsEnabled) {
+      throw StateError(
+        'Modo local incompatible con operaciones beta o demo oficiales.');
+    }
+    await HealthyThemeController.instance.load();
+    await HealthyVisualController.instance.load();
+    runApp(const HealthyOfflineCompanionApp());
+    return;
+  }
+
   // Un APK release sin modo beta se conectaría al flujo legado de
   // transacciones económicas de Flutter. Evitar distribuirlo por error.
   if (kReleaseMode && !BetaHabitGateway.enabled) {
