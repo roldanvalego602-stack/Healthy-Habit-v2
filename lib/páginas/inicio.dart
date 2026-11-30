@@ -15,6 +15,7 @@ import '../guia/guide_target.dart';
 import '../servicios/healthy_retro_sound_service.dart';
 import '../tema/healthy_coin.dart';
 import '../tema/healthy_motion.dart';
+import '../tema/healthy_celebration.dart';
 import 'package:healthy_habit/páginas/ranking_screen.dart';
 
 import 'habitos/habits_screen.dart';
@@ -165,9 +166,7 @@ class _HomeScreen2State extends State<HomeScreen2>
                        _betaAccesoError = null;
                      });
                     if (dialogContext.mounted) Navigator.pop(dialogContext);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Acceso beta activado.')),
-                    );
+                    HealthyNotice.show(context, 'Acceso beta activado.');
                   } on FirebaseFunctionsException catch (e) {
                     if (dialogContext.mounted) {
                       update(() => error = e.code == 'not-found'
