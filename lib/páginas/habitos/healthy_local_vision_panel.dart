@@ -141,7 +141,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       setState(() => _error =
           'No fue posible ejecutar el reconocimiento de esta foto. '
           'Comprueba que instalaste la última versión de Healthy Habit '
-          'en Android e inténtalo nuevamente. '
+          'en Android o iOS e inténtalo nuevamente. '
           'Detalle técnico: ${error.runtimeType}.');
     } finally {
       if (mounted && current == _request) {
@@ -319,7 +319,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
           if (!HealthyLocalImageRecognition.supported)
             const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text('El motor local requiere un celular Android.'),
+              child: Text('El reconocimiento local requiere Android o iOS.'),
             ),
           if (_error != null)
             Padding(
