@@ -224,6 +224,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               icon: const Icon(Icons.tune_rounded),
                               label: const Text('Configurar recordatorios'),
                             ),
+                            if (android && enabled) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                key: const ValueKey('reminders-resync'),
+                                onPressed: _sincronizando
+                                    ? null : () => _reprogramar(settings),
+                                icon: _sincronizando
+                                    ? const SizedBox(width: 18, height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2))
+                                    : const Icon(Icons.sync_rounded),
+                                label: Text(_sincronizando
+                                    ? 'Actualizando agenda...'
+                                    : 'Sincronizar recordatorios'),
+                              ),
+                            ],
                           ],
                         ),
                       ),
