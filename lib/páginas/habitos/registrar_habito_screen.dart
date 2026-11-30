@@ -52,6 +52,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   late final FirebaseFirestore _db;
   final TextEditingController _notaController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
+  bool _eligiendoImagen = false;
   XFile? _imagenSeleccionada;
   Uint8List? _bytesImagen;
   bool _guardando = false;
@@ -241,37 +242,40 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   }
 
   Future<void> _seleccionarImagen(ImageSource origen) async {
-    if (_guardando || _cargando) return;
+    if (_guardando || _cargando || _eligiendoImagen) return;
+    setState(() => _eligiendoImagen = true);
     try {
-      final XFile? imagen = await _imagePicker.pickImage(
+      final imagen = await _imagePicker.pickImage(
         source: origen,
         imageQuality: 35,
         maxWidth: 640,
         maxHeight: 640,
       );
       if (!mounted || imagen == null) return;
+      if (await imagen.length() >
+          HabitEvidenceImagePreparer.maxInputBytes) {
+        throw const FormatException(
+          'La fotografía es demasiado grande. Elige otra de hasta 12 MB.');
+      }
       final bytes = await imagen.readAsBytes();
       if (!mounted) return;
-      // En modo oficial, la evidencia se vuelve a codificar como JPEG
-      // de máximo 250 KB, sin metadatos EXIF del archivo original.
-      final prepared = const HabitEvidenceImagePreparer().prepare(bytes).bytes;
-      if (prepared.lengthInBytes > TemporaryEvidenceService.maxImageBytes) {
-        _mostrarMensaje(
-          'La imagen supera 250 KB. Selecciona otra más pequeña.',
-        );
-        return;
-      }
+      // La compresión y el giro se ejecutan fuera del hilo principal.
+      // Evita congelar la pantalla o agotar memoria al decodificar JPEG.
+      final prepared = (await prepareHabitEvidenceOffMain(bytes)).bytes;
+      if (!mounted) return;
       setState(() {
         _imagenSeleccionada = imagen;
         _bytesImagen = prepared;
         _cloudVisionConsent = false;
         _error = null;
       });
-    } catch (e) {
-      _mostrarMensaje(
-        'No se pudo seleccionar la imagen. '
-        'Comprueba los permisos o la compatibilidad del dispositivo.',
-      );
+    } on FormatException catch (error) {
+      _mostrarMensaje(error.message);
+    } catch (error) {
+      _mostrarMensaje('No se pudo abrir o preparar la fotografía. '
+        'Prueba otra imagen y comprueba los permisos.');
+    } finally {
+      if (mounted) setState(() => _eligiendoImagen = false);
     }
   }
 
@@ -1435,7 +1439,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed:
-                      _guardando
+                      _guardando || _eligiendoImagen
                           ? null
                           : () => _seleccionarImagen(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt, size: 18),
@@ -1458,7 +1462,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed:
-                      _guardando
+                      _guardando || _eligiendoImagen
                           ? null
                           : () => _seleccionarImagen(ImageSource.gallery),
                   icon: const Icon(Icons.image_outlined, size: 18),
@@ -1478,6 +1482,12 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               ),
             ],
           ),
+          if (_eligiendoImagen) ...[
+            const SizedBox(height: 10),
+            const LinearProgressIndicator(),
+            const SizedBox(height: 5),
+            const Text('Preparando fotografía sin bloquear la pantalla…'),
+          ],
           if (tieneImagen) ...[
             HealthyLocalVisionPanel(
               image: _bytesImagen!,
