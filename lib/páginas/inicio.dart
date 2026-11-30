@@ -94,25 +94,25 @@ class _HomeScreen2State extends State<HomeScreen2>
   bool _inscribiendoBeta = false;
 
   Future<void> _consultarAccesoBeta() async {
-    if (!BetaHabitGateway.enabled) return;
+    if (!BetaHabitGateway.enabled) { return; }
     try {
       final permitido = await const BetaInvitationClient().autorizado();
-      if (mounted) setState(() {
+      if (mounted) { setState(() {
         _betaAutorizado = permitido;
         _betaAccesoError = null;
-      });
+      }); }
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) setState(() {
+      if (mounted) { setState(() {
         _betaAutorizado = null;
         _betaAccesoError = error.code == 'not-found'
             ? 'La verificación de invitaciones beta aún no está publicada.'
             : 'No se pudo comprobar el acceso beta: ${error.message ?? error.code}';
-      });
+      }); }
     } catch (_) {
-      if (mounted) setState(() {
+      if (mounted) { setState(() {
         _betaAutorizado = null;
         _betaAccesoError = 'No se pudo consultar tu acceso beta. Revisa la conexión.';
-      });
+      }); }
     }
   }
 
