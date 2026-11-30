@@ -362,11 +362,18 @@ class _HomeScreen2State extends State<HomeScreen2>
     const labels = ['Inicio', 'Hábitos', 'Tienda', 'Catálogo', 'Perfil'];
 
     const icons = [
+      Icons.home_outlined,
+      Icons.track_changes_outlined,
+      Icons.storefront_outlined,
+      Icons.menu_book_outlined,
+      Icons.person_outline_rounded,
+    ];
+    const selectedIcons = [
       Icons.home_rounded,
       Icons.track_changes_rounded,
       Icons.storefront_rounded,
       Icons.menu_book_rounded,
-      Icons.person_outline_rounded,
+      Icons.person_rounded,
     ];
 
     return Scaffold(
@@ -410,7 +417,12 @@ class _HomeScreen2State extends State<HomeScreen2>
             children: List.generate(
               5,
               (i) => Expanded(
+                child: Semantics(
+                selected: _selectedIndex == i,
+                button: true,
+                label: labels[i],
                 child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
                   onTap: () {
                     if (_selectedIndex != i) {
                       HealthyRetroSoundService.play('tap');
@@ -442,19 +454,33 @@ class _HomeScreen2State extends State<HomeScreen2>
                                       alpha: .55))
                                 : null,
                           ),
-                          child: Icon(
-                            icons[i],
-                            color: i == _selectedIndex
-                                ? AppColors.primaryGreen
-                                : AppColors.textGrey,
-                            size: 23,
+                          child: AnimatedSwitcher(
+                            duration: HealthyVisualEffects.duration(
+                              context, const Duration(milliseconds: 190)),
+                            transitionBuilder: (child, animation) =>
+                                ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: .86, end: 1).animate(animation),
+                                  child: FadeTransition(
+                                    opacity: animation, child: child)),
+                            child: Icon(
+                              i == _selectedIndex
+                                  ? selectedIcons[i] : icons[i],
+                              key: ValueKey('nav-icon-$i-${_selectedIndex == i}'),
+                              color: i == _selectedIndex
+                                  ? AppColors.primaryGreen
+                                  : AppColors.textGrey,
+                              size: 24,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           labels[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 10.5,
                             fontWeight:
                                 i == _selectedIndex
                                     ? FontWeight.w800
