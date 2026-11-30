@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import '../servicios/shop_demo_bootstrap.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +44,9 @@ class _SplashScreenState extends State<SplashScreen>
     User? user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
-        await user.reload();
+        // La red puede no responder: no bloquear el inicio indefinidamente.
+        // El servidor volverá a aplicar Auth y reglas al recuperar conexión.
+        await user.reload().timeout(const Duration(seconds: 5));
         user = FirebaseAuth.instance.currentUser;
       } on FirebaseAuthException catch (e) {
         // Sesión revocada, cuenta eliminada o deshabilitada.
@@ -56,6 +60,9 @@ class _SplashScreenState extends State<SplashScreen>
           // Si no hay conexión, conserva la sesión local existente.
           user = FirebaseAuth.instance.currentUser;
         }
+      } on TimeoutException {
+        // Sin red, conservar solo una sesión previa almacenada por Firebase.
+        user = FirebaseAuth.instance.currentUser;
       } catch (_) {
         user = FirebaseAuth.instance.currentUser;
       }
