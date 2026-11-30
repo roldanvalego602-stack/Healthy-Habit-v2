@@ -136,6 +136,26 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
     });
   }
 
+  Set<int> _dragPreviewCells() {
+    final start = _start;
+    final end = _dragEnd;
+    if (start == null || end == null) return const <int>{};
+    final row0 = start ~/ _puzzle.size;
+    final col0 = start % _puzzle.size;
+    final row1 = end ~/ _puzzle.size;
+    final col1 = end % _puzzle.size;
+    final dr = row1 - row0;
+    final dc = col1 - col0;
+    if (dr != 0 && dc != 0 && dr.abs() != dc.abs()) {
+      return {start, end};
+    }
+    final steps = dr.abs() > dc.abs() ? dr.abs() : dc.abs();
+    return {
+      for (var i = 0; i <= steps; i++)
+        (row0 + dr.sign * i) * _puzzle.size + col0 + dc.sign * i,
+    };
+  }
+
   // Convierte el gesto horizontal/vertical/diagonal en una casilla del tablero.
   // Las letras pueden seguir seleccionándose con dos toques accesibles.
   int? _cellAt(Offset point, double extent) {
@@ -155,6 +175,7 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
       for (final word in _found)
         ...?_puzzle.wordPaths[word],
     };
+    final gesturePreview = _dragPreviewCells();
     return Scaffold(
       backgroundColor: HealthyAdaptive.background,
       appBar: AppBar(title: const Text('Sopa de letras diaria')),
@@ -248,6 +269,7 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                         itemBuilder: (context, index) {
                           final selected = _start == index ||
                               _dragEnd == index;
+                          final inPath = gesturePreview.contains(index);
                           final isFound = marked.contains(index);
                           final highlighted = _hintCell == index;
                           return Semantics(
@@ -269,13 +291,15 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                                           .withValues(alpha: .21)
                                       : selected || highlighted
                                       ? accent.withValues(alpha: .4)
+                                      : inPath
+                                          ? accent.withValues(alpha: .17)
                                       : isFound
                                           ? accent.withValues(alpha: .24)
                                           : HealthyAdaptive.surface,
                                   border: Border.all(
                                     color: _invalidCell == index
                                         ? Theme.of(context).colorScheme.error
-                                        : selected || highlighted
+                                        : selected || highlighted || inPath
                                         ? accent : HealthyAdaptive.border,
                                     width: selected || highlighted ? 1.6 : .4,
                                   ),
