@@ -15,6 +15,7 @@ import '../guia/guide_target.dart';
 import '../servicios/healthy_retro_sound_service.dart';
 import '../tema/healthy_coin.dart';
 import '../tema/healthy_motion.dart';
+import '../tema/healthy_visual_mode.dart';
 import '../tema/healthy_celebration.dart';
 import 'package:healthy_habit/páginas/ranking_screen.dart';
 
