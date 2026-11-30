@@ -260,3 +260,18 @@ La mayor parte de las cargas de tests Flutter fallaron como consecuencia de los 
 - La hoja informativa de niveles es desplazable para pantallas y tipografías grandes. Acceso desde el perfil propio mediante «Explorar mis niveles».
 - La insignia interactiva permite descubrir etapas bloqueadas sin habilitar premios, monedas, XP ni selecciones no acreditadas.
 - Sin validación en un SDK Flutter local de este entorno. Condición de cierre: ejecución exitosa de tests y QA Android antes de compilar/distribuir. Cambios guardados solo en main.
+
+## Corrección de regresión al abrir detalles del camino de niveles — 2026-11-30
+
+El propietario actualizó por fast-forward `main` desde `6b33d1f5` hasta `f3986dda` con modificaciones locales preservadas. Reportó:
+- `flutter analyze --no-fatal-infos lib`: 1 warning `unused_local_variable` en `profile_screen.dart:130` (variable `level` heredada).
+- `flutter test test/widget_test.dart`: **7/7 aprobadas**.
+- `flutter test test/xp_journey_path_test.dart`: **4/5 aprobadas**, fallo en «vista cercana muestra el tramo relevante y permite detalles», `RenderAnimatedSize was mutated in its own performLayout implementation`.
+- `flutter test`: **616 aprobadas / 1 fallida** por el mismo test de la expansión.
+- Durante el ensayo **no se recompiló ni distribuyó APK**; no hubo despliegues Firebase. Las modificaciones locales (Android, `google-services.json`, iconos, `pubspec.lock`, archivos generados, PDF personal y lock del emulador) permanecen intactas.
+
+**Causa y solución:** el árbol de `xp_journey_path.dart` combinaba `IntrinsicHeight`, usado para dibujar la línea vertical, con `AnimatedSize` al abrir un nodo. `RenderAnimatedSize` podía invalidar su propio layout cuando la tarjeta modificaba su altura dentro de esa fila. Se quitó exclusivamente la animación de tamaño del bloque desplegable; se mantiene el acordeón funcional y el efecto táctil del `InkWell`. Se eliminó `level` sin usar de `profile_screen.dart`.
+
+**Regresión cubierta:** `test/xp_journey_path_test.dart` ahora comprueba abrir, cerrar y reabrir el detalle del nivel 10 sin excepción de layout. Commits: `cc8632c2`, `3b5c59ef`, `fc162a8a`.
+
+**Estado:** correcciones guardadas en `main`, pero **pendientes de ejecución Flutter real** desde el dispositivo del propietario. Verificar primero `flutter test test/xp_journey_path_test.dart` y `flutter analyze --no-fatal-infos lib`, luego `flutter test` completo. No hacer `git reset --hard`, `git clean`, cambios Firebase ni compilar APK hasta confirmar tests.
