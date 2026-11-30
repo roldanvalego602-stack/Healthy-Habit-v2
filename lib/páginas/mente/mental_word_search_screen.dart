@@ -29,6 +29,7 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
   int _hints = 0;
   bool _completed = false;
   bool _loading = true;
+  String? _loadFailure;
   String _feedback = 'Toca la primera y la última letra '
       'de una palabra, en línea recta. Puedes seleccionar al revés.';
 
@@ -41,6 +42,7 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
   }
 
   Future<void> _load() async {
+    try {
     final saved = await _progress.foundWords(_day);
     final today = await _progress.progress(_day);
     if (!mounted) return;
@@ -52,7 +54,15 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
       _completed = today.wordSearch ||
           _found.length == _puzzle.words.length;
       _loading = false;
+      _loadFailure = null;
     });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailure = 'No se pudieron leer las palabras guardadas.';
+      });
+    }
   }
 
   Future<void> _select(int index) async {
@@ -185,7 +195,35 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
         const Positioned.fill(child: HealthyAmbientBackdrop(density: .65)),
         _loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : _loadFailure != null
+              ? Center(child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_off_rounded, size: 40),
+                        const SizedBox(height: 12),
+                        Text(_loadFailure!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          key: const ValueKey('wordsearch-retry-local'),
+                          onPressed: () {
+                            setState(() {
+                              _loading = true;
+                              _loadFailure = null;
+                            });
+                            _load();
+                          },
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Reintentar'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ))
+              : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
                 Card(
