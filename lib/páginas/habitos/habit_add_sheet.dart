@@ -40,6 +40,7 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
   bool _showNotice = false;
   bool _hideNextTime = false;
   bool _expandedDetails = false;
+  bool _toolsExpanded = false;
 
   @override
   void initState() {
@@ -50,7 +51,10 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
   Future<void> _loadNotice() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _showNotice = !(prefs.getBool(_noticeKey) ?? false));
+    // La explicación permanece accesible, pero no tapa la confirmación.
+    if (prefs.getBool(_noticeKey) == true && mounted) {
+      setState(() => _showNotice = false);
+    }
   }
 
   Future<void> _dismissNotice() async {
@@ -167,7 +171,18 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                       _noticeLine(Icons.warning_amber_rounded,
                           'Abandonarlo puede costar hasta 25 Habit Coins.'),
                     ],
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 6),
+                    TextButton.icon(
+                      key: const ValueKey('habit-add-reward-info'),
+                      onPressed: () => setState(() =>
+                          _showNotice = !_showNotice),
+                      icon: Icon(_showNotice
+                          ? Icons.expand_less_rounded
+                          : Icons.info_outline_rounded),
+                      label: Text(_showNotice
+                          ? 'Ocultar explicación de recompensas'
+                          : 'Cómo funcionan las recompensas'),
+                    ),
                     AnimatedSize(
                       duration: reduceMotion
                           ? Duration.zero
@@ -235,6 +250,37 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                         style: TextStyle(color: HealthyAdaptive.text,
                             fontWeight: FontWeight.w800, fontSize: 15)),
                     const SizedBox(height: 10),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: HealthyAdaptive.mint,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 11),
+                      child: Row(children: [
+                        Icon(Icons.check_circle_rounded,
+                          color: HealthyAdaptive.accent),
+                        const SizedBox(width: 9),
+                        Expanded(child: Text(_type == 'manual'
+                            ? 'Registro sencillo · un toque por sesión'
+                            : 'Herramienta elegida: $_type',
+                          style: TextStyle(color: HealthyAdaptive.text,
+                              fontWeight: FontWeight.w700))),
+                      ]),
+                    ),
+                    Align(alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() =>
+                            _toolsExpanded = !_toolsExpanded),
+                        icon: Icon(_toolsExpanded
+                            ? Icons.expand_less_rounded
+                            : Icons.tune_rounded),
+                        label: Text(_toolsExpanded
+                            ? 'Ocultar herramientas'
+                            : 'Elegir otra herramienta'),
+                      ),
+                    ),
+                    if (_toolsExpanded)
                     DropdownButtonFormField<String>(
                       key: const ValueKey('habit-add-tool'),
                       initialValue: _type,
