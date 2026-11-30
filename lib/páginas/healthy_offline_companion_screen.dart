@@ -200,13 +200,14 @@ class _HealthyOfflineCompanionScreenState
                   fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               const Text('Visualiza los niveles oficiales. '
-                'Esta modalidad no lee tu XP real.'),
+                'Aquí se muestran sin desbloquear porque no se consulta '
+                'tu XP real ni se acredita progreso.'),
               const SizedBox(height: 9),
               for (final level in LevelSystem.levels)
                 ListTile(
                   key: ValueKey('companion-level-${level.number}'),
                   leading: HealthyLevelMedallion(
-                    level: level, size: 45, unlocked: true),
+                    level: level, size: 45, unlocked: false),
                   title: Text('Nivel ${level.number} · ${level.name}'),
                   subtitle: Text('${level.requiredXp} XP requeridos · '
                     'Rango ${LevelSystem.prestigeName(level.number)}'),
