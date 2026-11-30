@@ -30,6 +30,8 @@ void main() {
 
   testWidgets('Sudoku permite introducir una solución correcta',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1120));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       const MaterialApp(home: MentalSudokuScreen()));
     await tester.pumpAndSettle();
@@ -43,6 +45,7 @@ void main() {
     final digit = find.byKey(ValueKey(
         'mental-sudoku-digit-${puzzle.solution[blankIndex]}'));
     await tester.ensureVisible(digit);
+    await tester.pumpAndSettle();
     await tester.tap(digit);
     await tester.pumpAndSettle();
     final saved = await const MentalProgressService()
@@ -52,6 +55,8 @@ void main() {
 
   testWidgets('Sudoku señala el error sin guardar números incorrectos',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1120));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       const MaterialApp(home: MentalSudokuScreen()));
     await tester.pumpAndSettle();
@@ -65,6 +70,7 @@ void main() {
     await tester.pump();
     final digit = find.byKey(ValueKey('mental-sudoku-digit-$incorrect'));
     await tester.ensureVisible(digit);
+    await tester.pumpAndSettle();
     await tester.tap(digit);
     await tester.pumpAndSettle();
     expect(find.textContaining('Esa cifra todavía no encaja'), findsOneWidget);
