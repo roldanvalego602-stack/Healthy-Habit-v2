@@ -60,7 +60,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   bool _extrasOpen = false;
   int _pasoRegistro = 0;
   bool _cargando = true;
-  final bool _subiendoImagen = false;
+  bool _subiendoImagen = false;
   String _interactionType = 'manual';
   int _interactionTarget = 1;
   String _interactionUnit = 'vez';
@@ -493,6 +493,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           if (!mounted || withoutPhoto != true) return;
           photoBytes = null;
         }
+        if (mounted) {
+          setState(() => _subiendoImagen = photoBytes != null);
+        }
         final response = BetaHabitGateway.enabled
             ? await const PendingBetaHabitOperations().execute(
                 action: 'registrar',
@@ -849,7 +852,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       }
     } finally {
       if (mounted) {
-        setState(() => _guardando = false);
+        setState(() {
+          _guardando = false;
+          _subiendoImagen = false;
+        });
       }
     }
   }
@@ -940,6 +946,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               onSelectionChanged: _guardando ? null : (values) => setState(() {
                 _modoPasos = values.first;
                 _pasoRegistro = 0;
+                if (!_modoPasos && (_bytesImagen != null ||
+                    _notaController.text.trim().isNotEmpty)) {
+                  _extrasOpen = true;
+                }
               }),
             ),
             const SizedBox(height: 14),
@@ -1174,7 +1184,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                 label: Text(
                   _guardando
                       ? (_subiendoImagen
-                          ? 'Preparando imagen...'
+                          ? 'Vinculando fotografía...'
                           : 'Guardando...')
                       : _metaCompletada
                       ? 'Meta completada'
