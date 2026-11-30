@@ -129,6 +129,12 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       _showSpecializedLabels = false;
     });
     try {
+      final warning = await HealthyFoodModelService.memoryWarning();
+      if (!mounted || current != _request) return;
+      if (warning != null) {
+        setState(() => _error = warning);
+        return;
+      }
       final result = await const HealthyLocalImageRecognition()
           .analyze(widget.image)
           .timeout(const Duration(seconds: 25));
@@ -159,6 +165,12 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       _modelError = null;
     });
     try {
+      final warning = await HealthyFoodModelService.memoryWarning();
+      if (!mounted || current != _request) return;
+      if (warning != null) {
+        setState(() => _modelError = warning);
+        return;
+      }
       final result = await const HealthyFoodModelService()
           .analyze(widget.image).timeout(const Duration(seconds: 25));
       if (!mounted || current != _request) return;
