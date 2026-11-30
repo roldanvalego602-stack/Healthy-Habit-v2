@@ -846,13 +846,39 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
+      if (BetaHabitGateway.enabled) {
+        // El diario beta guarda el ID de operación antes de llamar a Functions.
+        // Solo mostrar una solicitud local si existe realmente en disco.
+        // Una solicitud NO equivale a XP, monedas o evidencia confirmados.
+        try {
+          final pending = await const PendingBetaHabitOperations()
+              .listarPendientes();
+          final held = pending.any((item) =>
+              item.action == 'registrar' &&
+              item.habitId == habitoRef.id &&
+              item.attemptId == attemptRef.id);
+          if (mounted && held) {
+            setState(() {
+              _error = 'Registro conservado solo como solicitud pendiente. '
+                  'No se ha confirmado el hábito ni se acreditaron XP '
+                  'o Habit Coins. Cuando vuelvas a tener conexión, '
+                  'abre Hábitos y pulsa Recuperar. Si adjuntaste una foto, '
+                  'podrías tener que seleccionarla nuevamente.';
+            });
+            _mostrarMensaje('Solicitud local sin confirmar. '
+                'Recupérala en Hábitos cuando tengas conexión.');
+            return;
+          }
+        } catch (_) {
+          // Si el diario no puede leerse, nunca afirmar que se guardó.
+        }
+      }
       if (mounted) {
         setState(() {
-          _error =
-              'No se pudo guardar el registro. Verifica tu conexión, '
-              'Firestore y las reglas de seguridad.';
+          _error = 'No se pudo confirmar ni asegurar el registro local. '
+              'Verifica tu conexión y los permisos de la cuenta.';
         });
-        _mostrarMensaje('Error al guardar: $e');
+        _mostrarMensaje('No se pudo guardar el registro: $e');
       }
     } finally {
       if (mounted) {
