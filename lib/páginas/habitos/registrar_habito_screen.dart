@@ -1548,6 +1548,29 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   }
 
   Widget _buildTarjetasXP() {
+    if (OfficialHabitEmulatorService.enabled || BetaHabitGateway.enabled) {
+      return Container(
+        key: const ValueKey('habit-xp-preview'),
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: HealthyAdaptive.mint,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color:
+              HealthyAdaptive.accent.withValues(alpha: .35)),
+        ),
+        child: Row(children: [
+          Icon(Icons.verified_outlined,
+            color: HealthyAdaptive.accent, size: 24),
+          const SizedBox(width: 11),
+          Expanded(child: Text(
+            'La recompensa se calcula en el servidor. '
+            'Adjuntar una fotografía no da XP adicional.',
+            style: TextStyle(color: HealthyAdaptive.text,
+              fontSize: 12.5, fontWeight: FontWeight.w700),
+          )),
+        ]),
+      );
+    }
     final conEvidencia = _bytesImagen != null;
     final normalColor = conEvidencia
         ? HealthyAdaptive.surface
