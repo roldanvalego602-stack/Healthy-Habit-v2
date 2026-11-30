@@ -80,10 +80,10 @@ test('los 70 logros tienen paridad de IDs entre Flutter y Functions', () => {
   const definitions = read('lib/páginas/logros/logros_service.dart');
   const backend = read('functions/achievement_shelf_transaction.js');
   const clientIds = [...definitions.matchAll(
-    /LogroDefinicion\\(\\s*id: '([a-z0-9_]+)'/g),
+    /LogroDefinicion\(\s*id: '([a-z0-9_]+)'/g),
   ].map((m) => m[1]);
   const serverIds = [...backend.matchAll(
-    /^  ([a-z0-9_]+): \\["(?:primer|habitos|completados|racha|nivel|xp)", \\d+\\],$/gm),
+    /^  ([a-z0-9_]+): \["(?:primer|habitos|completados|racha|nivel|xp)", \d+\],$/gm),
   ].map((m) => m[1]);
   assert.equal(clientIds.length, 70);
   assert.equal(serverIds.length, 70);
