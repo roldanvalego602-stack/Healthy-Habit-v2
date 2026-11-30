@@ -944,30 +944,8 @@ class _HomeContent extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryGreen.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    HealthyAdaptive.isCosmos
-                        ? CosmosOrbitingIcon(icon: current.icon, size: 24)
-                        : Icon(current.icon,
-                            color: current.accentColor, size: 22),
-                    Text(
-                      '${current.number}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
+              HealthyLevelMedallion(
+                level: current, size: 70, current: true,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -982,9 +960,21 @@ class _HomeContent extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'RANGO ${LevelSystem.prestigeName(current.number).toUpperCase()}',
+                      style: const TextStyle(
+                        color: Color(0xFFFFDF97),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1,
+                      ),
+                    ),
                     const SizedBox(height: 5),
                     Text(
                       current.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
@@ -1009,7 +999,15 @@ class _HomeContent extends StatelessWidget {
           ),
 
           const SizedBox(height: 8),
-
+          if (next != null) ...[
+            Text(
+              '${LevelSystem.xpEarnedThisLevel(xp)}'
+              '/${LevelSystem.xpNeededThisLevel(xp)} XP del nivel',
+              style: const TextStyle(color: Colors.white70,
+                  fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+          ],
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: HealthyAdaptive.isCosmos
