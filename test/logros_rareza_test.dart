@@ -4,8 +4,10 @@ import 'package:healthy_habit/páginas/logros/logro_insignia.dart';
 import 'package:healthy_habit/páginas/logros/logros_service.dart';
 
 void main() {
-  test('12 logros existentes tienen rarezas válidas y están repartidos', () {
-    expect(LogrosService.catalogo.length, 12);
+  test('70 logros únicos tienen rarezas válidas y compatibles', () {
+    expect(LogrosService.catalogo.length, 70);
+    expect(LogrosService.catalogo.map((x) => x.id).toSet().length, 70);
+    expect(LogrosService.catalogo.every((x) => x.recompensaVisual.isNotEmpty), isTrue);
     final rarezas = LogrosService.catalogo.map((x) => x.rareza).toSet();
     expect(rarezas, RarezaLogro.values.toSet());
     expect(
