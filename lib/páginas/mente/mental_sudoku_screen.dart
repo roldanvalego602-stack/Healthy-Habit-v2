@@ -124,7 +124,10 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
       _completed = true;
       _incorrectCell = null;
       _lastActionWasError = false;
-      _notice = '¡Sudoku completado! Has terminado el reto mental de hoy.';
+      _notice = _mistakes == 0 && _hintsUsed == 0
+          ? '✦ Jardín de lógica: resolución perfecta, sin errores '
+              'ni pistas. ¡Easter egg descubierto!'
+          : '¡Sudoku completado! Has terminado el reto mental de hoy.';
     });
   }
 
