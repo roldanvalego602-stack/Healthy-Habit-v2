@@ -8,6 +8,8 @@ import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 class HealthyLocalImageRecognition {
   const HealthyLocalImageRecognition();
 
+  static bool _processing = false;
+
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
@@ -16,31 +18,44 @@ class HealthyLocalImageRecognition {
       throw UnsupportedError(
         'El reconocimiento local está disponible en Android.');
     }
-    if (jpeg.isEmpty) throw const FormatException('La imagen está vacía.');
-
-    final directory = await Directory.systemTemp.createTemp('healthy_vision_');
-    final file = File('${directory.path}/fotografia.jpg');
-    final labeler = ImageLabeler(
-      options: ImageLabelerOptions(confidenceThreshold: 0.3),
-    );
+    if (jpeg.isEmpty || jpeg.lengthInBytes > 250 * 1024) {
+      throw const FormatException(
+        'Se necesita una fotografía JPEG de hasta 250 KB.');
+    }
+    if (_processing) {
+      throw StateError('Ya hay una fotografía en análisis.');
+    }
+    _processing = true;
+    Directory? directory;
+    ImageLabeler? labeler;
     try {
+      directory = await Directory.systemTemp.createTemp('healthy_vision_');
+      final file = File('${directory.path}/fotografia.jpg');
       await file.writeAsBytes(jpeg, flush: true);
+      labeler = ImageLabeler(
+        options: ImageLabelerOptions(confidenceThreshold: 0.3));
       final labels = await labeler.processImage(
         InputImage.fromFilePath(file.path),
       );
       final ordered = labels.map((label) => HealthyDetectedLabel(
-        label.label,
-        label.confidence,
+        label.label, label.confidence,
       )).toList()
         ..sort((a, b) => b.confidence.compareTo(a.confidence));
       return ordered.take(12).toList(growable: false);
     } finally {
-      await labeler.close();
-      if (await directory.exists()) {
-        await directory.delete(recursive: true);
-      }
+      // Cerrar el motor incluso si el plugin responde con una excepción.
+      try {
+        await labeler?.close();
+      } catch (_) {}
+      try {
+        if (directory != null && await directory.exists()) {
+          await directory.delete(recursive: true);
+        }
+      } catch (_) {}
+      _processing = false;
     }
   }
+
 }
 
 class HealthyDetectedLabel {
