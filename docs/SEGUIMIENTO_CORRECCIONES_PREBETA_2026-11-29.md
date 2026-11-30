@@ -230,3 +230,24 @@ La mayor parte de las cargas de tests Flutter fallaron como consecuencia de los 
 - **Nueva puerta de calidad:** compilar `flutter build apk --release --dart-define=HH_BETA_HABITS_CLIENT=true` y después instalar el APK recién creado con `adb install -r`, preservando datos. Probar en Android el flujo Rápido/Guiado, Armario/mascota, navegación, avisos inferiores, ranking, vitrina de 70 logros, pase mensual, Sudoku y Sopa de letras con gestos, fondos y rendimiento en modo Lite.
 - Las Functions y reglas beta remotas permanecen sin desplegar. Las pruebas visuales no implican habilitar nuevas operaciones de evidencia, expositor o invitación. Queda pendiente revisión controlada del despliegue y acceso a beta, separada de esta aceptación visual.
 - Persisten cambios locales del propietario en archivos Android, Firebase, iconos y otros recursos; no resetear, limpiar ni sobrescribir.
+
+## Mejora de experiencia e iconografía de niveles — 2026-11-30
+
+**Objetivo:** unificar el sistema de los 20 niveles oficiales entre Inicio, Mi camino, Ranking, perfil privado y perfiles públicos, con iconos más claros, buena accesibilidad y progreso coherente. Solamente `main`; sin ramas ni carpetas nuevas; no se desplegó Firebase.
+
+### Cambios de interfaz
+
+- `levels_system.dart`: se conservaron **todos** los nombres, hitos de XP y Habit Coins existentes. Los 20 iconos se normalizaron a variantes Material redondeadas y distintas. `HealthyLevelMedallion` dibuja un símbolo central, borde del color del nivel, número legible y candado de niveles bloqueados. El modelo añade solo auxiliares de presentación: `prestigeName`, `xpEarnedThisLevel`, `xpNeededThisLevel`. Rango visual: Semilla (1–5), Cultivo (6–10), Guardián (11–15), Leyenda (16–20). No afecta títulos verificables ni transacciones económicas.
+- `camino_niveles_screen.dart`: resumen con insignia del nivel, nombre y rango, XP consumidos del tramo/XP requeridos para el siguiente, barra accesible con progreso real y texto de recompensa sin reclamarla. Por defecto se ve un segmento cercano; los chips «Cerca de mí» / «Ver 20 niveles» permiten alternar. Se añadió ayuda desplazable con explicación de premios validados por servidor.
+- `xp_journey_path.dart`: insignias visibles también en los niveles futuros (más candado); nodo actual destacado; tarjetas desplegables al tocar con detalle y estado real; retroalimentación háptica ligera. Se mantiene el pintor y la semántica de las 20 etapas, junto a modo Lite y movimiento reducido. La animación inicial queda acotada a 3,2 segundos.
+- `inicio.dart` y `ranking_screen.dart`: se usa la misma insignia, con el rango visible en Inicio; la barra de progreso ofrece una fracción real del tramo.
+- `profile_screen.dart`: se corrigió un problema funcional heredado: nombre del nivel fijado indebidamente a «Raíces fuertes» y cálculo por `xp % 1000`. Ahora se derivan nombre, rango, porcentaje y XP faltantes de `LevelSystem`, con respaldo `currentXp` y acceso a Mi camino; permanecen las preferencias de visibilidad `mostrarNivelPerfil`, `mostrarXp` y `modoDiscreto`.
+- `perfil_muestra.dart`: nombre auténtico y medallón coherente a partir del nivel público disponible. No se consultan XP ni documentos privados de otra cuenta.
+
+### Comprobaciones y límite de validación
+
+- Inspección de los nueve archivos modificados, sin desbalances de delimitadores observados en el código; verificados 20 niveles ordenados, 20 símbolos distintos y los umbrales originales de XP (del 0 al 10500). **Esto NO equivale a ejecutar el compilador.**
+- Nuevas pruebas `test/widget_test.dart`: rangos, XP por tramo, 20 niveles intactos, y estado de bloqueo de la insignia.
+- Nueva prueba `test/xp_journey_path_test.dart`: vista cercana con seis nodos, interacción con la etapa actual y modo Lite.
+- **Pendiente en el equipo del propietario:** `flutter analyze --no-fatal-infos lib`, `flutter test test/widget_test.dart`, `flutter test test/xp_journey_path_test.dart`, `flutter test`, compilación release y comprobación Android. Validar XP=0, XP=99, XP=100, XP=10500, vista cercana / completa, modo Lite, texto al 160 %, perfiles privado/público y privacidad. No afirmar que todo pase hasta recibir el log.
+- Se preservan las modificaciones locales del usuario. Sin migración de esquemas, escrituras Firestore adicionales, nuevas recompensas cobrables, Cloud Functions, reglas ni despliegues. La beta permanece cerrada.
