@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../tema/healthy_visual_mode.dart';
 import '../../tema/healthy_coin.dart';
 import 'levels_system.dart';
@@ -34,8 +35,8 @@ class _XpJourneyPathState extends State<XpJourneyPath>
         1, LevelSystem.levels.length).toInt();
 
   Duration get _travelDuration => Duration(
-        milliseconds: math.min(3100,
-          650 + (LevelSystem.levels.length - 1) * 110),
+        milliseconds: math.min(3200,
+          980 + (LevelSystem.levels.length - 1) * 120),
       );
 
   Iterable<int> get _visibleIndexes sync* {
@@ -350,7 +351,10 @@ class _XpJourneyStop extends StatelessWidget {
               child: RepaintBoundary(
                 child: InkWell(
                   key: ValueKey('xp-path-open-${level.number}'),
-                  onTap: onTap,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onTap();
+                  },
                   borderRadius: BorderRadius.circular(19),
                   child: Container(
                   key: ValueKey('xp-path-card-${level.number}'),
