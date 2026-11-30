@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../tema/healthy_coin.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_visual_mode.dart';
+import '../../tema/healthy_celebration.dart';
 import '../../tema/healthy_motion.dart';
 
 /// Vitrina 100 % ficticia para la exposición académica.
@@ -17,6 +19,18 @@ class SeasonPassPreviewScreen extends StatefulWidget {
 class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
   bool _premiumPreview = false;
   int _selectedLevel = 1;
+  int _secretTouches = 0;
+  bool _secretRevealed = false;
+
+  void _discoverGarden() {
+    if (_secretRevealed) return;
+    _secretTouches++;
+    if (_secretTouches == 7) {
+      setState(() => _secretRevealed = true);
+      HealthyNotice.show(context,
+        'Jardín secreto descubierto · un guiño visual sin premios económicos.');
+    }
+  }
 
   void _explain(String product) {
     ScaffoldMessenger.of(context)
@@ -39,7 +53,15 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
       key: ValueKey('season-reward-$level-${premium ? 'premium' : 'free'}'),
       onTap: () => setState(() => _selectedLevel = level),
       borderRadius: BorderRadius.circular(18),
-      child: Container(
+      child: AnimatedScale(
+        scale: selected ? 1.0 : .97,
+        duration: HealthyVisualEffects.duration(
+          context, const Duration(milliseconds: 190)),
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+        duration: HealthyVisualEffects.duration(
+          context, const Duration(milliseconds: 230)),
+        curve: Curves.easeOutCubic,
         width: 142,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -90,12 +112,20 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
             ],
           ],
         ),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    const months = [
+      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre',
+      'diciembre',
+    ];
+    final today = DateTime.now();
+    final season = '${months[today.month - 1]} ${today.year}';
     final accent = HealthyAdaptive.accent;
     final rewards = [
       (1, Icons.monetization_on_outlined, '50 Habit Coins',
@@ -122,18 +152,24 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
         const Positioned.fill(child: HealthyAmbientBackdrop(density: .9)),
         ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
         children: [
-          Container(
+          GestureDetector(
+            onTap: _discoverGarden,
+            child: AnimatedContainer(
+            duration: HealthyVisualEffects.duration(
+              context, const Duration(milliseconds: 450)),
             padding: const EdgeInsets.all(19),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF113E35), Color(0xFF347B60)]),
+              gradient: LinearGradient(
+                colors: _secretRevealed
+                    ? const [Color(0xFF1D4040), Color(0xFF546D4C)]
+                    : const [Color(0xFF113E35), Color(0xFF347B60)]),
               borderRadius: BorderRadius.circular(25),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('TEMPORADA 01 · CONCEPTO',
-                  style: TextStyle(color: Color(0xFFFFDB87),
-                    letterSpacing: 1.3, fontWeight: FontWeight.w800,
+                Text('PASE MENSUAL · ${season.toUpperCase()} · DEMO',
+                  style: const TextStyle(color: Color(0xFFFFDB87),
+                    letterSpacing: 1.2, fontWeight: FontWeight.w800,
                     fontSize: 11)),
                 const SizedBox(height: 10),
                 const Text('Cultiva tu leyenda',
@@ -150,7 +186,14 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
                 const SizedBox(height: 6),
                 const Text('Progreso ilustrativo · no vinculado a tu cuenta',
                   style: TextStyle(color: Colors.white70, fontSize: 11)),
+                if (_secretRevealed) ...[
+                  const SizedBox(height: 9),
+                  const Text('✦ El jardín secreto te saluda ✦',
+                    style: TextStyle(color: Color(0xFFFFDB87),
+                      fontWeight: FontWeight.w800, fontSize: 12)),
+                ],
               ],
+            ),
             ),
           ),
           const SizedBox(height: 15),
