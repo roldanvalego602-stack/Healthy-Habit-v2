@@ -97,7 +97,9 @@ class HealthyInterestsOnboarding {
         ),
       );
       if (result == null || !context.mounted ||
-          FirebaseAuth.instance.currentUser?.uid != uid) return;
+          FirebaseAuth.instance.currentUser?.uid != uid) {
+        return;
+      }
       await ref.update({
         'settings.categoriasInteres': result.categories,
         'settings.dificultad': result.difficulty,
