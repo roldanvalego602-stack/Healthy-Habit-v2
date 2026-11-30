@@ -114,6 +114,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('vista cercana muestra el tramo relevante y permite detalles',
+      (tester) async {
+    tester.view.physicalSize = const Size(370, 820);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await HealthyVisualController.instance.select(HealthyVisualMode.lite);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ListView(children: [
+        const XpJourneyPath(
+          currentLevel: 10,
+          claimedRewards: {2, 5},
+          nearbyOnly: true,
+        ),
+      ])),
+    ));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('xp-journey-node-8')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('xp-journey-node-13')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('xp-journey-node-1')),
+        findsNothing);
+    expect(painters(tester).length, 6);
+    final card = find.byKey(const ValueKey('xp-path-open-10'));
+    await tester.ensureVisible(card);
+    await tester.pump();
+    await tester.tap(card);
+    await tester.pump();
+    expect(find.textContaining('Tu nivel actual'), findsWidgets);
+    expect(find.textContaining('Rango Cultivo'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await HealthyVisualController.instance.select(HealthyVisualMode.normal);
+  });
+
   testWidgets('las veinte tarjetas caben en móvil de 320dp',
       (tester) async {
     await pumpPath(
