@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import 'package:image/image.dart' as img;
 
@@ -71,3 +72,19 @@ class HabitEvidenceImagePreparer {
     );
   }
 }
+
+/// La decodificación y recodificación JPEG pueden asignar varios MB por
+/// fotograma. En Android/iOS/escritorio se procesan fuera del hilo de UI.
+/// En web Flutter usa la implementación compatible de compute.
+Future<PreparedHabitEvidence> prepareHabitEvidenceOffMain(
+    Uint8List source) async {
+  if (source.isEmpty ||
+      source.lengthInBytes > HabitEvidenceImagePreparer.maxInputBytes) {
+    throw const FormatException(
+      'La fotografía seleccionada supera el tamaño máximo de 12 MB.');
+  }
+  return compute(_prepareInBackground, source);
+}
+
+PreparedHabitEvidence _prepareInBackground(Uint8List source) =>
+    const HabitEvidenceImagePreparer().prepare(source);
