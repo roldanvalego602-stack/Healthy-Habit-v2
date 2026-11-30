@@ -239,7 +239,7 @@ class LogrosService {
       descripcion: 'Mantén 20 hábitos en tu colección.',
       meta: 20,
       tipo: 'habitos',
-      icono: Icons.nature_people_rounded,
+      icono: Icons.park_rounded,
       recompensaVisual: 'Sello Fénix',
     ),
     LogroDefinicion(
@@ -339,7 +339,7 @@ class LogrosService {
       descripcion: 'Completa 18 hábitos.',
       meta: 18,
       tipo: 'completados',
-      icono: Icons.flag_circle_rounded,
+      icono: Icons.flag_rounded,
       recompensaVisual: 'Sello Aureola',
     ),
     LogroDefinicion(
@@ -419,7 +419,7 @@ class LogrosService {
       descripcion: 'Conserva una racha de 14 días.',
       meta: 14,
       tipo: 'racha',
-      icono: Icons.sunny_rounded,
+      icono: Icons.wb_sunny_rounded,
       recompensaVisual: 'Sello Lumbre',
     ),
     LogroDefinicion(
@@ -529,7 +529,7 @@ class LogrosService {
       descripcion: 'Alcanza el nivel 4 en tu camino.',
       meta: 4,
       tipo: 'nivel',
-      icono: Icons.stairs_rounded,
+      icono: Icons.trending_up_rounded,
       recompensaVisual: 'Sello Guijarro',
     ),
     LogroDefinicion(
@@ -579,7 +579,7 @@ class LogrosService {
       descripcion: 'Alcanza el nivel 12 en tu camino.',
       meta: 12,
       tipo: 'nivel',
-      icono: Icons.hiking_rounded,
+      icono: Icons.directions_run_rounded,
       recompensaVisual: 'Sello Nebulosa',
     ),
     LogroDefinicion(
