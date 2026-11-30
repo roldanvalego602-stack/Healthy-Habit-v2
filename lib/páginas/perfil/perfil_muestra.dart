@@ -175,6 +175,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         final rawSettings = data['settings'];
         final publicStreak = rawSettings is! Map ||
             rawSettings['mostrarRachaAmigos'] != false;
+        final showPublicLevel = rawSettings is! Map ||
+            (rawSettings['mostrarNivelPerfil'] != false &&
+                rawSettings['modoDiscreto'] != true);
         final achievementsVisibility = rawSettings is Map
             ? (rawSettings['visibilidadLogros'] ?? 'Solo amigos').toString()
             : 'Solo amigos';
@@ -248,8 +251,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                             isOwnProfile: isOwnProfile,
                             friendRef: friendRef,
                           ),
-                          const SizedBox(height: 22),
-                          _levelCard(level),
+                          if (showPublicLevel) ...[
+                            const SizedBox(height: 22),
+                            _levelCard(level),
+                          ],
                           const SizedBox(height: 14),
                           _statistics(streak, completed,
                             showStreak: isOwnProfile || publicStreak),
