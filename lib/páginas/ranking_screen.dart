@@ -98,7 +98,9 @@ class RankingScreen extends StatelessWidget {
         ),
         backgroundColor: background,
       ),
-      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      body: Stack(children: [
+        const Positioned.fill(child: HealthyAmbientBackdrop(density: .85)),
+        StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream:
             db
                 .collection('public_profiles')
@@ -224,6 +226,7 @@ class RankingScreen extends StatelessWidget {
           );
         },
       ),
+      ]),
     );
   }
 
