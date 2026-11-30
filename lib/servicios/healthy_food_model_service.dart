@@ -29,6 +29,35 @@ class HealthyFoodModelService {
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  /// Evita activar ML Kit u ONNX si Android declara presión de memoria.
+  /// No es un diagnóstico de crashes nativos; solo un control preventivo.
+  static Future<String?> memoryWarning() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return null;
+    }
+    try {
+      final info = await _channel.invokeMapMethod<String, dynamic>(
+        'memoryStatus');
+      if (info == null) {
+        return 'No se pudo verificar la memoria disponible. '
+            'Puedes registrar el hábito sin analizar su fotografía.';
+      }
+      final available = (info['availableMB'] as num?)?.toInt();
+      final low = info['lowMemory'] == true;
+      if (low || (available != null && available < 180)) {
+        return 'Hay poca memoria disponible para reconocer la imagen. '
+            'Cierra otras aplicaciones o registra el hábito sin análisis.';
+      }
+      return null;
+    } on PlatformException {
+      return 'No se pudo comprobar la memoria del dispositivo. '
+          'Puedes continuar sin análisis visual.';
+    } on MissingPluginException {
+      return 'Actualiza la aplicación antes de usar el motor de fotos. '
+          'Puedes registrar el hábito sin análisis.';
+    }
+  }
+
   Future<HealthyFoodModelStatus> status() async {
     if (!supported) {
       return const HealthyFoodModelStatus(installed: false,
