@@ -127,7 +127,6 @@ class ProfileScreen extends StatelessWidget {
         ).replaceFirst(RegExp(r'^@+'), '');
         // Firebase Auth es la referencia del correo actual verificado.
         final email = _string(user.email, fallback: _string(data['email']));
-        final level = _integer(data['level'], fallback: 1);
         final xp = _integer(data['xp'] ?? data['currentXp']);
         final coins = _integer(data['habitCoins']);
         final streak = DailyStreakDisplay.current(data);
