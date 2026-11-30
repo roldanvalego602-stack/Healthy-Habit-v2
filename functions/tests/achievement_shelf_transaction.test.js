@@ -3,8 +3,21 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  validateShelf, earnedBadges, setAchievementShelf,
+  META, validateShelf, earnedBadges, setAchievementShelf,
 } = require("../achievement_shelf_transaction");
+
+test("catálogo del expositor contiene 70 insignias y no otorga economía", () => {
+  assert.equal(Object.keys(META).length, 70);
+  assert.deepEqual(validateShelf({badgeIds: ["experiencia_10000",
+    "constancia_365", "metas_36"]}), ["experiencia_10000",
+    "constancia_365", "metas_36"]);
+  const earned = earnedBadges({xp: 10000, level: 30, longestStreak: 365},
+    Array.from({length: 36}, () => ({latestStatus: "completed"})), true);
+  for (const id of ["experiencia_10000", "constancia_365", "metas_36",
+    "ascenso_30", "habitos_30"]) {
+    assert.equal(earned.has(id), true);
+  }
+});
 
 test("valida tres logros distintos, rechaza IDs ajenos y falsificaciones", () => {
   assert.deepEqual(validateShelf({badgeIds: ["explorador", "nivel_3"]}),
