@@ -160,7 +160,9 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
   // Las letras pueden seguir seleccionándose con dos toques accesibles.
   int? _cellAt(Offset point, double extent) {
     if (extent <= 0 || point.dx < 0 || point.dy < 0 ||
-        point.dx >= extent || point.dy >= extent) return null;
+        point.dx >= extent || point.dy >= extent) {
+      return null;
+    }
     final col = (point.dx / extent * _puzzle.size).floor();
     final row = (point.dy / extent * _puzzle.size).floor();
     return row * _puzzle.size + col;
