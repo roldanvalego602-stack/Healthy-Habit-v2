@@ -381,7 +381,10 @@ class _HomeScreen2State extends State<HomeScreen2>
       floatingActionButton: HealthyMagicGuideButton(
         section: const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][_selectedIndex]),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
-      body: SafeArea(child: Column(children: [
+      body: Stack(children: [
+        const Positioned.fill(
+          child: HealthyAmbientBackdrop(density: .55)),
+        SafeArea(child: Column(children: [
         if (BetaHabitGateway.enabled &&
             (_betaAutorizado == false || _betaAccesoError != null))
           MaterialBanner(
@@ -404,6 +407,7 @@ class _HomeScreen2State extends State<HomeScreen2>
           index: _selectedIndex, child: screens[_selectedIndex],
         )),
       ])),
+      ]),
       bottomNavigationBar: KeyedSubtree(
         key: HealthyGuideTargets.mainNavigation,
         child: SafeArea(
