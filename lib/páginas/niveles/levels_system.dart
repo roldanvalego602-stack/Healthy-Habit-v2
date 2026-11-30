@@ -326,7 +326,7 @@ class HealthyLevelMedallion extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = unlocked
         ? level.accentColor
-        : const Color(0xFF9CABB2);
+        : const Color(0xFFC5D4DA);
     final label = unlocked
         ? 'Nivel ${level.number}: ${level.name}'
         : 'Nivel ${level.number}: ${level.name}, bloqueado';
@@ -362,7 +362,7 @@ class HealthyLevelMedallion extends StatelessWidget {
                         : unlocked
                             ? accent.withValues(alpha: .95)
                             : const Color(0xFF8797A0),
-                    width: current ? 3 : 1.8,
+                    width: current ? 3 : 2,
                   ),
                   boxShadow: current && unlocked
                       ? [BoxShadow(
@@ -375,7 +375,7 @@ class HealthyLevelMedallion extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Icon(
                   level.icon,
-                  size: size * .44,
+                  size: size * .53,
                   color: unlocked
                       ? const Color(0xFFF5FFFA)
                       : const Color(0xFFCFD8DD),
