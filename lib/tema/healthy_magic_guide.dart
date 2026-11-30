@@ -309,22 +309,26 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
   Future<void> _maybeSuggest() async {
     if (!mounted || _guideOpen || _dragging || _expanded ||
         ModalRoute.of(context)?.isCurrent != true ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
+    if (uid == null) { return; }
     final prefs = await SharedPreferences.getInstance();
     if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid ||
-        ModalRoute.of(context)?.isCurrent != true) return;
+        ModalRoute.of(context)?.isCurrent != true) { return; }
     final key = 'hh_ufo_last_tip_$uid';
     final previous = prefs.getInt(key);
     final now = DateTime.now();
     if (!HealthyUfoNudge.canSuggest(now,
-        previous == null ? null : DateTime.fromMillisecondsSinceEpoch(previous))) return;
+        previous == null ? null : DateTime.fromMillisecondsSinceEpoch(previous))) {
+      return;
+    }
     final indexKey = 'hh_ufo_tip_index_$uid';
     final index = (prefs.getInt(indexKey) ?? 0) % HealthyUfoNudge.nudges.length;
     await prefs.setInt(key, now.millisecondsSinceEpoch);
     await prefs.setInt(indexKey, index + 1);
-    if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) return;
+    if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) { return; }
     setState(() => _tip = HealthyUfoNudge.nudges[index]);
     _hideTipTimer?.cancel();
     _hideTipTimer = Timer(const Duration(seconds: 22), () {
