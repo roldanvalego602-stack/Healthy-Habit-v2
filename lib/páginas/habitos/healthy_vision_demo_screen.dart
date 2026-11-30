@@ -35,15 +35,18 @@ class _HealthyVisionDemoScreenState extends State<HealthyVisionDemoScreen> {
     try {
       final image = await _picker.pickImage(
         source: source,
-        imageQuality: 75,
-        maxWidth: 1280,
-        maxHeight: 1280,
+        imageQuality: 40,
+        maxWidth: 640,
+        maxHeight: 640,
       );
       if (image == null || !mounted) return;
+      if (await image.length() > HabitEvidenceImagePreparer.maxInputBytes) {
+        throw const FormatException('La fotografía supera 12 MB.');
+      }
       final raw = await image.readAsBytes();
       // El mismo formato que admite el backend: JPEG, sin metadatos de
       // origen, máximo 250 KB. No envía nada al seleccionar la imagen.
-      final prepared = const HabitEvidenceImagePreparer().prepare(raw);
+      final prepared = await prepareHabitEvidenceOffMain(raw);
       if (!mounted) return;
       setState(() => _image = prepared.bytes);
     } on FormatException catch (error) {
@@ -92,8 +95,8 @@ class _HealthyVisionDemoScreenState extends State<HealthyVisionDemoScreen> {
                   ]),
                   const SizedBox(height: 9),
                   const Text('Selecciona una fotografía de comida, frutas, verduras o agua. '
-                    'Google ML Kit identificará elementos visibles directamente '
-                    'en tu dispositivo Android.'),
+                    'Puedes analizarla localmente pulsando «Analizar fotografía». '
+                    'No se inicia el reconocimiento al seleccionarla.'),
                   const SizedBox(height: 8),
                   const Text('No registra un hábito, no acredita consumo '
                     'y no concede XP ni Habit Coins.',
