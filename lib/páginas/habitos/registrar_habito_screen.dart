@@ -895,7 +895,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
     HealthyNotice.show(context, mensaje,
       error: mensaje.toLowerCase().contains('error') ||
           mensaje.toLowerCase().contains('no se pudo') ||
-          mensaje.toLowerCase().contains('no está habilitada'));
+          mensaje.toLowerCase().contains('no está habilitada') ||
+          mensaje.toLowerCase().contains('sin confirmar') ||
+          mensaje.toLowerCase().contains('pendiente'));
   }
 
   @override
