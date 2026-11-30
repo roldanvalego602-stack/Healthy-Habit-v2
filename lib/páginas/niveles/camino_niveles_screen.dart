@@ -48,7 +48,7 @@ class _CaminoNivelesScreenState extends State<CaminoNivelesScreen> {
               context: context,
               showDragHandle: true,
               builder: (sheetContext) => SafeArea(
-                child: Padding(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 25),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
