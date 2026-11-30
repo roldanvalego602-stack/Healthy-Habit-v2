@@ -43,19 +43,19 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
 
   Future<void> _load() async {
     try {
-    final saved = await _progress.foundWords(_day);
-    final today = await _progress.progress(_day);
-    if (!mounted) return;
-    setState(() {
-      _found = saved.intersection(_puzzle.words.toSet());
-      if (today.wordSearch) {
-        _found = _puzzle.words.toSet();
-      }
-      _completed = today.wordSearch ||
-          _found.length == _puzzle.words.length;
-      _loading = false;
-      _loadFailure = null;
-    });
+      final saved = await _progress.foundWords(_day);
+      final today = await _progress.progress(_day);
+      if (!mounted) return;
+      setState(() {
+        _found = saved.intersection(_puzzle.words.toSet());
+        if (today.wordSearch) {
+          _found = _puzzle.words.toSet();
+        }
+        _completed = today.wordSearch ||
+            _found.length == _puzzle.words.length;
+        _loading = false;
+        _loadFailure = null;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
