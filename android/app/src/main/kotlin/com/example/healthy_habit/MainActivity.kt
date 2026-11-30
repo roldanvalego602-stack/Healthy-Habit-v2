@@ -37,6 +37,15 @@ class MainActivity : FlutterActivity() {
                                     else HealthyFoodModelEngine.classify(
                                         applicationContext, jpeg!!)
                                     runOnUiThread { result.success(answer) }
+                                } catch (error: OutOfMemoryError) {
+                                    Log.e("HealthyHabitFood",
+                                        "Memoria insuficiente en el clasificador.")
+                                    runOnUiThread {
+                                        result.error("model-out-of-memory",
+                                            "Memoria insuficiente. Cierra otras apps "
+                                                + "y prueba una imagen más pequeña.",
+                                            null)
+                                    }
                                 } catch (error: Exception) {
                                     Log.w("HealthyHabitFood",
                                         "Error controlado del clasificador: " +
