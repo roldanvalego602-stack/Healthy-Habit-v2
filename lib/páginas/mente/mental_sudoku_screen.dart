@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_motion.dart';
+import '../../tema/healthy_visual_mode.dart';
 import 'mental_progress_service.dart';
 import 'mental_puzzles.dart';
 
@@ -25,6 +26,8 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
   bool _completed = false;
   bool _loading = true;
   String? _notice;
+  int? _incorrectCell;
+  bool _lastActionWasError = false;
 
   @override
   void initState() {
@@ -63,23 +66,31 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
     if (digit == 0) {
       setState(() {
         _cells[index] = 0;
-        _notice = null;
+        _incorrectCell = null;
+        _lastActionWasError = false;
+        _notice = 'Casilla limpia. Puedes probar otro número.';
       });
       await _progress.saveSudoku(_day, _cells);
       return;
     }
     if (!_puzzle.isCorrect(index, digit)) {
-      HapticFeedback.selectionClick();
+      HapticFeedback.mediumImpact();
       setState(() {
         _mistakes++;
+        _incorrectCell = index;
+        _lastActionWasError = true;
         _notice = 'Esa cifra todavía no encaja. '
             'Observa la fila, la columna y el cuadro 3×3.';
       });
       return;
     }
+    HapticFeedback.selectionClick();
     setState(() {
       _cells[index] = digit;
-      _notice = null;
+      _incorrectCell = null;
+      _lastActionWasError = false;
+      _notice = '¡Correcto! ${_cells.where((n) => n != 0).length}/81 '
+          'casillas completas.';
     });
     await _progress.saveSudoku(_day, _cells);
     if (_puzzle.isSolved(_cells)) await _finish();
@@ -95,6 +106,8 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
       _selected = index;
       _cells[index] = _puzzle.solution[index];
       _hintsUsed++;
+      _incorrectCell = null;
+      _lastActionWasError = false;
       _notice = 'Pista $_hintsUsed/3: observa cómo '
           'esta cifra se relaciona con su fila y cuadro.';
     });
@@ -109,6 +122,8 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
     HapticFeedback.mediumImpact();
     setState(() {
       _completed = true;
+      _incorrectCell = null;
+      _lastActionWasError = false;
       _notice = '¡Sudoku completado! Has terminado el reto mental de hoy.';
     });
   }
@@ -203,19 +218,36 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
                                 '${given ? 'pista fija' : 'editable'}',
                             child: InkWell(
                               key: ValueKey('mental-sudoku-cell-$index'),
-                              onTap: () => setState(() => _selected = index),
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  _selected = index;
+                                  _incorrectCell = null;
+                                  _lastActionWasError = false;
+                                  _notice = given
+                                      ? 'Casilla fija: selecciona una vacía '
+                                        'para colocar números.'
+                                      : 'Fila ${row + 1} · columna ${col + 1}. '
+                                        'Elige un número del 1 al 9.';
+                                });
+                              },
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 120),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: selected
+                                  color: _incorrectCell == index
+                                      ? Theme.of(context).colorScheme.error
+                                          .withValues(alpha: .22)
+                                      : selected
                                       ? accent.withValues(alpha: .28)
                                       : related
                                           ? accent.withValues(alpha: .09)
                                           : HealthyAdaptive.surface,
                                   border: Border(
                                     left: BorderSide(
-                                      color: border,
+                                      color: _incorrectCell == index
+                                          ? Theme.of(context).colorScheme.error
+                                          : border,
                                       width: col % 3 == 0 ? 2 : .35,
                                     ),
                                     top: BorderSide(
@@ -302,14 +334,33 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
                   const SizedBox(height: 12),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
-                    child: Card(
-                      key: ValueKey(_notice),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Text(_notice!,
-                            style: TextStyle(
-                              color: _completed ? accent : text)),
+                    child: AnimatedContainer(
+                      key: ValueKey('sudoku-notice-$_notice'),
+                      duration: HealthyVisualEffects.duration(context,
+                        const Duration(milliseconds: 220)),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: _lastActionWasError
+                            ? Theme.of(context).colorScheme.errorContainer
+                            : HealthyAdaptive.mint,
+                        border: Border.all(
+                          color: _lastActionWasError
+                              ? Theme.of(context).colorScheme.error
+                              : accent.withValues(alpha: .45)),
+                        borderRadius: BorderRadius.circular(14),
                       ),
+                      child: Row(children: [
+                        Icon(_lastActionWasError
+                            ? Icons.info_outline_rounded
+                            : Icons.check_circle_outline_rounded,
+                            color: _lastActionWasError
+                                ? Theme.of(context).colorScheme.error : accent),
+                        const SizedBox(width: 9),
+                        Expanded(child: Text(_notice!,
+                          style: TextStyle(color: _lastActionWasError
+                              ? Theme.of(context).colorScheme.onErrorContainer
+                              : text, fontWeight: FontWeight.w700))),
+                      ]),
                     ),
                   ),
                 ],
