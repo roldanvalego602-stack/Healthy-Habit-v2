@@ -317,3 +317,42 @@ class _AmbientPainter extends CustomPainter {
   bool shouldRepaint(covariant _AmbientPainter old) =>
       phase != old.phase || tone != old.tone || density != old.density;
 }
+
+
+/// Indica cuándo una pantalla utiliza datos persistidos en Firestore.
+/// No afirma que XP, monedas o registros nuevos ya hayan sido confirmados.
+class HealthyCachedDataNotice extends StatelessWidget {
+  const HealthyCachedDataNotice({super.key, required this.fromCache});
+  final bool fromCache;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!fromCache) return const SizedBox.shrink();
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      label: 'Información sin sincronizar. Algunas acciones requieren internet.',
+      child: Container(
+        key: const ValueKey('healthy-cached-data'),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        decoration: BoxDecoration(
+          color: colors.secondaryContainer,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Row(children: [
+          Icon(Icons.cloud_off_rounded,
+            color: colors.onSecondaryContainer, size: 20),
+          const SizedBox(width: 9),
+          Expanded(child: Text(
+            'Datos guardados en este dispositivo. Los nuevos registros, '
+            'XP y premios necesitan confirmación del servidor.',
+            style: TextStyle(color: colors.onSecondaryContainer,
+              fontWeight: FontWeight.w700, fontSize: 12),
+          )),
+        ]),
+      ),
+    );
+  }
+}
