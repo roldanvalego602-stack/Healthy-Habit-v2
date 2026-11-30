@@ -31,12 +31,38 @@ void main() {
     ));
     await tester.tap(find.text('Abrir ficha'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('habit-add-tool')), findsOneWidget);
-    expect(find.byKey(const ValueKey('confirm-official-habit')), findsOneWidget);
+    expect(find.byKey(const ValueKey('habit-add-tool')), findsNothing);
+    expect(find.text('Registro sencillo · un toque por sesión'),
+      findsOneWidget);
+    expect(find.byKey(const ValueKey('confirm-official-habit')),
+      findsOneWidget);
     expect(chosen, isNull);
     await tester.tap(find.byKey(const ValueKey('confirm-official-habit')));
     await tester.pumpAndSettle();
     expect(chosen, {'type': 'manual', 'target': 1, 'unit': 'vez'});
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('herramientas avanzadas son opcionales y accesibles',
+      (tester) async {
+    final habit = firstHabit();
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: Builder(
+        builder: (context) => FilledButton(
+          onPressed: () => HabitAddSheet.open(context, habit, 0),
+          child: const Text('Abrir ficha'),
+        ),
+      )),
+    ));
+    await tester.tap(find.text('Abrir ficha'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('habit-add-tool')), findsNothing);
+    final button = find.text('Elegir otra herramienta');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('habit-add-tool')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -53,7 +79,14 @@ void main() {
     ));
     await tester.tap(find.text('Abrir ficha'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('habit-rewards-envelope')), findsOneWidget);
+    expect(find.byKey(const ValueKey('habit-rewards-envelope')), findsNothing);
+    final info = find.byKey(const ValueKey('habit-add-reward-info'));
+    await tester.ensureVisible(info);
+    await tester.pumpAndSettle();
+    await tester.tap(info);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('habit-rewards-envelope')),
+      findsOneWidget);
     await tester.ensureVisible(find.text('Entendido'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Entendido'));
