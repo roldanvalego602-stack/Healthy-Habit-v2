@@ -93,15 +93,20 @@ Future<void> main() async {
         : DefaultFirebaseOptions.currentPlatform,
   );
 
-  // App Check solamente para el cliente de beta cerrado. En ejecuciones
-  // normales y en demo no se cambia ningún proveedor ni proyecto.
-  // El backend permanece cerrado hasta endurecer la base llamada 'default'.
+  // App Check protege las operaciones de beta en todas las plataformas.
+  // iOS requiere una opción adicional hasta revisar Xcode y App Attest.
+  // Web/escritorio no pueden ejecutar operaciones beta protegidas.
   if (BetaHabitGateway.enabled) {
+    const iosBetaOptIn = bool.fromEnvironment(
+      'HH_IOS_BETA_CLIENT', defaultValue: false);
+    final supportedBetaPlatform = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+         (defaultTargetPlatform == TargetPlatform.iOS && iosBetaOptIn));
     if (ShopDemoBootstrap.enabled ||
         Firebase.app().options.projectId != BetaHabitGateway.projectId ||
-        kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-      throw StateError(
-        'La beta de hábitos solo admite Android y el proyecto autorizado.');
+        !supportedBetaPlatform) {
+      throw StateError('Plataforma no habilitada para operaciones beta. '
+        'Usa HH_PLATFORM_COMPANION=true para la modalidad local.');
     }
     const debugAttestation = bool.fromEnvironment(
       'HH_BETA_APP_CHECK_DEBUG', defaultValue: false);
@@ -113,6 +118,9 @@ Future<void> main() async {
       androidProvider: debugAttestation
           ? AndroidProvider.debug
           : AndroidProvider.playIntegrity,
+      appleProvider: debugAttestation
+          ? AppleProvider.debug
+          : AppleProvider.appAttestWithDeviceCheckFallback,
     );
   }
 
