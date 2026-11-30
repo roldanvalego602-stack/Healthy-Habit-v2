@@ -33,12 +33,8 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
   }
 
   void _explain(String product) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('$product: vista de demostración. '
-            'No se realiza ningún cargo ni se entregan recompensas.'),
-      ));
+    HealthyNotice.show(context, '$product: demostración académica. '
+        'No se realiza ningún cargo ni se entregan recompensas.');
   }
 
   Widget _reward({
