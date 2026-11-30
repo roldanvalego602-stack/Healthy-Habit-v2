@@ -1087,11 +1087,11 @@ class ProfileScreen extends StatelessWidget {
         'badgeIds': choice,
       });
       if (FirebaseAuth.instance.currentUser?.uid != originalUid ||
-          !context.mounted) return;
+          !context.mounted) { return; }
       HealthyNotice.show(context,
         'Expositor actualizado con tus logros.');
     } on FirebaseFunctionsException catch (error) {
-      if (!context.mounted) return;
+      if (!context.mounted) { return; }
       HealthyNotice.show(context,
         error.code == 'not-found'
           ? 'El servicio del expositor aún no está disponible en Firebase. '
