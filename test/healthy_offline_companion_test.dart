@@ -66,4 +66,28 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Sopa de letras abre sin dejar una carga permanente',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const HealthyOfflineCompanionApp());
+    await tester.pumpAndSettle();
+
+    final sopa = find.byKey(const ValueKey('companion-word-search'));
+    await tester.scrollUntilVisible(
+      sopa,
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(sopa);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sopa de letras diaria'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mental-wordsearch-grid')),
+        findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
