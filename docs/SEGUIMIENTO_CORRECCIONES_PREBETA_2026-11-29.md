@@ -275,3 +275,40 @@ El propietario actualizó por fast-forward `main` desde `6b33d1f5` hasta `f3986d
 **Regresión cubierta:** `test/xp_journey_path_test.dart` ahora comprueba abrir, cerrar y reabrir el detalle del nivel 10 sin excepción de layout. Commits: `cc8632c2`, `3b5c59ef`, `fc162a8a`.
 
 **Estado:** correcciones guardadas en `main`, pero **pendientes de ejecución Flutter real** desde el dispositivo del propietario. Verificar primero `flutter test test/xp_journey_path_test.dart` y `flutter analyze --no-fatal-infos lib`, luego `flutter test` completo. No hacer `git reset --hard`, `git clean`, cambios Firebase ni compilar APK hasta confirmar tests.
+
+## Compatibilidad multiplataforma, operación local y estabilidad visual (2026-11-30)
+
+**Solicitudes recibidas:** funcionamiento sin conexión, mejor visibilidad del icono correspondiente al nivel/insignia, cierre inesperado al analizar fotografías y alternativas para iOS, web o escritorio.
+
+### Implementado en main sin alterar servidores ni datos de usuario
+
+1. **Caché y señales de sincronización:** indicador reutilizable `HealthyCachedDataNotice` que advierte cuando los datos llegan de caché Firestore, integrado en Inicio, Perfil, Mi camino y Hábitos; las escuchas de Inicio, Perfil y Mi camino incluyen actualizaciones de metadatos. En Android y Apple la caché persistente Firestore existe por defecto. **El estado en caché no certifica operaciones nuevas**; los registros oficiales, saldos, XP y premios requieren confirmación de Cloud Functions. Las operaciones beta pendientes continúan en su diario local idempotente original para recuperación manual, nunca como créditos ganados.
+2. **Fotografías:** `prepareHabitEvidenceOffMain` prepara JPEG en un isolate (`compute`) tras comprobar que el archivo original no supera 12 MB; el selector reduce las imágenes a 640 px y deshabilita acciones duplicadas durante la preparación. Laboratorio usa el mismo flujo. `HealthyLocalVisionPanel` **no ejecuta ML Kit ni el modelo ONNX automáticamente** al seleccionar o cambiar foto; análisis general y especializado requieren pulsaciones separadas, con tiempo máximo y errores legibles. Se limita a un etiquetado ML Kit simultáneo, con cierre seguro del motor y borrado temporal. El clasificador nativo ONNX verifica dimensiones de la imagen *antes* de decodificar, usa un hilo CPU y captura agotamiento de memoria controlable. ML Kit se habilitó para Android/iOS, no para web/escritorio. Esto **mitiga** bloqueos/OOM, no certifica que la causa exacta del cierre en el dispositivo esté resuelta sin `adb logcat`.
+3. **Iconografía de niveles:** medallones con icono específico más grande, bordes y contraste reforzados; títulos futuros más legibles. Se mantienen intactos los 20 niveles, los umbrales de XP y Habit Coins.
+4. **Modalidad local y multiplataforma:** nuevo archivo dentro de `lib/páginas/` (no se crea carpeta) `healthy_offline_companion_screen.dart`, controlado por la bandera `HH_PLATFORM_COMPANION=true`. Al arrancar no se inicializa Firebase y se bloquea mezclar el modo local con beta o demo. Incluye cinco actividades del día persistidas solo en el dispositivo, Sudoku y Sopa de letras (progreso local) y galería de niveles informativa. **No se sincronizan datos, no hay autenticación ni economía oficial**; es una aplicación compañera funcional, no una migración completa de la beta. Android beta actual conserva las protecciones y arranque anteriores.
+5. **iOS:** preparación de `ios/Podfile` ausente, aumento del target y framework a iOS 15.5, textos de permisos actualizados. El cliente beta iOS requiere además `HH_IOS_BETA_CLIENT=true` junto a la bandera beta, App Check de Apple App Attest/DeviceCheck y configuración de Firebase/iOS y firma en macOS; no se permite por defecto. La modalidad local iOS no usa Firebase. No se han añadido archivos privados de Firebase ni credenciales Apple al repositorio.
+6. **Web:** manifest e identidad PWA actualizados, nuevo service worker con caché exclusiva de assets públicos estáticos del mismo origen y estrategia de red con respaldo en caché. No intercepta respuestas Firebase. Requiere abrir al menos una vez con internet, HTTPS/localhost y un navegador compatible; **la disponibilidad offline total de Flutter CanvasKit debe verificarse** tras compilar. No se habilita automáticamente caché persistente de Firestore web que podría conservar datos privados en un equipo compartido.
+7. **Escritorio:** el modo local permite intentar builds Linux/Windows/macOS sin backend; plugins e instaladores deben validarse en los respectivos sistemas. Firebase Firestore nativo de escritorio no garantiza la misma caché offline que Android/iOS.
+
+### Comandos de verificación, sin tocar archivos locales
+
+```bash
+git fetch origin main && git merge --ff-only origin/main
+flutter analyze --no-fatal-infos lib
+flutter test test/habit_evidence_image_preparer_test.dart
+flutter test test/healthy_local_vision_stability_test.dart
+flutter test test/healthy_offline_companion_test.dart
+flutter test
+flutter build apk --release --dart-define=HH_BETA_HABITS_CLIENT=true
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+# Ejecutar modo independiente en Linux o navegador (sin Firebase):
+flutter run -d linux --dart-define=HH_PLATFORM_COMPANION=true
+flutter run -d chrome --dart-define=HH_PLATFORM_COMPANION=true
+flutter build web --release --dart-define=HH_PLATFORM_COMPANION=true
+# iOS (requiere macOS, Xcode, CocoaPods, firma del app):
+flutter build ios --dart-define=HH_PLATFORM_COMPANION=true
+```
+
+Para diagnóstico de cierre nativo Android: reproducir con la versión nueva y después consultar `adb logcat -d -b crash -v time | tail -n 150`; redactar identificadores personales si aparecen.
+
+**Estado de validación:** inspección de 17 archivos Dart modificados sin errores estructurales detectados, manifest JSON y service worker JS validados sintácticamente; **no se ha ejecutado SDK Flutter, Xcode, Gradle, builds de Linux ni pruebas reales en este entorno**. La promesa de funcionamiento en plataformas adicionales queda limitada al modo local y su compilación pendiente, no a toda la app beta. Firestore y Functions de producción sin despliegues, sin modificación de reglas, sin nuevas ramas ni reset de cambios locales. Conservar también el PDF privado local y el `google-services.json` del propietario fuera de cualquier commit.
