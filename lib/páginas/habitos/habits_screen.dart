@@ -415,9 +415,10 @@ class _HabitsScreenState extends State<HabitsScreen> {
             const Text('Solicitudes de beta sin confirmar',
                 style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
-            const Text('La respuesta puede haberse perdido. '
-                'Recupera la solicitud original; no se crearán '
-                'nuevas recompensas por reintento.'),
+            const Text('Estas operaciones se conservaron solo en '
+                'este dispositivo y todavía no acreditan XP ni monedas. '
+                'Cuando tengas internet, pulsa Recuperar para consultar '
+                'la solicitud original; nunca se genera otra recompensa.'),
             for (final item in _betaPendientes)
               ListTile(
                 dense: true,
