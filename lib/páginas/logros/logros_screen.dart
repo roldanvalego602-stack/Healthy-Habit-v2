@@ -106,6 +106,12 @@ class LogrosColeccion extends StatefulWidget {
 }
 class _LogrosColeccionState extends State<LogrosColeccion> {
   _Filtro _filtro = _Filtro.todos;
+  int _visibleCount = 12;
+
+  void _changeFilter(_Filtro next) => setState(() {
+    _filtro = next;
+    _visibleCount = 12;
+  });
   @override
   Widget build(BuildContext context) {
     final unlocked = widget.items.where((i) => i.obtenido).length;
@@ -124,6 +130,7 @@ class _LogrosColeccionState extends State<LogrosColeccion> {
       _filtro == _Filtro.todos ||
       (_filtro == _Filtro.conseguidos && i.obtenido) ||
       (_filtro == _Filtro.pendientes && !i.obtenido)).toList();
+    final visibleItems = items.take(_visibleCount).toList();
     return SafeArea(
       top: false,
       child: LayoutBuilder(
@@ -223,11 +230,11 @@ class _LogrosColeccionState extends State<LogrosColeccion> {
             Wrap(key: const Key('logros-filtros'), spacing: 8, runSpacing: 8,
               children: [
                 _Chip('Todos', _filtro == _Filtro.todos,
-                  () => setState(() => _filtro = _Filtro.todos)),
+                  () => _changeFilter(_Filtro.todos)),
                 _Chip('Conseguidos', _filtro == _Filtro.conseguidos,
-                  () => setState(() => _filtro = _Filtro.conseguidos)),
+                  () => _changeFilter(_Filtro.conseguidos)),
                 _Chip('Pendientes', _filtro == _Filtro.pendientes,
-                  () => setState(() => _filtro = _Filtro.pendientes)),
+                  () => _changeFilter(_Filtro.pendientes)),
               ]),
             const SizedBox(height: 15),
             AnimatedSwitcher(
@@ -251,7 +258,7 @@ class _LogrosColeccionState extends State<LogrosColeccion> {
                         ),
                       ]
                     : [
-                        for (final item in items)
+                        for (final item in visibleItems)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: LogroSteamCard(item: item),
@@ -259,6 +266,16 @@ class _LogrosColeccionState extends State<LogrosColeccion> {
                       ],
               ),
             ),
+            if (items.length > _visibleCount) ...[
+              const SizedBox(height: 10),
+              Center(child: OutlinedButton.icon(
+                key: const ValueKey('logros-ver-mas'),
+                onPressed: () => setState(() => _visibleCount += 12),
+                icon: const Icon(Icons.expand_more_rounded),
+                label: Text('Ver más medallas '
+                    '(${visibleItems.length}/${items.length})'),
+              )),
+            ],
             const SizedBox(height: 8),
             Text('Colecciona sellos visuales únicos. No crean XP, monedas ni artículos de tienda adicionales.',
               style: TextStyle(color: _Palette.secondary, fontSize: 12)),
