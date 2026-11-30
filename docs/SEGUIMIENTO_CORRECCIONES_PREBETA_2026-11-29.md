@@ -312,3 +312,37 @@ flutter build ios --dart-define=HH_PLATFORM_COMPANION=true
 Para diagnóstico de cierre nativo Android: reproducir con la versión nueva y después consultar `adb logcat -d -b crash -v time | tail -n 150`; redactar identificadores personales si aparecen.
 
 **Estado de validación:** inspección de 17 archivos Dart modificados sin errores estructurales detectados, manifest JSON y service worker JS validados sintácticamente; **no se ha ejecutado SDK Flutter, Xcode, Gradle, builds de Linux ni pruebas reales en este entorno**. La promesa de funcionamiento en plataformas adicionales queda limitada al modo local y su compilación pendiente, no a toda la app beta. Firestore y Functions de producción sin despliegues, sin modificación de reglas, sin nuevas ramas ni reset de cambios locales. Conservar también el PDF privado local y el `google-services.json` del propietario fuera de cualquier commit.
+
+## Afinación adicional: beta sin red, reconocimiento estable e iOS — 2026-11-30
+
+El propietario volvió a precisar los requisitos: funcionar sin red, iconos de logros verdaderos bien visibles, evitar cierre de app al analizar fotos y **beta real para iOS**, además de modalidad web o escritorio. Se revisó código en `main` y se añadieron correcciones, conservando los límites de producción.
+
+- **Logro en perfil:** con un expositor equipado, la tarjeta del «próximo logro» se ocultaba porque el widget se condicionaba a `!hasDisplay`. Ahora siempre se muestra el **icono exacto `next.icono`** de `LogrosService.siguiente`, nombre, rareza y avance `LogrosService.progreso/meta`, con icono grande de 42 px y fondo contrastado. El expositor y sus tres logros siguen visibles. Prueba nueva en `test/logros_rareza_test.dart` verifica que el siguiente logro mostrado es «Explorador saludable» y su símbolo `Icons.explore_rounded` cuando corresponde, no un icono genérico. Este cambio no concede logros ni modifica Firestore.
+- **Sin conexión en beta:** `SplashScreen` limita a cinco segundos `FirebaseAuth.reload()`, conserva exclusivamente una sesión local previa válida en fallos de red/timeout y deja al servidor aplicar permisos al reconectar. En el registro beta, cuando una llamada falla, la interfaz consulta **el diario local ya existente** y solo si confirma una solicitud del mismo intento muestra «solicitud guardada, SIN confirmar». No atribuye XP/coins, no presenta foto como vinculada, no realiza reenvíos silenciosos y mantiene el recuperador manual en Hábitos. Si el diario local no existe o no puede leerse, no afirma que el registro se haya conservado. Sin datos previamente cacheados la pantalla requiere conexión.
+- **Fotos:** Android `MainActivity.kt` expone el estado de presión de memoria real con `ActivityManager.MemoryInfo` (sin fotos ni datos privados). `HealthyFoodModelService.memoryWarning()` y `HealthyLocalVisionPanel` impiden comenzar ML Kit u ONNX si el dispositivo presenta poca memoria y ofrecen continuar con registro sin análisis. Se mantiene el análisis voluntario, el límite de foto, el procesamiento JPEG secundario y la separación ML Kit/ONNX implementados anteriormente. Esto mitiga cierres por OOM, pero **no constituye un diagnóstico definitivo sin reproducir con `adb logcat`**; la app puede ser terminada por el sistema operativo incluso sin excepción Dart.
+- **Beta iOS:** la inicialización existente permite probar la beta protegida solo con flags `HH_BETA_HABITS_CLIENT=true` y `HH_IOS_BETA_CLIENT=true` y Apple App Check. Se incorporó en `ios/Runner/Info.plist` `GIDClientID` y el esquema URL de retorno **público** de Google Sign-In que corresponde al OAuth client ID de `DefaultFirebaseOptions.ios`, previamente ausentes. El bundle ID sigue siendo `com.example.healthyHabit`, igual que `firebase_options.dart`; iOS target 15.5, Podfile y permisos preparados del lote anterior. **No está certificada**: requiere un Mac, Xcode y CocoaPods, firma Apple, habilitar App Attest/DeviceCheck y registrar app correspondiente en Firebase App Check; comprobar correo, Google Sign-In, cámara, ML Kit y callables reales. No activar aplicación de App Check ni publicar antes de autorización y verificación. iOS no ofrece aún paridad de recordatorios Android.
+- **Web/escritorio:** funcionan en diseño como **modalidad local independiente** `HH_PLATFORM_COMPANION=true`, sin sincronizar progresos oficiales y sin cuenta/XP/tienda beta. Para permitir beta online con identidad y economía real en web o desktop harían falta App Check web, autenticación/registro de dominios, reglas seguras y pruebas de plugins/sesión; no se habilitan con un simple flag en esta etapa.
+- **Validez del lote:** revisión de delimitadores de seis archivos Dart recién editados sin avisos, contraste de URL scheme Apple y canal memoria Android por inspección. No se dispone de Flutter, Dart o Xcode en el entorno del asistente, por lo cual NO se han ejecutado pruebas de compilación ni se afirma la disponibilidad real de APK/IPA/PWA.
+
+### Puertas de aceptación
+
+```bash
+cd ~/Documentos/Integradora/Healthy-Habit
+git status --short
+git fetch origin main
+git merge --ff-only origin/main
+flutter analyze --no-fatal-infos lib
+flutter test test/logros_rareza_test.dart
+flutter test test/healthy_local_vision_stability_test.dart
+flutter test test/habit_evidence_image_preparer_test.dart
+flutter test test/healthy_offline_companion_test.dart
+flutter test
+# Android beta existente (NO despliega Firebase):
+flutter build apk --release --dart-define=HH_BETA_HABITS_CLIENT=true
+# Flutter web modo local:
+flutter build web --release --dart-define=HH_PLATFORM_COMPANION=true
+# iOS solo en macOS, después de configurar Apple/Firebase:
+flutter build ios --release --dart-define=HH_BETA_HABITS_CLIENT=true --dart-define=HH_IOS_BETA_CLIENT=true
+```
+
+Revisar en Android el caso exacto de cierre con foto; si se reproduce, recoger `adb logcat -d -b crash -v time` sin información sensible. No efectuar `git clean`/reset de modificaciones del propietario y no distribuir beta multiplataforma hasta confirmar compatibilidad y protección real.
