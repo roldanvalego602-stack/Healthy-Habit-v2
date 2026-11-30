@@ -41,23 +41,23 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
 
   Future<void> _load() async {
     try {
-    final saved = await _progress.sudokuCells(_day);
-    final today = await _progress.progress(_day);
-    if (!mounted) return;
-    if (today.sudoku) {
-      _cells = List<int>.from(_puzzle.solution);
-    } else if (saved != null &&
-        List.generate(81, (i) => i).every((i) =>
-            saved[i] == 0 || saved[i] == _puzzle.solution[i]) &&
-        List.generate(81, (i) => i).every((i) =>
-            _puzzle.givens[i] == 0 || saved[i] == _puzzle.givens[i])) {
-      _cells = saved;
-    }
-    setState(() {
-      _completed = today.sudoku;
-      _loading = false;
-      _loadFailure = null;
-    });
+      final saved = await _progress.sudokuCells(_day);
+      final today = await _progress.progress(_day);
+      if (!mounted) return;
+      if (today.sudoku) {
+        _cells = List<int>.from(_puzzle.solution);
+      } else if (saved != null &&
+          List.generate(81, (i) => i).every((i) =>
+              saved[i] == 0 || saved[i] == _puzzle.solution[i]) &&
+          List.generate(81, (i) => i).every((i) =>
+              _puzzle.givens[i] == 0 || saved[i] == _puzzle.givens[i])) {
+        _cells = saved;
+      }
+      setState(() {
+        _completed = today.sudoku;
+        _loading = false;
+        _loadFailure = null;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
