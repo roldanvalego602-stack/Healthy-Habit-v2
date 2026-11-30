@@ -409,7 +409,7 @@ class HealthyLevelMedallion extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: const Color(0xFF183D36),
-                    fontSize: size * .18,
+                    fontSize: (size * .18).clamp(9.0, 14.5).toDouble(),
                     fontWeight: FontWeight.w900,
                   ),
                 ),
