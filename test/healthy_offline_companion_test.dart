@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -7,9 +8,12 @@ import 'package:healthy_habit/páginas/healthy_offline_companion_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // La pantalla utiliza SharedPreferencesAsync. setMockInitialValues
-  // configura exclusivamente la API antigua y provoca rollback silencioso.
+  // La portada utiliza SharedPreferencesAsync, mientras que los juegos
+  // usan SharedPreferences.getInstance() (API clásica). Ambas deben tener
+  // almacenamiento simulado, o Sudoku permanece esperando la partida local
+  // y el CircularProgressIndicator impide que pumpAndSettle termine.
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
   });
@@ -56,8 +60,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(sudoku);
     await tester.pumpAndSettle();
+    expect(find.text('Sudoku diario'), findsOneWidget);
     expect(find.byKey(const ValueKey('mental-sudoku-grid')),
         findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
