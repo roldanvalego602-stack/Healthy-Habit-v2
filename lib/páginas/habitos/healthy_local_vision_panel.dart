@@ -54,10 +54,8 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
     _profile = widget.initialProfile ??
         HealthyVisualMatch.suggestedProfile(
           widget.habitTitle, widget.category);
-    // El usuario puede ver inmediatamente si la fotografía es compatible.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _analyze();
-    });
+    // Reconocimiento solamente por acción del usuario: evita cargar
+    // ML Kit / ONNX al abrir la cámara o al cambiar de fotografía.
   }
 
   @override
@@ -76,16 +74,19 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       _profile = widget.initialProfile ??
           HealthyVisualMatch.suggestedProfile(
               widget.habitTitle, widget.category);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _analyze();
-      });
+      _modelError = null;
     }
   }
 
   Future<void> _loadModelStatus() async {
-    final status = await const HealthyFoodModelService().status();
-    if (!mounted) return;
-    setState(() => _modelInstalled = status.installed);
+    try {
+      final status = await const HealthyFoodModelService().status();
+      if (!mounted) return;
+      setState(() => _modelInstalled = status.installed);
+    } catch (_) {
+      // En iOS, web o escritorio el canal Android no existe.
+      if (mounted) setState(() => _modelInstalled = false);
+    }
   }
 
   Future<void> _installModel() async {
@@ -110,7 +111,8 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
     } finally {
       if (mounted) setState(() => _installingModel = false);
     }
-    if (mounted && _modelInstalled) await _analyze();
+    // Instalar el modelo no activa análisis automático.
+
   }
 
   Future<void> _analyze() async {
@@ -128,27 +130,11 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
     });
     try {
       final result = await const HealthyLocalImageRecognition()
-          .analyze(widget.image);
+          .analyze(widget.image)
+          .timeout(const Duration(seconds: 25));
       if (!mounted || current != _request) return;
-      List<HealthyDetectedLabel>? specialized;
-      if (_modelInstalled) {
-        try {
-          final analysis = await const HealthyFoodModelService()
-              .analyze(widget.image);
-          specialized = analysis.labels;
-        } catch (error) {
-          if (mounted && current == _request) {
-            setState(() => _modelError =
-                'El modelo específico no pudo analizar esta foto. '
-                'El reconocimiento general sigue disponible.');
-          }
-        }
-      }
       if (!mounted || current != _request) return;
-      setState(() {
-        _labels = result;
-        _specializedLabels = specialized;
-      });
+      setState(() => _labels = result);
     } catch (error) {
       if (!mounted || current != _request) return;
       debugPrint('ML Kit image labeling failed: $error');
@@ -161,6 +147,29 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       if (mounted && current == _request) {
         setState(() => _busy = false);
       }
+    }
+  }
+
+  Future<void> _analyzeSpecialized() async {
+    if (_busy || widget.saving || !_modelInstalled ||
+        !HealthyFoodModelService.supported || _labels == null) return;
+    final current = ++_request;
+    setState(() {
+      _busy = true;
+      _modelError = null;
+    });
+    try {
+      final result = await const HealthyFoodModelService()
+          .analyze(widget.image).timeout(const Duration(seconds: 25));
+      if (!mounted || current != _request) return;
+      setState(() => _specializedLabels = result.labels);
+    } catch (_) {
+      if (mounted && current == _request) {
+        setState(() => _modelError = 'El motor especializado no pudo '
+            'examinar esta foto. Puedes conservar el resultado general.');
+      }
+    } finally {
+      if (mounted && current == _request) setState(() => _busy = false);
     }
   }
 
@@ -284,6 +293,28 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
               padding: EdgeInsets.only(top: 10),
               child: Text('Buscando elementos reconocibles en la imagen…',
                 textAlign: TextAlign.center),
+            ),
+          if (_modelInstalled && _labels != null) ...[
+            const SizedBox(height: 9),
+            OutlinedButton.icon(
+              key: const ValueKey('healthy-local-vision-specialized'),
+              onPressed: _busy || widget.saving
+                  ? null : _analyzeSpecialized,
+              icon: const Icon(Icons.restaurant_menu_rounded),
+              label: Text(_specializedLabels == null
+                  ? 'Analizar alimentos con el modelo instalado'
+                  : 'Repetir análisis especializado'),
+            ),
+            const Text('Opcional. Se ejecuta después del detector general '
+              'para reducir el consumo de memoria.',
+              style: TextStyle(fontSize: 11)),
+          ],
+          if (_labels == null && !_busy &&
+              HealthyLocalImageRecognition.supported)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('La fotografía está lista. Pulsa Analizar cuando '
+                'quieras; puedes registrar el hábito sin analizarla.'),
             ),
           if (!HealthyLocalImageRecognition.supported)
             const Padding(
