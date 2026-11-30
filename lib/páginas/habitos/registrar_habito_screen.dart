@@ -57,6 +57,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   bool _guardando = false;
   bool _cloudVisionConsent = false;
   bool _modoPasos = false;
+  bool _extrasOpen = false;
   int _pasoRegistro = 0;
   bool _cargando = true;
   final bool _subiendoImagen = false;
@@ -930,10 +931,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               segments: const [
                 ButtonSegment(value: false,
                     icon: Icon(Icons.view_agenda_outlined),
-                    label: Text('Todo junto')),
+                    label: Text('Rápido')),
                 ButtonSegment(value: true,
                     icon: Icon(Icons.route_outlined),
-                    label: Text('Por pasos')),
+                    label: Text('Guiado')),
               ],
               selected: {_modoPasos},
               onSelectionChanged: _guardando ? null : (values) => setState(() {
@@ -950,6 +951,35 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               const SizedBox(height: 8),
               LinearProgressIndicator(value: (_pasoRegistro + 1) / 3),
               const SizedBox(height: 16),
+            ],
+            if (!_modoPasos) ...[
+              Material(
+                color: HealthyAdaptive.surface,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _guardando
+                      ? null : () => setState(() => _extrasOpen = !_extrasOpen),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 12),
+                    child: Row(children: [
+                      Icon(Icons.tune_rounded,
+                        color: HealthyAdaptive.accent, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(_extrasOpen
+                          ? 'Ocultar opciones adicionales'
+                          : 'Foto y nota (opcionales)',
+                        style: TextStyle(color: HealthyAdaptive.text,
+                          fontWeight: FontWeight.w800))),
+                      Icon(_extrasOpen ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                        color: HealthyAdaptive.muted),
+                    ]),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
             ],
             if (!_modoPasos || _pasoRegistro == 0) ...[
             Row(children: [
@@ -981,6 +1011,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               ),
               const SizedBox(height: 24),
             ],
+            if (_modoPasos || _extrasOpen) ...[
             _buildTituloSeccion('Fotografía', 'Opcional'),
             const SizedBox(height: 12),
             _buildFotografia(),
@@ -992,9 +1023,12 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               'ejecutar la limpieza.',
               style: TextStyle(fontSize: 12, color: HealthyAdaptive.muted),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             ],
-            if (!_modoPasos || _pasoRegistro == 1) ...[
+            const SizedBox(height: 14),
+            ],
+            if ((_modoPasos && _pasoRegistro == 1) ||
+                (!_modoPasos && _extrasOpen)) ...[
             _buildTituloSeccion('Añadir una nota', 'Opcional'),
             const SizedBox(height: 12),
             TextField(
@@ -1070,7 +1104,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               const SizedBox(height: 16),
             ],
             Text(
-              'Tu registro suma',
+              'Resumen del registro',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -1081,9 +1115,11 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             _buildTarjetasXP(),
             const SizedBox(height: 24),
             _buildPrivacidad(),
-            const SizedBox(height: 16),
-            _buildMrHealthy(),
-            const SizedBox(height: 24),
+            if (_modoPasos || _extrasOpen) ...[
+              const SizedBox(height: 14),
+              _buildMrHealthy(),
+            ],
+            const SizedBox(height: 20),
             if (_error != null) ...[
               Container(
                 width: double.infinity,
