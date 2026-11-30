@@ -293,14 +293,18 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
                 ),
                 const SizedBox(height: 18),
                 LayoutBuilder(builder: (context, constraints) {
-                  final size = (constraints.maxWidth - 8 * 4) / 9;
-                  return Wrap(
-                    spacing: 4, runSpacing: 6,
+                  // Teclado 3×3: objetivos táctiles amplios también en 320px.
+                  final size = ((constraints.maxWidth - 16) / 3)
+                      .clamp(60.0, 100.0).toDouble();
+                  return Center(child: SizedBox(
+                    width: size * 3 + 16,
+                    child: Wrap(
+                    spacing: 8, runSpacing: 8,
                     alignment: WrapAlignment.center,
                     children: [
                       for (var digit = 1; digit <= 9; digit++)
                         SizedBox(
-                          width: size, height: 46,
+                          width: size, height: 48,
                           child: FilledButton(
                             key: ValueKey('mental-sudoku-digit-$digit'),
                             style: FilledButton.styleFrom(
@@ -316,7 +320,8 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
                           ),
                         ),
                     ],
-                  );
+                  ),
+                  ));
                 }),
                 const SizedBox(height: 14),
                 Row(children: [
