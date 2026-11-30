@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'healthy_visual_mode.dart';
 import 'cosmos_theme.dart';
@@ -209,4 +210,108 @@ class HealthyRouteTransitions extends PageTransitionsBuilder {
       ),
     );
   }
+}
+
+
+/// Fondo ambiental de coste fijo: ocho partículas dibujadas con Canvas,
+/// sin shaders dinámicos, imágenes, blur ni operaciones de red. Nunca
+/// captura gestos. Lite y la preferencia de reducir movimiento lo desactivan.
+class HealthyAmbientBackdrop extends StatefulWidget {
+  const HealthyAmbientBackdrop({super.key, this.density = 1.0});
+  final double density;
+
+  @override
+  State<HealthyAmbientBackdrop> createState() => _HealthyAmbientBackdropState();
+}
+
+class _HealthyAmbientBackdropState extends State<HealthyAmbientBackdrop>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _phase;
+
+  @override
+  void initState() {
+    super.initState();
+    _phase = AnimationController(
+      vsync: this, duration: const Duration(seconds: 14));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final enabled = TickerMode.of(context) &&
+        HealthyVisualEffects.enabled(context);
+    if (enabled) {
+      if (!_phase.isAnimating) _phase.repeat();
+    } else {
+      _phase.stop();
+      _phase.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _phase.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = HealthyAdaptive.accent;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _phase,
+            builder: (context, _) => CustomPaint(
+              painter: _AmbientPainter(
+                phase: HealthyVisualEffects.enabled(context)
+                    ? _phase.value : 0,
+                tone: tone,
+                density: widget.density.clamp(0.0, 1.0),
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AmbientPainter extends CustomPainter {
+  const _AmbientPainter({required this.phase, required this.tone,
+    required this.density});
+  final double phase;
+  final Color tone;
+  final double density;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || density <= 0) return;
+    final p = Paint()..style = PaintingStyle.fill;
+    for (var i = 0; i < 8; i++) {
+      final x = ((i * 0.173 + .06) % 0.94) * size.width;
+      final baseY = ((i * 0.239 + .08) % .95) * size.height;
+      final offsetY = math.sin(phase * 2 * math.pi + i * 1.7) * 10;
+      final radius = 2.2 + (i % 3) * 1.7;
+      p.color = tone.withValues(alpha: (0.025 + (i % 3) * .012) * density);
+      canvas.drawCircle(Offset(x, baseY + offsetY), radius, p);
+    }
+    // Tres hojitas pequeñas, discretas y alejadas del centro.
+    for (var i = 0; i < 3; i++) {
+      final x = (i.isEven ? .08 : .9) * size.width;
+      final y = (.16 + i * .28) * size.height +
+          math.sin(phase * 2 * math.pi + i) * 7;
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(phase * .2 + i * .6);
+      p.color = tone.withValues(alpha: .055 * density);
+      canvas.drawOval(const Rect.fromLTWH(-3, -10, 6, 20), p);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AmbientPainter old) =>
+      phase != old.phase || tone != old.tone || density != old.density;
 }
