@@ -7,9 +7,9 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Healthy Habit convierte tu voz a texto cuando eliges dictar un mensaje a Mr. Healthy.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Healthy Habit utiliza la cámara únicamente cuando eliges tomar una foto para tu perfil.</string>
+	<string>Healthy Habit usa la cámara cuando decides tomar una foto para tu perfil o una evidencia opcional de hábitos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Healthy Habit accede a las fotos cuando eliges una imagen de perfil.</string>
+	<string>Healthy Habit accede a una fotografía que eliges para tu perfil o para su análisis opcional en el dispositivo.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Healthy Habit puede guardar fotografías que elijas desde la aplicación.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
