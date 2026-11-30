@@ -158,7 +158,9 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
 
   Future<void> _analyzeSpecialized() async {
     if (_busy || widget.saving || !_modelInstalled ||
-        !HealthyFoodModelService.supported || _labels == null) return;
+        !HealthyFoodModelService.supported || _labels == null) {
+      return;
+    }
     final current = ++_request;
     setState(() {
       _busy = true;
