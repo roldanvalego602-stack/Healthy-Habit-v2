@@ -1128,7 +1128,6 @@ class ProfileScreen extends StatelessWidget {
               ? 1.0
               : (nextProgress / next.meta).clamp(0.0, 1.0).toDouble();
           final total = LogrosService.catalogo.length;
-          final fraction = total == 0 ? 0.0 : obtained / total;
           final equipment = profile['shopEquipped'];
           final hasDisplay = equipment is Map &&
               equipment['perfil_expositor'] == 'achievement_display';
