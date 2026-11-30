@@ -74,6 +74,17 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
   bool get _timed => const ['stopwatch', 'timer', 'breathing', 'pomodoro']
       .contains(_type);
 
+  String get _toolLabel => switch (_type) {
+    'counter' => 'Contador manual',
+    'stopwatch' => 'Cronómetro',
+    'timer' => 'Temporizador',
+    'steps' => 'Podómetro',
+    'breathing' => 'Respiración guiada',
+    'pomodoro' => 'Concentración Pomodoro',
+    'hydration' => 'Medidor de hidratación',
+    _ => 'Registro sencillo',
+  };
+
   bool get _valid {
     final target = int.tryParse(_target.text.trim());
     return _type == 'manual' ||
@@ -263,7 +274,7 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                         const SizedBox(width: 9),
                         Expanded(child: Text(_type == 'manual'
                             ? 'Registro sencillo · un toque por sesión'
-                            : 'Herramienta elegida: $_type',
+                            : 'Herramienta: $_toolLabel',
                           style: TextStyle(color: HealthyAdaptive.text,
                               fontWeight: FontWeight.w700))),
                       ]),
