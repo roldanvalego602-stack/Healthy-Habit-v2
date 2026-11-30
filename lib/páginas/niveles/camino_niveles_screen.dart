@@ -10,10 +10,17 @@ import 'levels_system.dart';
 import 'xp_journey_path.dart';
 import 'healthy_level_reward_line.dart';
 
-class CaminoNivelesScreen extends StatelessWidget {
+class CaminoNivelesScreen extends StatefulWidget {
   final int xp;
-
   const CaminoNivelesScreen({super.key, required this.xp});
+
+  @override
+  State<CaminoNivelesScreen> createState() =>
+      _CaminoNivelesScreenState();
+}
+
+class _CaminoNivelesScreenState extends State<CaminoNivelesScreen> {
+  bool _showAllLevels = false;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +55,7 @@ class CaminoNivelesScreen extends StatelessWidget {
 
                   final xpActual = leerNumero(
                     datos['xp'] ?? datos['currentXp'],
-                    xp,
+                    widget.xp,
                   );
                   final current = LevelSystem.fromXp(xpActual);
                   final next = LevelSystem.nextLevel(xpActual);
@@ -113,13 +120,42 @@ class CaminoNivelesScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        'Descubre tus próximos niveles y recompensas.',
+                        'Explora insignias, hitos y recompensas de cada etapa.',
                         style: TextStyle(color: HealthyAdaptive.muted),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 13),
+                      Wrap(
+                        key: const ValueKey('level-journey-filter'),
+                        spacing: 9,
+                        runSpacing: 8,
+                        children: [
+                          ChoiceChip(
+                            key: const ValueKey('level-nearby'),
+                            avatar: const Icon(Icons.my_location_rounded,
+                                size: 17),
+                            label: const Text('Cerca de mí'),
+                            selected: !_showAllLevels,
+                            onSelected: (_) {
+                              setState(() => _showAllLevels = false);
+                            },
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey('level-all'),
+                            avatar: const Icon(Icons.route_rounded,
+                                size: 17),
+                            label: const Text('Ver 20 niveles'),
+                            selected: _showAllLevels,
+                            onSelected: (_) {
+                              setState(() => _showAllLevels = true);
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       XpJourneyPath(
                         currentLevel: current.number,
                         claimedRewards: reclamados,
+                        nearbyOnly: !_showAllLevels,
                       ),
                       const SizedBox(height: 20),
                       const Text(
@@ -163,23 +199,11 @@ class CaminoNivelesScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Container(
-                width: 66,
-                height: 66,
-                decoration: BoxDecoration(
-                  color: Colors.white12,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Center(
-                  child: Text(
-                    '${current.number}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
+              HealthyLevelMedallion(
+                key: const ValueKey('level-summary-emblem'),
+                level: current,
+                size: 76,
+                current: true,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -187,10 +211,22 @@ class CaminoNivelesScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+                      'RANGO ${LevelSystem.prestigeName(current.number).toUpperCase()}',
+                      style: const TextStyle(
+                        color: Color(0xFFE5D49A),
+                        fontSize: 10,
+                        letterSpacing: 1.3,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
                       current.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 22,
+                        fontSize: 20,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -205,7 +241,34 @@ class CaminoNivelesScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          ClipRRect(
+          Row(
+            children: [
+              const Expanded(child: Text('PROGRESO DEL NIVEL',
+                style: TextStyle(
+                  color: Color(0xFFCDEBDD),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: .8,
+                ))),
+              Text(
+                next == null
+                    ? 'COMPLETADO'
+                    : '${LevelSystem.xpEarnedThisLevel(xpActual)}'
+                      '/${LevelSystem.xpNeededThisLevel(xpActual)} XP',
+                style: const TextStyle(
+                  color: Color(0xFFF3F8F5),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Semantics(
+            label: next == null
+                ? 'Último nivel alcanzado'
+                : 'Progreso: ${(LevelSystem.progress(xpActual) * 100).round()} por ciento',
+            child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: TweenAnimationBuilder<double>(
               key: ValueKey('xp-progress-$xpActual'),
@@ -222,6 +285,7 @@ class CaminoNivelesScreen extends StatelessWidget {
                 valueColor: const AlwaysStoppedAnimation(Color(0xFF08B889)),
               ),
             ),
+          ),
           ),
           const SizedBox(height: 10),
           Text(
