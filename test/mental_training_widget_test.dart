@@ -50,6 +50,29 @@ void main() {
     expect(saved![blankIndex], puzzle.solution[blankIndex]);
   });
 
+  testWidgets('Sudoku señala el error sin guardar números incorrectos',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: MentalSudokuScreen()));
+    await tester.pumpAndSettle();
+    final puzzle = SudokuPuzzle.forDate(DateTime.now());
+    final index = puzzle.givens.indexOf(0);
+    final incorrect = puzzle.solution[index] == 9
+        ? 1 : puzzle.solution[index] + 1;
+    final cell = find.byKey(ValueKey('mental-sudoku-cell-$index'));
+    await tester.ensureVisible(cell);
+    await tester.tap(cell);
+    await tester.pump();
+    final digit = find.byKey(ValueKey('mental-sudoku-digit-$incorrect'));
+    await tester.ensureVisible(digit);
+    await tester.tap(digit);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Esa cifra todavía no encaja'), findsOneWidget);
+    final cells = await const MentalProgressService()
+        .sudokuCells(DateTime.now());
+    expect(cells == null || cells[index] == 0, isTrue);
+  });
+
   testWidgets('sopa de letras marca una palabra con inicio y fin',
       (tester) async {
     // La cuadrícula ocupa 470 px más cabecera y teclado; el viewport
