@@ -129,6 +129,15 @@ class HealthyThemes {
         color: Color(0xFF0E1A30),
         fontWeight: FontWeight.w800, fontSize: 20),
     ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.fixed,
+      backgroundColor: const Color(0xFFF1F8F5),
+      contentTextStyle: const TextStyle(
+        color: Color(0xFF15372F), fontWeight: FontWeight.w700),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16)),
+    ),
   );
   }
 
@@ -163,6 +172,15 @@ class HealthyThemes {
       titleTextStyle: TextStyle(
         color: Color(0xFFF1F5F6),
         fontWeight: FontWeight.w800, fontSize: 20),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.fixed,
+      backgroundColor: const Color(0xFF203C35),
+      contentTextStyle: const TextStyle(
+        color: Color(0xFFF1F5F6), fontWeight: FontWeight.w700),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16)),
     ),
   );
   }
