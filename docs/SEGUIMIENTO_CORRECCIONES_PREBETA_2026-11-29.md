@@ -251,3 +251,12 @@ La mayor parte de las cargas de tests Flutter fallaron como consecuencia de los 
 - Nueva prueba `test/xp_journey_path_test.dart`: vista cercana con seis nodos, interacción con la etapa actual y modo Lite.
 - **Pendiente en el equipo del propietario:** `flutter analyze --no-fatal-infos lib`, `flutter test test/widget_test.dart`, `flutter test test/xp_journey_path_test.dart`, `flutter test`, compilación release y comprobación Android. Validar XP=0, XP=99, XP=100, XP=10500, vista cercana / completa, modo Lite, texto al 160 %, perfiles privado/público y privacidad. No afirmar que todo pase hasta recibir el log.
 - Se preservan las modificaciones locales del usuario. Sin migración de esquemas, escrituras Firestore adicionales, nuevas recompensas cobrables, Cloud Functions, reglas ni despliegues. La beta permanece cerrada.
+
+### Cierre de revisión de niveles
+
+- Se añadió estado explícito de carga y fallo de Firestore en «Mi camino», evitando mostrar accidentalmente un saldo cero o XP de respaldo como si fueran valores confirmados durante la carga.
+- La medalla numérica se dimensiona para ser legible también en su uso compacto del Ranking.
+- La tarjeta pública de nivel respeta `settings.mostrarNivelPerfil == false` y `settings.modoDiscreto == true` cuando estos controles constan en el documento público; no se consulta XP privado de otras cuentas.
+- La hoja informativa de niveles es desplazable para pantallas y tipografías grandes. Acceso desde el perfil propio mediante «Explorar mis niveles».
+- La insignia interactiva permite descubrir etapas bloqueadas sin habilitar premios, monedas, XP ni selecciones no acreditadas.
+- Sin validación en un SDK Flutter local de este entorno. Condición de cierre: ejecución exitosa de tests y QA Android antes de compilar/distribuir. Cambios guardados solo en main.
