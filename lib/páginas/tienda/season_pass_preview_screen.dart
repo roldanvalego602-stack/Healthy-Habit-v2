@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../tema/healthy_coin.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_motion.dart';
 
 /// Vitrina 100 % ficticia para la exposición académica.
 /// No conecta un procesador de pagos, no altera Firestore, inventario ni XP.
@@ -117,7 +118,9 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
     return Scaffold(
       backgroundColor: HealthyAdaptive.background,
       appBar: AppBar(title: const Text('Temporada Healthy')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+      body: Stack(children: [
+        const Positioned.fill(child: HealthyAmbientBackdrop(density: .9)),
+        ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
         children: [
           Container(
             padding: const EdgeInsets.all(19),
@@ -244,6 +247,7 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
           ]),
         ],
       ),
+      ]),
     );
   }
 }
