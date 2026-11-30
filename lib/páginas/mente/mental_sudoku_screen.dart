@@ -25,6 +25,7 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
   int _hintsUsed = 0;
   bool _completed = false;
   bool _loading = true;
+  String? _loadFailure;
   String? _notice;
   int? _incorrectCell;
   bool _lastActionWasError = false;
@@ -39,6 +40,7 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
   }
 
   Future<void> _load() async {
+    try {
     final saved = await _progress.sudokuCells(_day);
     final today = await _progress.progress(_day);
     if (!mounted) return;
@@ -54,7 +56,15 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
     setState(() {
       _completed = today.sudoku;
       _loading = false;
+      _loadFailure = null;
     });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailure = 'No se pudo leer la partida guardada en este dispositivo.';
+      });
+    }
   }
 
   Future<void> _place(int digit) async {
@@ -144,7 +154,35 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
         const Positioned.fill(child: HealthyAmbientBackdrop(density: .65)),
         _loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : _loadFailure != null
+              ? Center(child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_off_rounded, size: 40),
+                        const SizedBox(height: 12),
+                        Text(_loadFailure!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          key: const ValueKey('sudoku-retry-local'),
+                          onPressed: () {
+                            setState(() {
+                              _loading = true;
+                              _loadFailure = null;
+                            });
+                            _load();
+                          },
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Reintentar'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ))
+              : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
               children: [
                 Card(
