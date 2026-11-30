@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(sudoku);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('mental-sudoku-board')),
+    expect(find.byKey(const ValueKey('mental-sudoku-grid')),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });
