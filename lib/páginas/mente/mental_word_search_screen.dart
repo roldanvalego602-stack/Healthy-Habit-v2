@@ -109,8 +109,11 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
       HapticFeedback.mediumImpact();
       setState(() {
         _completed = true;
-        _feedback = '¡Todas las palabras encontradas! '
-            'Completaste la sopa de letras de hoy.';
+        _feedback = _hints == 0
+            ? '✦ Siete estrellas: encontraste todas las palabras '
+                'sin pistas. ¡Easter egg descubierto!'
+            : '¡Todas las palabras encontradas! '
+                'Completaste la sopa de letras de hoy.';
       });
     }
   }
