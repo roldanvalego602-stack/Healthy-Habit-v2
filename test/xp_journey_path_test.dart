@@ -145,6 +145,19 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Tu nivel actual'), findsWidgets);
     expect(find.textContaining('Rango Cultivo'), findsOneWidget);
+    expect(find.byKey(const ValueKey('xp-path-details-10')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Regresión: la altura intrínseca no debe reensuciarse durante layout
+    // al cerrar y reabrir los detalles de un nivel.
+    await tester.tap(card);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('xp-path-details-10')), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(card);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('xp-path-details-10')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await HealthyVisualController.instance.select(HealthyVisualMode.normal);
   });
