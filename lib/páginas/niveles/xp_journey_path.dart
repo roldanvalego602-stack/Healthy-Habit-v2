@@ -472,43 +472,40 @@ class _XpJourneyStop extends StatelessWidget {
                         ),
                       ),
                     ]),
-                    AnimatedSize(
-                      duration: motion ? const Duration(milliseconds: 210)
-                          : Duration.zero,
-                      alignment: Alignment.topCenter,
-                      curve: Curves.easeOutCubic,
-                      child: selected
-                          ? Padding(
-                              padding: const EdgeInsets.only(top: 13),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Divider(color: fg.withValues(alpha: .19),
-                                    height: 1),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    current
-                                        ? 'Tu nivel actual · continúa '
-                                          'registrando hábitos para avanzar.'
-                                        : unlocked
-                                            ? 'Nivel alcanzado · esta etapa '
-                                              'ya forma parte de tu camino.'
-                                            : 'Nivel por descubrir · alcanza '
-                                              '${level.requiredXp} XP para '
-                                              'desbloquearlo.',
-                                    style: TextStyle(color: fg,
-                                      fontSize: 12, height: 1.3),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text('Rango ${LevelSystem.prestigeName(
-                                      level.number)} · toca para contraer',
-                                    style: TextStyle(color: muted,
-                                      fontSize: 11)),
-                                ],
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
+                    // La fila usa IntrinsicHeight para dibujar el camino.
+                    // Animar su altura durante layout puede reensuciar
+                    // RenderAnimatedSize y lanzar una excepción de Flutter.
+                    // Expandimos directamente; InkWell conserva la respuesta.
+                    if (selected)
+                      Padding(
+                        key: ValueKey('xp-path-details-${level.number}'),
+                        padding: const EdgeInsets.only(top: 13),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Divider(color: fg.withValues(alpha: .19),
+                              height: 1),
+                            const SizedBox(height: 10),
+                            Text(
+                              current
+                                  ? 'Tu nivel actual · continúa '
+                                    'registrando hábitos para avanzar.'
+                                  : unlocked
+                                      ? 'Nivel alcanzado · esta etapa '
+                                        'ya forma parte de tu camino.'
+                                      : 'Nivel por descubrir · alcanza '
+                                        '${level.requiredXp} XP para '
+                                        'desbloquearlo.',
+                              style: TextStyle(color: fg,
+                                fontSize: 12, height: 1.3),
+                            ),
+                            const SizedBox(height: 6),
+                            Text('Rango ${LevelSystem.prestigeName(
+                                level.number)} · toca para contraer',
+                              style: TextStyle(color: muted, fontSize: 11)),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
