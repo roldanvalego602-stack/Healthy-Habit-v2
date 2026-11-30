@@ -346,3 +346,22 @@ flutter build ios --release --dart-define=HH_BETA_HABITS_CLIENT=true --dart-defi
 ```
 
 Revisar en Android el caso exacto de cierre con foto; si se reproduce, recoger `adb logcat -d -b crash -v time` sin información sensible. No efectuar `git clean`/reset de modificaciones del propietario y no distribuir beta multiplataforma hasta confirmar compatibilidad y protección real.
+
+## Regresión de pruebas de modalidad local — reporte 2026-11-30
+
+El propietario actualizó `main` desde `73a5868f` hasta `9cebcaf9` mediante `git fetch` y `git merge --ff-only`. Reportó:
+
+- `flutter analyze --no-fatal-infos lib`: **dos avisos informativos**, sin errores ni warnings: `healthy_local_vision_panel.dart:161` (condicional sin llaves) y `habit_evidence_image_preparer.dart:1` (`dart:typed_data` importado de forma redundante).
+- `flutter test test/logros_rareza_test.dart`: **4/4 aprobados**.
+- `flutter test test/healthy_local_vision_stability_test.dart`: **1/1 aprobado**.
+- `flutter test`: **621 aprobados / 2 fallidos**, ambos en `test/healthy_offline_companion_test.dart`. En el primer caso, el contador local permaneció en cero tras marcar una actividad. En el segundo, `ensureVisible` lanzó `Bad state: No element` al buscar Sudoku fuera del tramo construido del `ListView`.
+
+**Corrección de causa raíz (solo `main`):**
+1. La pantalla utiliza `SharedPreferencesAsync`, mientras que la prueba configuraba `SharedPreferences.setMockInitialValues` — un simulador de la API antigua que no controla el almacenamiento asíncrono. Se añadió `shared_preferences_platform_interface: ^2.4.1` a `dev_dependencies` y se configura `SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty()` en cada prueba. No se cambia la persistencia real de la app.
+2. La prueba de guardado también desmonta y vuelve a construir el widget y comprueba que la actividad marcada persista, no solamente que aparezca temporalmente en la interfaz.
+3. La prueba de Sudoku utiliza `tester.scrollUntilVisible` sobre el `Scrollable` de la lista; `ensureVisible` exigía que la tarjeta ya existiera en el árbol aunque el `ListView` todavía no la hubiera construido.
+4. Corregidos los dos avisos del analizador: llaves de seguridad en el guard de ML Kit especializado e import redundante de `dart:typed_data`.
+
+**Pendiente:** ejecutar en el equipo del propietario `flutter pub get`, `flutter analyze --no-fatal-infos lib`, `flutter test test/healthy_offline_companion_test.dart` y `flutter test` completa. **No se han ejecutado estas pruebas nuevas desde el entorno remoto del asistente**; los resultados 621/2 pertenecen al commit anterior. No compilar ni instalar APK nuevo hasta verificar. Las pruebas Dart no sustituyen el control en Android o web del almacenamiento real y el análisis fotográfico.
+
+Conservar intactos los cambios locales de configuración Firebase, iconos, `pubspec.lock`, complementos generados, PDFs y emulador. Sin nuevas ramas, carpetas de proyecto, acciones de despliegue ni modificaciones de producción Firebase.
