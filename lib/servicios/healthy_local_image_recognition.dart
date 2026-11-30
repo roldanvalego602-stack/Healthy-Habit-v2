@@ -11,12 +11,13 @@ class HealthyLocalImageRecognition {
   static bool _processing = false;
 
   static bool get supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<List<HealthyDetectedLabel>> analyze(Uint8List jpeg) async {
     if (!supported) {
       throw UnsupportedError(
-        'El reconocimiento local está disponible en Android.');
+        'El reconocimiento local requiere Android o iOS.');
     }
     if (jpeg.isEmpty || jpeg.lengthInBytes > 250 * 1024) {
       throw const FormatException(
