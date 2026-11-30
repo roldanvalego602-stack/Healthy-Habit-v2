@@ -116,6 +116,18 @@ class HealthyThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Color(0xFFF7F9F8),
       foregroundColor: Color(0xFF0E1A30),
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      elevation: 0,
+      centerTitle: false,
+      titleSpacing: 10,
+      iconTheme: IconThemeData(
+        color: Color(0xFF183C36), size: 23),
+      actionsIconTheme: IconThemeData(
+        color: Color(0xFF087D61), size: 23),
+      titleTextStyle: TextStyle(
+        color: Color(0xFF0E1A30),
+        fontWeight: FontWeight.w800, fontSize: 20),
     ),
   );
   }
@@ -139,6 +151,18 @@ class HealthyThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Color(0xFF101923),
       foregroundColor: Color(0xFFF1F5F6),
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      elevation: 0,
+      centerTitle: false,
+      titleSpacing: 10,
+      iconTheme: IconThemeData(
+        color: Color(0xFFE5F5EE), size: 23),
+      actionsIconTheme: IconThemeData(
+        color: Color(0xFF6CD3A1), size: 23),
+      titleTextStyle: TextStyle(
+        color: Color(0xFFF1F5F6),
+        fontWeight: FontWeight.w800, fontSize: 20),
     ),
   );
   }
