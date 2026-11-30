@@ -39,6 +39,53 @@ class _CaminoNivelesScreenState extends State<CaminoNivelesScreen> {
           style: TextStyle(fontWeight: FontWeight.w900),
         ),
         backgroundColor: HealthyAdaptive.background,
+        actions: [
+          IconButton(
+            key: const ValueKey('level-help'),
+            tooltip: 'Cómo funcionan los niveles',
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              builder: (sheetContext) => SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 25),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Tu camino de niveles',
+                        style: TextStyle(fontWeight: FontWeight.w900,
+                          color: HealthyAdaptive.text, fontSize: 20)),
+                      const SizedBox(height: 13),
+                      const ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.bolt_rounded),
+                        title: Text('La experiencia te hace avanzar'),
+                        subtitle: Text('El nivel se determina por los XP '
+                          'acumulados en tus hábitos oficiales.'),
+                      ),
+                      const ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.workspace_premium_rounded),
+                        title: Text('Cada etapa tiene su insignia'),
+                        subtitle: Text('Puedes explorar los veinte '
+                          'niveles y descubrir sus recompensas previstas.'),
+                      ),
+                      const ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.verified_user_outlined),
+                        title: Text('Recompensas protegidas'),
+                        subtitle: Text('Las Habit Coins las calcula y '
+                          'acredita el servidor. El camino solo las muestra.'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body:
           usuario == null
