@@ -76,6 +76,21 @@ test('sudadera mantiene rostro visible en armario, perfil y chat', () => {
   assert.doesNotMatch(wardrobe, /height: 580/);
 });
 
+test('los 70 logros tienen paridad de IDs entre Flutter y Functions', () => {
+  const definitions = read('lib/páginas/logros/logros_service.dart');
+  const backend = read('functions/achievement_shelf_transaction.js');
+  const clientIds = [...definitions.matchAll(
+    /LogroDefinicion\\(\\s*id: '([a-z0-9_]+)'/g),
+  ].map((m) => m[1]);
+  const serverIds = [...backend.matchAll(
+    /^  ([a-z0-9_]+): \\["(?:primer|habitos|completados|racha|nivel|xp)", \\d+\\],$/gm),
+  ].map((m) => m[1]);
+  assert.equal(clientIds.length, 70);
+  assert.equal(serverIds.length, 70);
+  assert.equal(new Set(clientIds).size, 70);
+  assert.deepEqual(clientIds.slice().sort(), serverIds.slice().sort());
+});
+
 test('Mr Healthy muestra pensamiento animado y espera acotada', () => {
   assert.match(chatbot, /thinkingMs = \(1000 \+ response\.runes\.length \* 9\)\.clamp\(1100, 2400\)/);
   assert.match(chatbot, /_replyPending = true/);
