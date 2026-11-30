@@ -240,10 +240,17 @@ class RankingScreen extends StatelessWidget {
     final xp = _xp(data);
     final level = LevelSystem.fromXp(xp);
 
-    return Container(
+    return HealthyMotionCard(
+      enableEntrance: true,
+      enablePress: false,
+      child: AnimatedContainer(
+      duration: HealthyVisualEffects.duration(
+        context, const Duration(milliseconds: 380)),
+      curve: Curves.easeOutCubic,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF143834),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF12392F), Color(0xFF286451)]),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -297,6 +304,7 @@ class RankingScreen extends StatelessWidget {
             ),
           ],
         ],
+      ),
       ),
     );
   }
@@ -545,14 +553,19 @@ class RankingPodiumCard extends StatelessWidget {
     );
 
     return HealthyMotionCard(
-      enablePress: false,
+      enableEntrance: true,
+      enablePress: onTap != null,
+      duration: Duration(milliseconds: 260 + rank * 75),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           key: ValueKey('ranking-podio-abrir-perfil-$rank'),
           borderRadius: BorderRadius.circular(18),
           onTap: onTap == null ? null : () => onTap!(context),
-          child: Container(
+          child: AnimatedContainer(
+      duration: HealthyVisualEffects.duration(
+        context, const Duration(milliseconds: 320)),
+      curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(18),
