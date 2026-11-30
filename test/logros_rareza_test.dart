@@ -20,6 +20,21 @@ void main() {
     );
   });
 
+  test('la tarjeta del próximo logro usa su icono real, no uno genérico',
+      () {
+    const profile = <String, dynamic>{
+      'xp': 75, 'level': 1, 'currentStreak': 0,
+    };
+    final next = LogrosService.siguiente(
+      profile, 0, 0, const {'primer_paso'},
+    );
+    expect(next?.id, 'explorador');
+    expect(next?.icono, Icons.explore_rounded);
+    expect(next?.nombre, 'Explorador saludable');
+    expect(LogrosService.progreso(
+        next!, profile, 0, 0, const {'primer_paso'}), 0);
+  });
+
   testWidgets('dibuja cada rareza sin overflow a 320 px, texto grande',
       (tester) async {
     tester.view.physicalSize = const Size(320, 640);
