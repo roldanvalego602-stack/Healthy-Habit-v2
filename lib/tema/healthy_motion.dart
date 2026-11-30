@@ -215,7 +215,9 @@ class HealthyRouteTransitions extends PageTransitionsBuilder {
 
 /// Fondo ambiental de coste fijo: ocho partículas dibujadas con Canvas,
 /// sin shaders dinámicos, imágenes, blur ni operaciones de red. Nunca
-/// captura gestos. Lite y la preferencia de reducir movimiento lo desactivan.
+/// captura gestos. La animación concluye suavemente (no es un bucle
+/// permanente), permite que los tests hagan pumpAndSettle y ahorra batería.
+/// Lite y la preferencia de reducir movimiento lo desactivan.
 class HealthyAmbientBackdrop extends StatefulWidget {
   const HealthyAmbientBackdrop({super.key, this.density = 1.0});
   final double density;
@@ -232,7 +234,7 @@ class _HealthyAmbientBackdropState extends State<HealthyAmbientBackdrop>
   void initState() {
     super.initState();
     _phase = AnimationController(
-      vsync: this, duration: const Duration(seconds: 14));
+      vsync: this, duration: const Duration(milliseconds: 4800));
   }
 
   @override
@@ -241,7 +243,7 @@ class _HealthyAmbientBackdropState extends State<HealthyAmbientBackdrop>
     final enabled = TickerMode.of(context) &&
         HealthyVisualEffects.enabled(context);
     if (enabled) {
-      if (!_phase.isAnimating) _phase.repeat();
+      if (!_phase.isAnimating && !_phase.isCompleted) _phase.forward();
     } else {
       _phase.stop();
       _phase.value = 0;
