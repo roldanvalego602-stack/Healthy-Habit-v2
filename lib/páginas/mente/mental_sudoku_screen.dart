@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_motion.dart';
 import 'mental_progress_service.dart';
 import 'mental_puzzles.dart';
 
@@ -121,7 +122,9 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
     return Scaffold(
       backgroundColor: HealthyAdaptive.background,
       appBar: AppBar(title: const Text('Sudoku diario')),
-      body: _loading
+      body: Stack(children: [
+        const Positioned.fill(child: HealthyAmbientBackdrop(density: .65)),
+        _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
@@ -317,6 +320,7 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
                   style: TextStyle(color: muted, fontSize: 11)),
               ],
             ),
+      ]),
     );
   }
 }
