@@ -29,7 +29,7 @@ test("el catálogo Dart y el del servidor contienen los mismos 38 IDs", () => {
   const dart = readDartCatalog(source);
   const ids = dart.map((habit) => habit.id);
   assert.equal(ids.length, 38);
-  assert.equal(new Set(ids).size, 36);
+  assert.equal(new Set(ids).size, 38);
   assert.deepEqual(Object.keys(SERVER_CATALOG).sort(), ids.sort());
 });
 
