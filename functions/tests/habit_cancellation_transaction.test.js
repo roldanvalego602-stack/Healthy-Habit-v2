@@ -78,8 +78,8 @@ test("rechaza economía inconsistente antes de efectuar descuentos", () => {
   }
 });
 
-test("la cancelación oficial cubre 36 hábitos, con penalización según dificultad", () => {
-  assert.equal(Object.keys(SERVER_CATALOG).length, 36);
+test("la cancelación oficial cubre 38 hábitos, con penalización según dificultad", () => {
+  assert.equal(Object.keys(SERVER_CATALOG).length, 38);
   for (const [habitId, catalog] of Object.entries(SERVER_CATALOG)) {
     const request = {...data, habitId};
     assert.deepEqual(validateOfficialCancellation(request), request);
