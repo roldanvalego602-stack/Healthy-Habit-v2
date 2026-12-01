@@ -50,7 +50,7 @@ class LogrosService {
       descripcion: 'Registra tu primer hábito',
       meta: 1,
       tipo: 'primer',
-      icono: Icons.flag_rounded,
+      icono: Icons.directions_walk_rounded,
     ),
     LogroDefinicion(
       id: 'explorador',
