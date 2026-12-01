@@ -249,6 +249,38 @@ class HealthyMagicGuide {
   };
 }
 
+/// Visibilidad local del UFO. No necesita Firestore ni cambia permisos.
+class HealthyUfoVisibility {
+  HealthyUfoVisibility._();
+
+  static const _key = 'hh_mostrar_ufo';
+  static final ValueNotifier<bool> enabled = ValueNotifier<bool>(true);
+
+  static Future<void> load() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      enabled.value = preferences.getBool(_key) ?? true;
+    } catch (_) {
+      // Se conserva el valor actual si el almacenamiento local falla.
+    }
+  }
+
+  static Future<void> setEnabled(bool visible) async {
+    final previous = enabled.value;
+    enabled.value = visible;
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (!await preferences.setBool(_key, visible)) {
+        enabled.value = previous;
+        throw StateError('No se pudo guardar la preferencia del UFO.');
+      }
+    } catch (_) {
+      enabled.value = previous;
+      rethrow;
+    }
+  }
+}
+
 /// Botón de ayuda arrastrable, compartido por todas las pantallas.
 /// Un toque abre la guía; arrastrarlo solo modifica su posición visual.
 class HealthyMagicGuideButton extends StatefulWidget {
@@ -308,7 +340,8 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
   }
 
   Future<void> _maybeSuggest() async {
-    if (!mounted || _guideOpen || _dragging || _expanded ||
+    if (!mounted || !HealthyUfoVisibility.enabled.value ||
+        _guideOpen || _dragging || _expanded ||
         ModalRoute.of(context)?.isCurrent != true ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
@@ -366,8 +399,10 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
   Widget build(BuildContext context) {
     return OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (overlayContext) {
-        if (_guideOpen) return const SizedBox.shrink();
+      overlayChildBuilder: (overlayContext) => ValueListenableBuilder<bool>(
+        valueListenable: HealthyUfoVisibility.enabled,
+        builder: (context, visible, _) {
+        if (!visible || _guideOpen) return const SizedBox.shrink();
         final media = MediaQuery.of(overlayContext);
         final screen = media.size;
         // Reservar siempre el diámetro expandido para evitar saltos al
@@ -560,7 +595,8 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
             ),
           ),
         ]);
-      },
+        },
+      ),
       child: const SizedBox(width: _diameter, height: _diameter),
     );
   }
