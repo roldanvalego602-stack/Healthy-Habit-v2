@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'mental_habit_policy.dart';
 import 'habit_default_tool_policy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -75,23 +74,6 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
 
   bool get _timed => const ['stopwatch', 'timer', 'breathing', 'pomodoro']
       .contains(_type);
-
-  String get _toolLabel => switch (_type) {
-    'counter' => 'Contador manual',
-    'stopwatch' => 'Cronómetro',
-    'timer' => 'Temporizador',
-    'steps' => 'Podómetro',
-    'breathing' => 'Respiración guiada',
-    'pomodoro' => 'Concentración Pomodoro',
-    'hydration' => 'Medidor de hidratación',
-    _ => 'Registro sencillo',
-  };
-
-  bool get _valid {
-    final target = int.tryParse(_target.text.trim());
-    return _type == 'manual' ||
-        (target != null && target >= 1 && target <= (_timed ? 1440 : 86400));
-  }
 
   void _confirm() {
     // El usuario no elige la herramienta de otro hábito.
