@@ -12,7 +12,7 @@ void main() {
     ));
     expect(find.byType(Image), findsNothing);
     expect(find.byType(CatalogoMedia), findsOneWidget);
-    expect(find.byIcon(Icons.eco_rounded), findsWidgets);
+    expect(find.byIcon(Icons.restaurant_rounded), findsWidgets);
   });
 
   testWidgets('tarjeta puede compartir transición con detalle', (tester) async {
