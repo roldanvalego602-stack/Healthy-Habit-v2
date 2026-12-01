@@ -34,6 +34,12 @@ class HealthySourceRouter {
   );
 
   static HealthySourceDecision decide(String input) {
+    if (input.trim().toLowerCase() == 'busca') {
+      return const HealthySourceDecision(HealthySourceRoute.clarification,
+        message: '¿Qué tema quieres que busque? Escribe, por ejemplo, '
+            '«busca beneficios de caminar». La fuente disponible es '
+            'Wikipedia en español.');
+    }
     final query = HealthyWebSearchService.extractQuery(input);
     if (query == null) {
       return const HealthySourceDecision(HealthySourceRoute.local);
