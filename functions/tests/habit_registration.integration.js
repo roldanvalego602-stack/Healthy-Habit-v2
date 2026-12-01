@@ -617,7 +617,7 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     const uid = "integration-shop-purchase";
     const ref = db.collection("users").doc(uid);
     await ref.set({xp: 0, habitCoins: 500, shopInventory: ["cap"]});
-    const args = purchaseArgs(uid, "crown", "shop_operation_00001");
+    const args = purchaseArgs(uid, "leaf_crown", "shop_operation_00001");
     const first = await purchaseDemoShopItem(args);
     const retry = await purchaseDemoShopItem(args);
     assert.equal(first.alreadyProcessed, false);
@@ -627,10 +627,10 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     assert.equal(retry.balanceAfter, 320);
     const user = (await ref.get()).data();
     assert.equal(user.habitCoins, 320);
-    assert.deepEqual(user.shopInventory, ["cap", "crown"]);
+    assert.deepEqual(user.shopInventory, ["cap", "leaf_crown"]);
     assert.equal((await ref.collection("shop_purchase_operations").get()).size, 1);
     await assert.rejects(purchaseDemoShopItem(purchaseArgs(
-      uid, "cape", "shop_operation_00001"
+      uid, "achievement_display", "shop_operation_00001"
     )));
     assert.equal((await ref.get()).data().habitCoins, 320);
   });
@@ -640,13 +640,13 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     const ref = db.collection("users").doc(uid);
     await ref.set({habitCoins: 500, shopInventory: []});
     const results = await Promise.allSettled([
-      purchaseDemoShopItem(purchaseArgs(uid, "crown", "shop_same_00000001")),
-      purchaseDemoShopItem(purchaseArgs(uid, "crown", "shop_same_00000002")),
+      purchaseDemoShopItem(purchaseArgs(uid, "leaf_crown", "shop_same_00000001")),
+      purchaseDemoShopItem(purchaseArgs(uid, "leaf_crown", "shop_same_00000002")),
     ]);
     assert.equal(results.filter((x) => x.status === "fulfilled").length, 1);
     const user = (await ref.get()).data();
     assert.equal(user.habitCoins, 320);
-    assert.deepEqual(user.shopInventory, ["crown"]);
+    assert.deepEqual(user.shopInventory, ["leaf_crown"]);
     assert.equal((await ref.collection("shop_purchase_operations").get()).size, 1);
   });
 
@@ -655,13 +655,13 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     const ref = db.collection("users").doc(uid);
     await ref.set({habitCoins: 200, shopInventory: []});
     const results = await Promise.allSettled([
-      purchaseDemoShopItem(purchaseArgs(uid, "crown", "shop_race_00000001")),
-      purchaseDemoShopItem(purchaseArgs(uid, "cape", "shop_race_00000002")),
+      purchaseDemoShopItem(purchaseArgs(uid, "leaf_crown", "shop_race_00000001")),
+      purchaseDemoShopItem(purchaseArgs(uid, "achievement_display", "shop_race_00000002")),
     ]);
     assert.equal(results.filter((x) => x.status === "fulfilled").length, 1);
     const user = (await ref.get()).data();
     assert.equal(user.habitCoins,
-      200 - (user.shopInventory.includes("crown") ? 180 : 200));
+      200 - (user.shopInventory.includes("leaf_crown") ? 180 : 200));
     assert.equal(user.shopInventory.length, 1);
     assert.equal((await ref.collection("shop_purchase_operations").get()).size, 1);
   });
@@ -674,12 +674,12 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
       buyer.set({habitCoins: 300, shopInventory: []}),
     ]);
     await purchaseDemoShopItem(purchaseArgs(
-      "integration-shop-buyer", "crown", "shop_private_000001"
+      "integration-shop-buyer", "leaf_crown", "shop_private_000001"
     ));
     assert.equal((await owner.get()).data().habitCoins, 500);
     assert.deepEqual((await owner.get()).data().shopInventory, []);
     assert.equal((await buyer.get()).data().habitCoins, 120);
-    assert.deepEqual((await buyer.get()).data().shopInventory, ["crown"]);
+    assert.deepEqual((await buyer.get()).data().shopInventory, ["leaf_crown"]);
   });
 
   test("artículos gratuitos, inventario inválido y falta de saldo no compran", async () => {
@@ -687,7 +687,7 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     const ref = db.collection("users").doc(uid);
     await ref.set({habitCoins: 50, shopInventory: []});
     for (const [itemId, operationId] of [
-      ["crown", "shop_reject_000001"],
+      ["leaf_crown", "shop_reject_000001"],
       ["sunglasses", "shop_reject_000002"],
       ["not-in-catalog", "shop_reject_000003"],
     ]) {
@@ -697,9 +697,9 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     }
     assert.equal((await ref.get()).data().habitCoins, 50);
     assert.equal((await ref.collection("shop_purchase_operations").get()).size, 0);
-    await ref.update({shopInventory: ["crown", "crown"], habitCoins: 500});
+    await ref.update({shopInventory: ["leaf_crown", "leaf_crown"], habitCoins: 500});
     await assert.rejects(purchaseDemoShopItem(
-      purchaseArgs(uid, "cape", "shop_reject_000004")
+      purchaseArgs(uid, "achievement_display", "shop_reject_000004")
     ));
     assert.equal((await ref.get()).data().habitCoins, 500);
   });
@@ -726,7 +726,12 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
   function officialInput(uid, habitId, operationId, now = fixedDay) {
     return {
       db, uid, now,
-      data: {habitId, attemptId: "attempt-1", operationId},
+      data: {
+        habitId, attemptId: "attempt-1", operationId,
+        ...(habitId.startsWith("ment_") ? {
+          interaction: {type: "counter", target: 1, value: 1, unit: "sesion"},
+        } : {}),
+      },
     };
   }
 
