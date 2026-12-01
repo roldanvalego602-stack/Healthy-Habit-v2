@@ -27,6 +27,7 @@ test("la solicitud solo acepta un artículo pagado y una operación segura", () 
   const valid = {itemId: "leaf_crown", operationId: "purchase_operation_0001"};
   assert.deepEqual(validateShopPurchase(valid), valid);
   for (const data of [
+    {...valid, itemId: "leaf_hoodie"},
     {...valid, itemId: "sunglasses"},
     {...valid, itemId: "skin_titan_secret"},
     {...valid, itemId: "nonexistent"},
