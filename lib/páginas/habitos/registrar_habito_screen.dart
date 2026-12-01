@@ -1023,10 +1023,14 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             _buildFotografia(),
             const SizedBox(height: 8),
             Text(
-              'Puedes adjuntar una fotografía para respaldar el registro. '
-              'Adjuntarla NO verifica automáticamente que se realizó '
-              'la actividad. La imagen se elimina tras 24 horas al '
-              'ejecutar la limpieza.',
+              BetaHabitGateway.enabled && !BetaEvidenceService.enabled
+                  ? 'El reconocimiento de la fotografía se realiza en '
+                    'este dispositivo. La imagen no se adjunta al registro '
+                    'de beta y no concede XP adicional.'
+                  : 'La fotografía es opcional. Su análisis visual no '
+                    'demuestra por sí solo el cumplimiento de la actividad. '
+                    'Si se adjunta como evidencia, su eliminación depende '
+                    'de la limpieza programada del servidor.',
               style: TextStyle(fontSize: 12, color: HealthyAdaptive.muted),
             ),
             const SizedBox(height: 16),
@@ -1521,7 +1525,8 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
-              BetaHabitGateway.enabled || OfficialHabitEmulatorService.enabled
+              (BetaHabitGateway.enabled && BetaEvidenceService.enabled) ||
+                      OfficialHabitEmulatorService.enabled
                   ? 'Vincular fotografía privada al registro'
                   : 'Analizar fotografía en este dispositivo',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
