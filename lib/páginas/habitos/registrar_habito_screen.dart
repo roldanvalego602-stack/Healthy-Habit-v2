@@ -427,15 +427,17 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           final withoutPhoto = await showDialog<bool>(
             context: context,
             builder: (dialogContext) => AlertDialog(
-              title: const Text('Fotografía solo analizada localmente'),
-              content: const Text('La asociación de imágenes aún no está '
-                'habilitada en esta beta. Puedes continuar con un registro '
-                'declarado, pero la foto NO se guardará ni se verificará. '
-                '¿Registrar el hábito sin adjuntar la fotografía?'),
+              title: const Text('Reconocimiento local disponible'),
+              content: const Text('La imagen puede reconocerse en el '
+                'dispositivo, pero esta beta todavía no permite adjuntarla '
+                'a un registro del servidor. El análisis visual no prueba '
+                'que se haya realizado el hábito. Puedes volver para '
+                'consultar el reconocimiento, o registrar la actividad '
+                'sin subir ni guardar la foto.'),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Conservar fotografía'),
+                  child: const Text('Ver análisis local'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
@@ -1482,6 +1484,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             HealthyLocalVisionPanel(
               image: _bytesImagen!,
               saving: _guardando,
+              analyzeOnSelection: true,
               habitTitle: _nombreHabito,
               category: _categoria,
             ),
