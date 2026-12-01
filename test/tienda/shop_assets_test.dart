@@ -8,39 +8,14 @@ import '../../lib/tema/healthy_asset_catalog.dart';
 import '../../lib/tema/healthy_cosmetics.dart';
 
 void main() {
-  testWidgets('la sudadera conserva ventana para el rostro sin desbordar',
+  testWidgets('sudadera retirada no se renderiza en el conjunto',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: Center(
-        child: HealthyHoodieOverlay(size: 135),
+      home: Scaffold(body: HealthyMascotOutfit(
+        equipped: {'torso': 'leaf_hoodie'},
       )),
     ));
-    expect(find.byType(HealthyHoodieOverlay), findsOneWidget);
-    expect(find.byType(ClipOval), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('la sudadera se adapta también a una vista reducida',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: Center(
-        child: HealthyHoodieOverlay(size: 64),
-      )),
-    ));
-    expect(find.byType(HealthyHoodieOverlay), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('el conjunto equipado usa el mismo rostro visible',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: Center(
-        child: HealthyMascotOutfit(
-          equipped: {'torso': 'leaf_hoodie'},
-        ),
-      )),
-    ));
-    expect(find.byType(HealthyHoodieOverlay), findsOneWidget);
+    expect(find.byType(HealthyHoodieOverlay), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -106,7 +81,7 @@ void main() {
     const removed = {
       'crown', 'mint_aura', 'elite_avatar', 'banner',
       'avatar_frame', 'streak_guard', 'mint_scarf', 'bandana', 'cape', 'pixel_glasses',
-      'cat_ears',
+      'cat_ears', 'leaf_hoodie',
     };
     for (final id in removed) {
       expect(isShopItemVisible(id), isFalse, reason: id);
