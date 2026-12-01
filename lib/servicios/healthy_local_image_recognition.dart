@@ -1,6 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
+import 'healthy_local_image_file_stub.dart'
+    if (dart.library.io) 'healthy_local_image_file_io.dart' as image_files;
 import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 
 /// Clasificación REAL de la fotografía con ML Kit, ejecutada en Android.
@@ -27,16 +27,15 @@ class HealthyLocalImageRecognition {
       throw StateError('Ya hay una fotografía en análisis.');
     }
     _processing = true;
-    Directory? directory;
+    String? temporaryPath;
     ImageLabeler? labeler;
     try {
-      directory = await Directory.systemTemp.createTemp('healthy_vision_');
-      final file = File('${directory.path}/fotografia.jpg');
-      await file.writeAsBytes(jpeg, flush: true);
+      temporaryPath =
+          await image_files.writeHealthyVisionTemporaryJpeg(jpeg);
       labeler = ImageLabeler(
         options: ImageLabelerOptions(confidenceThreshold: 0.3));
       final labels = await labeler.processImage(
-        InputImage.fromFilePath(file.path),
+        InputImage.fromFilePath(temporaryPath),
       );
       final ordered = labels.map((label) => HealthyDetectedLabel(
         label.label, label.confidence,
@@ -48,11 +47,9 @@ class HealthyLocalImageRecognition {
       try {
         await labeler?.close();
       } catch (_) {}
-      try {
-        if (directory != null && await directory.exists()) {
-          await directory.delete(recursive: true);
-        }
-      } catch (_) {}
+      if (temporaryPath != null) {
+        await image_files.deleteHealthyVisionTemporaryJpeg(temporaryPath);
+      }
       _processing = false;
     }
   }
