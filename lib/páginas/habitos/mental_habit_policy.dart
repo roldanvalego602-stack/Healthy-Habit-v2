@@ -27,7 +27,7 @@ class MentalHabitPolicy {
   static String get localDay => MentalDailyKey.forDate(DateTime.now());
 
   static String _registrationKey(String uid, String habitId) =>
-      'hh_mental_confirmed_v1_${uid}_${habitId}';
+      'hh_mental_confirmed_v1_${uid}_$habitId';
 
   /// Un juego solo cuenta si el servicio local guardó su finalización.
   static Future<bool> completedToday(String habitId) async {
