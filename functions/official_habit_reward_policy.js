@@ -77,6 +77,19 @@ function parseOfficialRegistration(data) {
       verified: false,
     });
   }
+  // El intento de destreza mental exige una declaración de sesión resuelta.
+  // El cliente solo puede emitirla tras completar el juego local; no es
+  // una prueba criptográfica del juego. El cupo diario sí se valida
+  // autoritativamente en la transacción del servidor.
+  if (constMentalHabit(data.habitId) &&
+      (interaction == null || interaction.type !== "counter" ||
+       interaction.target !== 1 || interaction.value !== 1 ||
+       interaction.unit !== "sesion")) {
+    throw new RegistrationPolicyError(
+      "failed-precondition",
+      "Completa el desafío mental antes de solicitar el registro."
+    );
+  }
   return Object.freeze({
     habitId: data.habitId,
     attemptId: data.attemptId,
@@ -84,6 +97,10 @@ function parseOfficialRegistration(data) {
     note: data.note ?? "",
     interaction,
   });
+}
+
+function constMentalHabit(habitId) {
+  return habitId === "ment_001" || habitId === "ment_002";
 }
 
 function planOfficialReward({data, user, attempt, periodCount = 0}) {
