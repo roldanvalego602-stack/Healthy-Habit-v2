@@ -10,11 +10,26 @@ const path = require("node:path");
 function inspectRules(rules) {
   const findings = [];
   const compact = rules.replace(/\/\/[^\n]*/g, "").replace(/\s+/g, " ");
-  if (/match\s*\/\{document=\*\*\}\s*\{\s*allow\s+(?:read\s*,\s*write|write\s*,\s*read)\s*:\s*if\s*request\.auth\s*!=\s*null\s*;/.test(compact)) {
-    findings.push("Regla global: cualquier usuario autenticado puede leer y escribir documentos ajenos.");
+  // Inspección conservadora: solo reconoce permisos incondicionales
+  // inmediatos en match global/system. NO interpreta el lenguaje completo
+  // de reglas y nunca sustituye las pruebas del emulador.
+  function unsafeDirectGrant(scope) {
+    const match = compact.match(new RegExp(
+      "match\\s*" + scope + "\\s*\\{\\s*" +
+      "(allow\\s+[^;{}]+;\\s*)+"
+    ));
+    if (!match) return false;
+    const grants = [...match[0].matchAll(
+      /allow\s+([^:;{}]+)\s*:\s*if\s*(true|request\.auth\s*!=\s*null)\s*;/g
+    )];
+    return grants.some((grant) => grant[1].split(",").some((p) =>
+      /^(write|create|update|delete)$/.test(p.trim())));
   }
-  if (/match\s*\/system\/\{document=\*\*\}\s*\{\s*allow\s+(?:read\s*,\s*write|write\s*,\s*read)\s*:\s*if\s*request\.auth\s*!=\s*null\s*;/.test(compact)) {
-    findings.push("Configuración de sistema accesible para escritura a cualquier usuario autenticado.");
+  if (unsafeDirectGrant(String.raw`/\\{document=\\*\\*\\}`)) {
+    findings.push("Regla global: escritura indiscriminada sobre documentos ajenos.");
+  }
+  if (unsafeDirectGrant(String.raw`/system/\\{document=\\*\\*\\}`)) {
+    findings.push("Configuración de sistema accesible para escritura sin autorización específica.");
   }
   if (!/rules_version\s*=\s*['"]2['"]\s*;/.test(compact) ||
       !/service\s+cloud\.firestore/.test(compact)) {
