@@ -47,7 +47,9 @@ class _DailyStreakRewardDialogState extends State<DailyStreakRewardDialog> {
       if (result['coinsAwarded'] == widget.coins) {
         // El sonido es decorativo: no retrasar el cierre tras confirmar
         // el premio en servidor, ni dejar el botón cargando.
-        unawaited(HealthyRetroSoundService.play('reward'));
+        unawaited(HealthyRetroSoundService.playConfirmed(
+          const ['streak_reward', 'coins_gain'],
+        ));
         Navigator.of(context).pop(StreakRewardAction.claimed);
         return;
       }
