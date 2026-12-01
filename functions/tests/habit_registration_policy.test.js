@@ -16,8 +16,13 @@ test("acepta solo identificadores oficiales y de intentos seguros", () => {
   assert.deepEqual(validateRegistrationRequest({
     habitId: "hidr_001", attemptId: "a1-2026",
   }), {habitId: "hidr_001", attemptId: "a1-2026"});
+  for (const habitId of ["ment_001", "ment_002"]) {
+    assert.deepEqual(validateRegistrationRequest({
+      habitId, attemptId: "a1-2026",
+    }), {habitId, attemptId: "a1-2026"});
+  }
   for (const data of [
-    null, {}, {habitId: "../users", attemptId: "a1"},
+    null, {}, {habitId: "ment_003", attemptId: "a1"}, {habitId: "../users", attemptId: "a1"},
     {habitId: "demo-water", attemptId: "a1"},
     {habitId: "hidr_001", attemptId: "x/y"},
     {habitId: "hidr_010", attemptId: "a1"},
