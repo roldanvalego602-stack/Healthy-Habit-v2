@@ -79,9 +79,12 @@ include(flutter/generated_plugins.cmake)
 # By default, "installing" just makes a relocatable bundle in the build
 # directory.
 set(BUILD_BUNDLE_DIR "${PROJECT_BINARY_DIR}/bundle")
-if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
-  set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "..." FORCE)
-endif()
+# Flutter instala el ejecutable y sus recursos en el bundle relocatable.
+# No usar /usr/local: CMake puede conservar ese valor en una caché anterior
+# y requerir permisos de administrador aun durante 'flutter build linux'.
+# Se fuerza la ruta dentro de build/ para cualquier compilación Flutter.
+set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH
+  "Local Flutter Linux application bundle" FORCE)
 
 # Start with a clean build bundle directory every time.
 install(CODE "
