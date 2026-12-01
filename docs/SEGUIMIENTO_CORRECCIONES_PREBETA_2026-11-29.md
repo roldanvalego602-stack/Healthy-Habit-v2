@@ -418,3 +418,20 @@ flutter build linux --release --dart-define=HH_PLATFORM_COMPANION=true
 **QA Linux:** `flutter run -d linux --dart-define=HH_PLATFORM_COMPANION=true`, comprobar los cinco hábitos y el funcionamiento de los juegos sin sesión de Firebase; luego cortar red y reiniciar. Si falla la compilación, obtener el log completo y revisar `flutter doctor -v`; no asumir que es un defecto del motor de hábitos sin ese diagnóstico.
 
 **Alcance:** Android sigue usando su beta protegida con flags existentes; web y escritorio solo tienen cliente local sin sincronizar XP, moneda ni cuenta. iOS beta real necesita Apple, Firebase y validación de App Check en Mac, independiente de los builds Linux/web. Las reglas y Functions de producción no se tocaron, no hubo deploy ni alteraciones de la base de datos `default`. Respetar los archivos locales modificados del propietario y nunca hacer `git reset --hard` ni `git clean`.
+
+## Linux Mint 21.3: corrección de instalación involuntaria a /usr/local (2026-11-30)
+
+El propietario ejecutó `flutter doctor -v` y `flutter build linux --release --dart-define=HH_PLATFORM_COMPANION=true`. Primero, CMake no podía enlazar un ejecutable C++ por ausencia de `-lstdc++`. Tras instalar `libstdc++-12-dev` con apt, **ese error desapareció**; la compilación avanzó hasta la instalación y falló con `file INSTALL cannot copy file ... to "/usr/local/healthy_habit": Permission denied`.
+
+**Causa de proyecto:** `linux/CMakeLists.txt` configuraba `CMAKE_INSTALL_PREFIX` como `${PROJECT_BINARY_DIR}/bundle` únicamente si `CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT` estaba activo. Cuando CMake tenía un valor cacheado de `/usr/local`, el condicional no cambiaba la ruta y Flutter intentaba escribir fuera del proyecto. Se reemplazó el bloque condicional por `set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "Local Flutter Linux application bundle" FORCE)`, conservando todas las rutas de archivos relativos al bundle y evitando requerir `sudo`. Prueba de regresión en `tools/tests/companion_platform_contract.test.mjs` verifica la ruta forzada y la ausencia del condicional.
+
+**Resultado de revisión estática del código:** 5/5 comprobaciones básicas de ruta conformes; no se dispone aquí de Flutter/CMake para ejecutar una compilación Linux real. La actualización de `linux/CMakeLists.txt` debe forzar la regeneración CMake al reconstruir; no se debe borrar la carpeta `build`, usar `sudo flutter` ni modificar permisos de `/usr/local`.
+
+**Validar:**
+```bash
+git fetch origin main && git merge --ff-only origin/main
+node --test tools/tests/companion_platform_contract.test.mjs
+flutter build linux --release --dart-define=HH_PLATFORM_COMPANION=true
+ls -l build/linux/x64/release/bundle/healthy_habit
+```
+Si el fallo persiste, recopilar el fragmento exacto del registro nuevo, inspeccionar solo la variable del prefijo de CMake (sin destruir la caché de usuario) y el archivo `build/linux/x64/release/CMakeCache.txt`. El diagnóstico Flutter de canal `[user-branch]` y ausencia de Android SDK cmdline-tools no es la causa del error de instalación Linux; tratarlo por separado más adelante.
