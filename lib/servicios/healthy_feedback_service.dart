@@ -34,7 +34,8 @@ class HealthyFeedbackService {
     }
   }
 
-  static Future<bool> onReward() async {
+  /// Únicamente para compras ya confirmadas; no representa ganar monedas.
+  static Future<bool> onPurchase() async {
     var enableSound = true;
     var enableHaptics = true;
     var enableCelebration = true;
@@ -58,7 +59,7 @@ class HealthyFeedbackService {
       }
     }
     if (enableSound) {
-      await HealthyRetroSoundService.play('purchase');
+      await HealthyRetroSoundService.playConfirmed(const ['purchase']);
     }
     if (enableHaptics) {
       try {
@@ -67,4 +68,7 @@ class HealthyFeedbackService {
     }
     return enableCelebration;
   }
+
+  /// Alias de compatibilidad para llamadas antiguas de la tienda.
+  static Future<bool> onReward() => onPurchase();
 }
