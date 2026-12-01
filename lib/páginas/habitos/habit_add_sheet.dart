@@ -35,13 +35,9 @@ class HabitAddSheet extends StatefulWidget {
 
 class _HabitAddSheetState extends State<HabitAddSheet> {
   static const _noticeKey = 'hh_habit_rewards_explanation_hidden_v1';
-  final _target = TextEditingController(text: '1');
-  String _type = 'manual';
-  String _unit = 'vasos';
   bool _showNotice = false;
   bool _hideNextTime = false;
   bool _expandedDetails = false;
-  bool _toolsExpanded = false;
 
   @override
   void initState() {
@@ -65,15 +61,6 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
     }
     if (mounted) setState(() => _showNotice = false);
   }
-
-  @override
-  void dispose() {
-    _target.dispose();
-    super.dispose();
-  }
-
-  bool get _timed => const ['stopwatch', 'timer', 'breathing', 'pomodoro']
-      .contains(_type);
 
   void _confirm() {
     // El usuario no elige la herramienta de otro hábito.
@@ -262,92 +249,6 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                         'No se pueden intercambiar herramientas.',
                         style: TextStyle(fontSize: 12)),
                     ),
-                    if (!MentalHabitPolicy.isMental(habit.id) &&
-                        _toolsExpanded)
-                    DropdownButtonFormField<String>(
-                      key: const ValueKey('habit-add-tool'),
-                      initialValue: _type,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Herramienta de registro',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      items: const [
-                        DropdownMenuItem(value: 'manual',
-                            child: Text('Registro tradicional')),
-                        DropdownMenuItem(value: 'counter',
-                            child: Text('Contador manual')),
-                        DropdownMenuItem(value: 'stopwatch',
-                            child: Text('Cronómetro')),
-                        DropdownMenuItem(value: 'timer',
-                            child: Text('Temporizador')),
-                        DropdownMenuItem(value: 'steps',
-                            child: Text('Podómetro automático')),
-                        DropdownMenuItem(value: 'breathing',
-                            child: Text('Respiración guiada')),
-                        DropdownMenuItem(value: 'pomodoro',
-                            child: Text('Concentración (Pomodoro)')),
-                        DropdownMenuItem(value: 'hydration',
-                            child: Text('Medidor de hidratación')),
-                      ],
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setState(() {
-                          _type = value;
-                          _target.text = value == 'manual' ? '1'
-                              : value == 'counter' ? '6'
-                              : value == 'steps' ? '1000'
-                              : value == 'hydration' ? '2000'
-                              : value == 'pomodoro' ? '25' : '10';
-                          _unit = 'vasos';
-                        });
-                      },
-                    ),
-                    if (!MentalHabitPolicy.isMental(habit.id) &&
-                        _type != 'manual') ...[
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _target,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: _timed
-                            ? 'Minutos por sesión'
-                            : _type == 'hydration' ? 'Mililitros'
-                            : _type == 'steps' ? 'Pasos'
-                            : 'Cantidad por sesión',
-                          border: const OutlineInputBorder(),
-                          helperText: _timed
-                              ? 'Entre 1 y 1440 minutos'
-                              : 'Entre 1 y 86400 unidades',
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ],
-                    if (!MentalHabitPolicy.isMental(habit.id) &&
-                        _type == 'counter') ...[
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        initialValue: _unit,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Unidad',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'vasos', child: Text('Vasos')),
-                          DropdownMenuItem(value: 'pasos',
-                              child: Text('Pasos manuales')),
-                          DropdownMenuItem(value: 'repeticiones',
-                              child: Text('Repeticiones')),
-                          DropdownMenuItem(value: 'unidades',
-                              child: Text('Unidades')),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) setState(() => _unit = v);
-                        },
-                      ),
-                    ],
                     const SizedBox(height: 6),
                     TextButton.icon(
                       onPressed: () => setState(
