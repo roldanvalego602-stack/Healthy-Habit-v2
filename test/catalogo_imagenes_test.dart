@@ -12,21 +12,21 @@ void main() {
     ...consejosCatalogo,
   ];
 
-  test('las nueve fotografías existentes apuntan a archivos JPG únicos', () async {
+  test('las veintisiete fotografías del catálogo base apuntan a archivos únicos', () async {
     expect(items.length, 28);
     final photographed = items.where((item) => item.imagen.isNotEmpty).toList();
-    expect(photographed, hasLength(9));
+    expect(photographed, hasLength(27));
     expect(photographed.map((e) => e.imagen).toSet().length, photographed.length);
 
     for (final item in photographed) {
       expect(item.imagen, startsWith('assets/images/catalogo/'));
-      expect(item.imagen.toLowerCase(), endsWith('.jpg'));
+      expect(item.imagen.toLowerCase(), anyOf(endsWith('.jpg'), endsWith('.jpeg')));
       final bytes = await rootBundle.load(item.imagen);
       expect(bytes.lengthInBytes, greaterThan(0), reason: item.id);
     }
   });
 
-  testWidgets('las nueve fotografías existentes se pueden renderizar en Flutter',
+  testWidgets('las fotografías JPG y JPEG del catálogo base se pueden renderizar en Flutter',
       (tester) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
