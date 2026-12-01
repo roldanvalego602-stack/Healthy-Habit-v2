@@ -63,17 +63,16 @@ test('armario permite cifras exactas, y títulos bloqueados no se seleccionan', 
   assert.match(titles, /racha_7/);
 });
 
-test('sudadera mantiene rostro visible en armario, perfil y chat', () => {
-  assert.match(outfit, /class HealthyHoodieOverlay/);
-  assert.match(outfit, /ClipOval/);
-  assert.match(outfit, /assets\/mascot\/healthy\.png/);
-  assert.match(outfit, /id == 'leaf_hoodie'/);
-  assert.match(wardrobe, /HealthyHoodieOverlay\(size: placement\.size\)/);
-  assert.match(mascot, /HealthyHoodieOverlay\(/);
+test('sudadera retirada no se ofrece ni se dibuja en la mascota', () => {
+  const catalog = read('lib/páginas/tienda/shop_service.dart');
+  assert.match(catalog, /'skin_titan_secret', 'leaf_hoodie'/);
+  assert.match(outfit, /!isShopItemVisible\(id\)/);
+  assert.doesNotMatch(outfit, /accessory\('leaf_hoodie', left: 76/);
+  assert.match(mascot, /isShopItemVisible\(entry.value\)/);
+  assert.match(wardrobe, /isShopItemVisible\(item.id\)/);
   assert.match(wardrobe, /armario-compact-scroll/);
   assert.match(wardrobe, /armario-perfil-scroll/);
   assert.match(wardrobe, /_slotScroller/);
-  assert.doesNotMatch(wardrobe, /height: 580/);
 });
 
 test('los 70 logros tienen paridad de IDs entre Flutter y Functions', () => {
