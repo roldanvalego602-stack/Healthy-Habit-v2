@@ -20,6 +20,14 @@ void main() {
     );
   });
 
+  test('Primer paso utiliza un símbolo propio y no la bandera anterior', () {
+    final first = LogrosService.catalogo.firstWhere(
+      (logro) => logro.id == LogrosService.primerPasoId,
+    );
+    expect(first.icono, Icons.directions_walk_rounded);
+    expect(first.icono, isNot(Icons.flag_rounded));
+  });
+
   test('la tarjeta del próximo logro usa su icono real, no uno genérico',
       () {
     const profile = <String, dynamic>{
