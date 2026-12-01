@@ -386,3 +386,35 @@ flutter test test/healthy_offline_companion_test.dart
 flutter test
 ```
 No compilar ni distribuir APK hasta el resultado completo. Las modificaciones locales del propietario, configuraciones Firebase, iconos, documentos privados y locks deben permanecer intactas. No crear ramas adicionales ni desplegar Firebase.
+
+## Siguiente etapa: validación web y Linux, cliente compañero aislado — 2026-11-30
+
+Tras la corrección de `SharedPreferencesAsync` y el timeout de Sudoku, el propietario confirmó que **las pruebas están en orden** y autorizó continuar con la compatibilidad de plataformas. Solo se realizaron cambios en `main`.
+
+### Correcciones preventivas y pruebas
+
+- El reconocedor de fotografías compartido importaba directamente `dart:io`. Se aisló el almacenamiento temporal del JPEG en `healthy_local_image_file_io.dart`, con la implementación `healthy_local_image_file_stub.dart` para navegadores, seleccionada con `if (dart.library.io)`. De esta forma el código compartido no necesita acceso directo a `dart:io`. En Android e iOS el etiquetado continúa usando un archivo temporal local que se elimina al finalizar, incluso si ML Kit devuelve error; no se cambia el contenido o los requisitos de la fotografía.
+- Se añadió `tools/tests/companion_platform_contract.test.mjs`: verificaciones de que el cliente `HH_PLATFORM_COMPANION` arranca antes de Firebase, está aislado de escrituras monetarias y de XP, la visión web utiliza un stub seguro, y el service worker solo admite peticiones GET del mismo origen para recursos estáticos. Son pruebas de contrato sobre código, **no sustituyen un build**.
+- Inspección manual de seis invariantes del contrato: **6/6 conformes** en `main`; la ejecución real del test Node y las compilaciones Flutter siguen pendientes en el equipo del propietario.
+
+### Secuencia de aceptación
+
+```bash
+cd ~/Documentos/Integradora/Healthy-Habit
+git status --short
+git fetch origin main
+git merge --ff-only origin/main
+flutter pub get
+flutter analyze --no-fatal-infos lib
+flutter test
+node --test tools/tests/companion_platform_contract.test.mjs
+flutter doctor -v
+flutter build web --release --dart-define=HH_PLATFORM_COMPANION=true
+flutter build linux --release --dart-define=HH_PLATFORM_COMPANION=true
+```
+
+**QA web:** abrir `flutter run -d chrome --dart-define=HH_PLATFORM_COMPANION=true`, marcar una actividad, abrir Sudoku y Sopa de letras, volver y comprobar persistencia tras recarga; en un despliegue HTTPS real comprobar la instalación y la disponibilidad del shell *tras cargar los recursos con internet*, desactivar conexión y repetir. No afirmar offline web completo antes de pasar esta prueba. Para servir `build/web` localmente con caché PWA, usar un servidor HTTP en localhost, nunca abrir el archivo `index.html` con `file://`.
+
+**QA Linux:** `flutter run -d linux --dart-define=HH_PLATFORM_COMPANION=true`, comprobar los cinco hábitos y el funcionamiento de los juegos sin sesión de Firebase; luego cortar red y reiniciar. Si falla la compilación, obtener el log completo y revisar `flutter doctor -v`; no asumir que es un defecto del motor de hábitos sin ese diagnóstico.
+
+**Alcance:** Android sigue usando su beta protegida con flags existentes; web y escritorio solo tienen cliente local sin sincronizar XP, moneda ni cuenta. iOS beta real necesita Apple, Firebase y validación de App Check en Mac, independiente de los builds Linux/web. Las reglas y Functions de producción no se tocaron, no hubo deploy ni alteraciones de la base de datos `default`. Respetar los archivos locales modificados del propietario y nunca hacer `git reset --hard` ni `git clean`.
