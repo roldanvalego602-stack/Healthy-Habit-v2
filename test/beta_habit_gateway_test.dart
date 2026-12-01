@@ -34,6 +34,26 @@ void main() {
     expect(activate, isNot(register));
   });
 
+  test('la beta reconoce los 38 IDs oficiales en claves de recuperación', () {
+    for (final habitId in ['ment_001', 'ment_002']) {
+      final key = PendingBetaHabitOperations.keyFor(
+        uid: 'usuarioA',
+        action: 'registrar',
+        habitId: habitId,
+        attemptId: 'attempt_123456789',
+      );
+      expect(key, contains('_registrar_${habitId}_'));
+    }
+    for (final invalid in ['ment_003', 'ment_009', 'ment_001/otro']) {
+      expect(() => PendingBetaHabitOperations.keyFor(
+        uid: 'usuarioA',
+        action: 'registrar',
+        habitId: invalid,
+        attemptId: 'attempt_123456789',
+      ), throwsArgumentError);
+    }
+  });
+
   test('no admite IDs arbitrarios ni acciones de economía ajenas', () {
     expect(
       () => PendingBetaHabitOperations.keyFor(
