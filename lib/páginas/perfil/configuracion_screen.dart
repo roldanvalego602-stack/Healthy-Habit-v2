@@ -635,11 +635,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ('open', 'Catálogo · apertura aérea', Icons.menu_book_outlined),
       ('guide', 'Guía mágica · cristales', Icons.auto_awesome_rounded),
       ('talk', 'Mr. Healthy · voz digital', Icons.chat_bubble_outline),
+      ('habit_register', 'Registrar hábito · confirmación', Icons.task_alt_outlined),
       ('habit', 'Completar hábito · éxito', Icons.check_circle_outline),
+      ('streak_reward', 'Recompensa de racha · continuidad', Icons.local_fire_department_outlined),
+      ('coins_gain', 'Ganar Habit Coins · monedas', Icons.savings_outlined),
+      ('level_up', 'Subir de nivel · arpegio', Icons.trending_up_rounded),
       ('reward', 'Recompensa · destello', Icons.redeem_outlined),
       ('purchase', 'Tienda · compra confirmada', Icons.shopping_bag_outlined),
       ('equip', 'Armario · objeto equipado', Icons.checkroom_outlined),
-      ('achievement', 'Nivel · celebración', Icons.emoji_events_outlined),
+      ('achievement', 'Logro · celebración', Icons.emoji_events_outlined),
       ('friend', 'Amistad · conexión', Icons.people_outline),
       ('error', 'Error · aviso discreto', Icons.error_outline),
     ];
@@ -660,7 +664,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 6),
               const Text(
-                'Once sonidos originales. Prueba con el volumen multimedia '
+                'Quince sonidos originales. Prueba con el volumen multimedia '
                 'del teléfono activado.'),
               const SizedBox(height: 9),
               if (diagnostic != null)
@@ -867,7 +871,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _action(
               'Escuchar sonidos originales',
               () => _openSoundLibrary(),
-              subtitle: 'Prueba once efectos propios de Healthy Habit',
+              subtitle: 'Prueba quince efectos propios de Healthy Habit',
             ),
             _toggle('vibracionHaptica', 'Vibración háptica'),
             _toggle('animacionesDivertidas', 'Animaciones divertidas',
