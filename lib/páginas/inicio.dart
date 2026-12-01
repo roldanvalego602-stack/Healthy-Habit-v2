@@ -94,6 +94,9 @@ class _HomeScreen2State extends State<HomeScreen2>
     with WidgetsBindingObserver {
   int _selectedIndex = 0;
   bool? _betaAutorizado;
+  // La primera carga de logros es una línea base, nunca una recompensa nueva.
+  String? _logrosAudioUid;
+  Set<String>? _logrosAudioConocidos;
   String? _betaAccesoError;
   bool _inscribiendoBeta = false;
 
@@ -1393,6 +1396,28 @@ class _HomeContent extends StatelessWidget {
         }
 
         final ids = snapshot.data!.docs.map((d) => d.id).toSet();
+
+        // Solo celebrar nuevos documentos confirmados por Firestore.
+        // No reproducir el historial completo al abrir Inicio.
+        final uidAudio = FirebaseAuth.instance.currentUser?.uid;
+        if (_logrosAudioUid != uidAudio) {
+          _logrosAudioUid = uidAudio;
+          _logrosAudioConocidos = null;
+        }
+        final confirmados = snapshot.data!.docs
+            .where((d) => !d.metadata.hasPendingWrites)
+            .map((d) => d.id).toSet();
+        if (_logrosAudioConocidos != null && uidAudio != null) {
+          final nuevos = confirmados.difference(_logrosAudioConocidos!);
+          if (nuevos.isNotEmpty) {
+            final primero = nuevos.first;
+            unawaited(HealthyRetroSoundService.playConfirmed(
+              const ['achievement'],
+              eventId: 'logro:$uidAudio:$primero',
+            ));
+          }
+        }
+        _logrosAudioConocidos = confirmados;
 
         final perfil = <String, dynamic>{
           'xp': xp,
