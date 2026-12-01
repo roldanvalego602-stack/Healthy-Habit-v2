@@ -45,7 +45,7 @@ test('beta incorpora los diez eventos con versiones clásicas y Cosmos', () => {
     'tap', 'purchase', 'coins_gain', 'achievement', 'level_up',
     'habit_register', 'habit', 'streak_reward', 'equip', 'error',
   ]) {
-    assert.match(synth, new RegExp('"' + kind + '"\\\\s*->'));
+    assert.ok(synth.includes('"' + kind + '" ->'), 'Falta el efecto ' + kind);
     assert.match(sound, new RegExp("'" + kind + "'"));
   }
   assert.match(synth, /cosmosScore\(kind: String\)/);
