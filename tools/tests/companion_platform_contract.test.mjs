@@ -9,6 +9,7 @@ const vision = read('lib/servicios/healthy_local_image_recognition.dart');
 const visionStub = read('lib/servicios/healthy_local_image_file_stub.dart');
 const visionIo = read('lib/servicios/healthy_local_image_file_io.dart');
 const worker = read('web/healthy_companion_sw.js');
+const linuxCmake = read('linux/CMakeLists.txt');
 
 test('modo compañero arranca antes de Firebase y no permite beta mezclada', () => {
   const start = entrypoint.indexOf('if (localCompanion) {');
@@ -48,4 +49,13 @@ test('service worker solo utiliza recursos estáticos del mismo origen', () => {
   assert.match(worker, /!isStaticResource\(url\)/);
   assert.match(worker, /cache\.put\(request, copy\)/);
   assert.doesNotMatch(worker, /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com/);
+});
+
+test('Linux empaqueta dentro de build, nunca en /usr/local', () => {
+  assert.match(linuxCmake, /set\(BUILD_BUNDLE_DIR "\$\{PROJECT_BINARY_DIR\}\/bundle"\)/);
+  assert.match(linuxCmake,
+    /set\(CMAKE_INSTALL_PREFIX "\$\{BUILD_BUNDLE_DIR\}" CACHE PATH/);
+  assert.doesNotMatch(linuxCmake, /if\(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT\)/);
+  assert.match(linuxCmake,
+    /install\(TARGETS \$\{BINARY_NAME\} RUNTIME DESTINATION "\$\{CMAKE_INSTALL_PREFIX\}"/);
 });
