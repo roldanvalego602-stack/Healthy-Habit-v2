@@ -9,6 +9,11 @@ void main() {
         'fotosíntesis');
     expect(HealthyWebSearchService.extractQuery('Busca en Wikipedia hábitos'),
         'hábitos');
+    expect(HealthyWebSearchService.extractQuery('busca Marte'), 'Marte');
+    expect(HealthyWebSearchService.extractQuery('BUSCA: fotosíntesis'),
+        'fotosíntesis');
+    expect(HealthyWebSearchService.extractQuery('busca sobre alimentación'),
+        'alimentación');
     expect(HealthyWebSearchService.extractQuery('¿Qué es la fotosíntesis?'),
         isNull);
     expect(HealthyWebSearchService.extractQuery('Busco mi perfil'), isNull);
