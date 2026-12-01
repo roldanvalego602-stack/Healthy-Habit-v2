@@ -148,7 +148,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       final delay = MentalHabitPolicy.nextLocalMidnight
           .difference(DateTime.now());
       _midnightRefresh = Timer(delay + const Duration(seconds: 1), () {
-        if (mounted) _refreshMentalState();
+        if (mounted) {
+          _refreshMentalState();
+        }
       });
     } catch (_) {
       if (!mounted) return;
@@ -507,6 +509,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
         final progress = _leerEntero(response['progress'], 0);
         final target = _leerEntero(response['target'], _meta);
         final completed = response['completed'] == true;
+        if (!mounted) return;
         if (OfficialHabitEmulatorService.enabled &&
             response['dailyStreakNew'] == true) {
           final dayCount = _leerEntero(response['dailyStreakCount'], 1);
@@ -545,6 +548,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             );
           }
         } else {
+          if (!mounted) return;
           HealthyCelebration.show(
             context,
             title: completed ? '¡Hábito completado!' : '¡Registro guardado!',
