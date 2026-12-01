@@ -11,6 +11,7 @@ import '../../tema/healthy_visual_mode.dart';
 import '../../tema/healthy_coin.dart';
 
 import '../../servicios/healthy_feedback_service.dart';
+import '../../servicios/healthy_retro_sound_service.dart';
 import 'shop_service.dart';
 import 'shop_daily_rotation.dart';
 import 'shop_rarity.dart';
@@ -276,6 +277,11 @@ class _StoreScreenState extends State<StoreScreen> {
       }
     } catch (error) {
       await _loadBetaPurchases();
+      // Rechazos de negocio son definitivos; una falla de red puede dejar
+      // la compra pendiente y no debe parecer un cobro rechazado.
+      if (error is ShopException) {
+        unawaited(HealthyRetroSoundService.play('error'));
+      }
       _message(error is ShopException
           ? error.message
           : 'No se pudo completar la compra. Revisa tu conexión y permisos.');
