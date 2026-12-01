@@ -40,6 +40,7 @@ import '../servicios/streak_notice_policy.dart';
 import '../servicios/healthy_reminders_service.dart';
 import '../servicios/beta_habit_gateway.dart';
 import 'healthy_interests_onboarding.dart';
+import 'home_section_preferences.dart';
 import '../tema/healthy_streak_art.dart';
 
 // Firebase se inicializa realmente en lib/main.dart.
@@ -668,7 +669,9 @@ class _HomeContent extends StatelessWidget {
           return status == 'inProgress' || status == 'completed';
         }).length;
 
-    return SingleChildScrollView(
+    return HomeSectionPreferences(
+      userId: userRef.id,
+      builder: (context, visible, configure) => SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
@@ -711,6 +714,12 @@ class _HomeContent extends StatelessWidget {
                 },
               ),
               const SizedBox(width: 7),
+              IconButton(
+                key: const ValueKey('home-customize-button'),
+                tooltip: 'Personalizar Inicio',
+                onPressed: configure,
+                icon: const Icon(Icons.tune_rounded),
+              ),
               Tooltip(
                 message: 'Abrir mi perfil',
                 child: InkWell(
@@ -746,7 +755,7 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 14),
 
           // HABIT COINS
-          KeyedSubtree(
+          if (visible.contains('coins')) KeyedSubtree(
             key: HealthyGuideTargets.homeCoins,
             child: Align(
             alignment: Alignment.centerLeft,
@@ -761,7 +770,7 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 14),
 
           // NIVEL CALCULADO DESDE XP
-          RepaintBoundary(
+          if (visible.contains('level')) RepaintBoundary(
             key: HealthyGuideTargets.homeLevel,
             child: _levelCard(),
           ),
@@ -769,7 +778,7 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 12),
 
           // CAMINO DE NIVELES
-          SizedBox(
+          if (visible.contains('level_path')) SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
               onPressed: () {
@@ -796,7 +805,7 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 16),
 
           // ESTADÍSTICAS RÁPIDAS
-          Row(
+          if (visible.contains('stats')) Row(
             children: [
               Expanded(
                 child: InkWell(
@@ -831,7 +840,7 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 14),
 
           // ESTADÍSTICAS Y PROGRESO
-          SizedBox(
+          if (visible.contains('progress')) SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () {
@@ -856,7 +865,7 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 10),
 
           // RANKING GLOBAL
-          SizedBox(
+          if (visible.contains('ranking')) SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
               onPressed: () {
@@ -881,12 +890,12 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 18),
 
           // Accesos rápidos a los tres pasos centrales del recorrido.
-          _demoJourney(context),
+          if (visible.contains('shortcuts')) _demoJourney(context),
 
           const SizedBox(height: 24),
 
           // MISIÓN DEL DÍA
-          Row(
+          if (visible.contains('mission')) Row(
             children: [
               Expanded(
                 child: Text(
@@ -904,17 +913,18 @@ class _HomeContent extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          _mission(context, mission),
+          if (visible.contains('mission')) _mission(context, mission),
 
           const SizedBox(height: 16),
 
-          _achievement(context),
+          if (visible.contains('achievements')) _achievement(context),
 
           const SizedBox(height: 16),
 
-          _mascot(context),
+          if (visible.contains('mascot')) _mascot(context),
         ],
       ),
+    ),
     );
   }
 
