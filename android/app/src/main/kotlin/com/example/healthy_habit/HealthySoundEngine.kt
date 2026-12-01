@@ -31,6 +31,7 @@ internal object HealthySoundEngine {
     private val baseEvents = setOf(
         "tap", "open", "guide", "talk", "purchase", "reward",
         "achievement", "friend", "habit", "equip", "error",
+        "coins_gain", "level_up", "habit_register", "streak_reward",
     )
     val supported = baseEvents + baseEvents.map { "cosmos_$it" }
 
@@ -63,6 +64,36 @@ internal object HealthySoundEngine {
             Note(0, 65, 380.0, 300.0, .49, Tone.WOOD),
             Note(88, 65, 460.0, 390.0, .46, Tone.WOOD),
             Note(154, 215, 1200.0, 1320.0, .32, Tone.BELL),
+        )
+
+        // Ganar monedas: tres destellos ascendentes, claramente distintos del gasto.
+        "coins_gain" -> listOf(
+            Note(0, 100, 640.0, 700.0, .31, Tone.GLASS),
+            Note(105, 125, 860.0, 950.0, .34, Tone.GLASS),
+            Note(225, 185, 1150.0, 1230.0, .28, Tone.BELL),
+        )
+
+        // Subir de nivel: arpegio ascendente y resolución sostenida.
+        "level_up" -> listOf(
+            Note(0, 225, 280.0, 340.0, .33, Tone.BASS),
+            Note(130, 190, 440.0, 530.0, .34, Tone.GLASS),
+            Note(320, 190, 660.0, 780.0, .34, Tone.GLASS),
+            Note(505, 220, 880.0, 1000.0, .31, Tone.GLASS),
+            Note(710, 540, 1320.0, 1440.0, .30, Tone.BELL),
+            Note(820, 455, 1760.0, 1860.0, .13, Tone.AIR),
+        )
+
+        // Registro parcial: confirma guardar sin anunciar meta completada.
+        "habit_register" -> listOf(
+            Note(0, 65, 420.0, 380.0, .38, Tone.WOOD),
+            Note(66, 105, 690.0, 755.0, .25, Tone.GLASS),
+        )
+
+        // Racha cobrada: pulso de progreso y una campana cálida.
+        "streak_reward" -> listOf(
+            Note(0, 140, 390.0, 485.0, .33, Tone.WOOD),
+            Note(150, 170, 585.0, 690.0, .32, Tone.GLASS),
+            Note(315, 360, 920.0, 1080.0, .30, Tone.BELL),
         )
 
         // Reward: clear, short, uplifting; not a copy of a game jingle.
@@ -127,6 +158,23 @@ internal object HealthySoundEngine {
             Note(0, 95, 330.0, 490.0, .40, Tone.BASS),
             Note(78, 110, 680.0, 920.0, .30, Tone.DIGITAL),
             Note(170, 240, 1350.0, 1550.0, .27, Tone.BELL))
+        "coins_gain" -> listOf(
+            Note(0, 100, 760.0, 940.0, .30, Tone.DIGITAL),
+            Note(100, 135, 1100.0, 1300.0, .27, Tone.GLASS),
+            Note(230, 190, 1620.0, 1830.0, .27, Tone.BELL))
+        "level_up" -> listOf(
+            Note(0, 235, 290.0, 440.0, .34, Tone.BASS),
+            Note(160, 205, 650.0, 850.0, .31, Tone.DIGITAL),
+            Note(345, 215, 980.0, 1240.0, .29, Tone.GLASS),
+            Note(550, 240, 1410.0, 1700.0, .28, Tone.GLASS),
+            Note(765, 525, 1990.0, 2190.0, .27, Tone.BELL))
+        "habit_register" -> listOf(
+            Note(0, 60, 710.0, 840.0, .31, Tone.DIGITAL),
+            Note(63, 112, 960.0, 1030.0, .24, Tone.GLASS))
+        "streak_reward" -> listOf(
+            Note(0, 140, 525.0, 680.0, .30, Tone.DIGITAL),
+            Note(145, 190, 800.0, 1020.0, .26, Tone.GLASS),
+            Note(330, 360, 1320.0, 1560.0, .26, Tone.BELL))
         "reward" -> listOf(
             Note(0, 130, 690.0, 880.0, .35, Tone.GLASS),
             Note(120, 155, 1040.0, 1240.0, .30, Tone.GLASS),
