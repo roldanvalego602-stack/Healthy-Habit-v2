@@ -13,6 +13,57 @@ class HealthyRetroSoundService {
   static const MethodChannel _channel =
       MethodChannel('healthy_habit/retro_sounds');
 
+  // Orden para múltiples resultados de una misma operación confirmada.
+  // Un solo efecto por operación evita superposiciones de XP, monedas y logros.
+  static const Map<String, int> _prioridad = <String, int>{
+    'level_up': 100,
+    'achievement': 95,
+    'streak_reward': 85,
+    'habit': 80,
+    'coins_gain': 75,
+    'purchase': 70,
+    'reward': 65,
+    'error': 60,
+    'habit_register': 50,
+    'equip': 45,
+    'tap': 10,
+  };
+  static final Set<String> _eventosReproducidos = <String>{};
+  static final List<String> _ordenEventos = <String>[];
+
+  /// Selecciona el efecto principal sin tocar audio ni economía.
+  /// Útil también en las pruebas unitarias sin Android.
+  static String? efectoPrincipal(Iterable<String> eventos) {
+    String? principal;
+    var prioridad = -1;
+    for (final evento in eventos) {
+      final nivel = _prioridad[evento];
+      if (nivel != null && nivel > prioridad) {
+        principal = evento;
+        prioridad = nivel;
+      }
+    }
+    return principal;
+  }
+
+  /// Un resultado de servidor produce como máximo un efecto. El ID opcional
+  /// impide repetirlo al reconstruir widgets o recuperar una petición.
+  /// Es una protección local de UX; no sustituye la idempotencia del backend.
+  static Future<void> playConfirmed(
+    Iterable<String> eventos, {String? eventId},
+  ) async {
+    final principal = efectoPrincipal(eventos);
+    if (principal == null) return;
+    if (eventId != null && eventId.isNotEmpty) {
+      if (!_eventosReproducidos.add(eventId)) return;
+      _ordenEventos.add(eventId);
+      if (_ordenEventos.length > 256) {
+        _eventosReproducidos.remove(_ordenEventos.removeAt(0));
+      }
+    }
+    await play(principal);
+  }
+
   static bool? _soundEnabled;
   static DateTime? _lastTap;
 
@@ -44,8 +95,11 @@ class HealthyRetroSoundService {
 
   static Future<void> play(String kind) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
-    if (!const {'talk', 'purchase', 'reward', 'achievement', 'friend', 'tap', 'guide', 'open', 'habit', 'equip', 'error'}
-        .contains(kind)) {
+    if (!const {
+      'talk', 'purchase', 'reward', 'achievement', 'friend', 'tap',
+      'guide', 'open', 'habit', 'equip', 'error', 'coins_gain',
+      'level_up', 'habit_register', 'streak_reward',
+    }.contains(kind)) {
       return;
     }
     // Evita acumulación de clics cuando alguien navega muy rápido.
