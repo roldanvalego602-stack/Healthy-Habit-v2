@@ -261,7 +261,7 @@ class _StoreScreenState extends State<StoreScreen> {
       await ShopService.instance.buy(item, shopDay: _shopDay);
       await _loadBetaPurchases();
       // La compra ya fue confirmada por Firestore. Los efectos son opcionales.
-      final celebrate = await HealthyFeedbackService.onReward();
+      final celebrate = await HealthyFeedbackService.onPurchase();
       if (!mounted) return;
       if (celebrate) {
         HealthyCelebration.show(
