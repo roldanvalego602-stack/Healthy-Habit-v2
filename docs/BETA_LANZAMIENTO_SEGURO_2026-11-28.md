@@ -33,7 +33,7 @@ El cliente beta se activa **únicamente** con `--dart-define=HH_BETA_HABITS_CLIE
 
 ### Economía y funcionalidades
 
-- **Hábitos:** 36 identificadores del catálogo oficial, activación, registro y cancelación por transacciones idempotentes de servidor. En beta no escribir progreso desde Flutter.
+- **Hábitos:** 38 identificadores del catálogo oficial, activación, registro y cancelación por transacciones idempotentes de servidor. En beta no escribir progreso desde Flutter.
 - **Tienda:** compra y equipamiento por Functions, y fecha comercial obligatoria para ofertas de beta; nunca se aceptan importes del cliente. Una operación antigua procesada se recupera con el mismo `operationId`.
 - **Títulos:** premios por nivel basados en el nivel del servidor. Los títulos especiales requieren constancia independiente de `system/title_attestations`. Sin emisor de constancias, permanecen bloqueados.
 - **Desafíos:** se permite la simulación sin cobro, pero el pago verificado NO se habilita sin un emisor fiable de `system/challenge_attestations`. Se prohíbe confiar en documentos históricos con `progressVerified: true`.
@@ -102,7 +102,7 @@ Estos pasos requieren credenciales del propietario y **no se pueden certificar m
 - [ ] **App Check para APK externo:** registrar paquete y SHA-256 de la clave final de firma; configurar el proveedor Play Integrity para distribución **exclusivamente fuera de Google Play**: `PLAY_RECOGNIZED` **no requerido**, `LICENSED` **no requerido**, nivel mínimo **Device integrity** (`MEETS_DEVICE_INTEGRITY`). Google recomienda explícitamente estos parámetros para APK externos (https://firebase.google.com/docs/app-check/android/play-integrity-provider). Comprobar en teléfonos físicos que la atestación funciona antes de exigir App Check a todos. Registrar la aplicación/activar Play Integrity API si lo exige la configuración de Google Cloud/Play Console, pero **sin publicar** la app en una tienda. No distribuir tokens de depuración.
 - [ ] **Firma Android:** crear archivo privado `android/key.properties` desde el ejemplo y una clave propia `.jks`; registrar huella SHA en Firebase. El APK de release **no** usa la firma debug y la compilación falla sin credenciales.
 - [ ] **Privacidad y cumplimiento:** comprobar consentimiento, eliminación de fotos, retención, política de datos, tratamiento de cuentas, URLs de fotos de perfil y métricas mínimas de diagnóstico.
-- [ ] **Pruebas en Android:** inicio y cierre de sesión, 36 hábitos, registrar/cancelar, rachas, monedas, compras, Armario/UFO, perfiles, búsqueda, invitaciones, desafíos de demostración, chat, redes lentas, reconexión, reintentos y múltiples cuentas. Probar accesibilidad y escala de texto.
+- [ ] **Pruebas en Android:** inicio y cierre de sesión, 38 hábitos, registrar/cancelar, rachas, monedas, compras, Armario/UFO, perfiles, búsqueda, invitaciones, desafíos de demostración, chat, redes lentas, reconexión, reintentos y múltiples cuentas. Probar accesibilidad y escala de texto.
 - [ ] **Firebase Rules activas:** contrastar en Console (no solo CI) que la base nombrada `default` recibió las reglas restrictivas; comprobar ausencia de cualquier wildcard abierto y que `/system` no es escribible.
 - [ ] **Allowlist y activación coordinada:** solo después de verificar todo, configurar las variables backend con UIDs nuevos de tester autorizados. Todas las demás cuentas deben recibir `permission-denied`.
 - [ ] **Monitoreo:** errores `permission-denied` de accesos legítimos, fallos de Functions, retención Storage, uso Cloud Vision, presupuesto/coste y respuesta ante incidencias.
@@ -176,3 +176,29 @@ Prueba manual en dispositivos Android:
 6. Cerrar sesión y confirmar cancelación de avisos del usuario anterior. Revisar resultados de `beta_quality_gate.yml` y `beta_security_emulator.yml` antes de activar reglas reales.
 
 **La programación del dispositivo es orientativa.** Para campañas remotas, mensajes urgentes o verdaderos avisos sobre nuevas ofertas se requerirán más adelante FCM, lógica de backend y consentimiento específico. No simular estos eventos con avisos predefinidos.
+
+## 8. Revisión de cierre — 30 de noviembre de 2026
+
+**Fuente:** revisión directa de `main`, sin conexión administrativa a Firebase ni despliegue.
+
+### Alcance seguro de la primera beta privada
+
+- **Objetivo:** distribuir un APK Android release firmado a un máximo de 20 participantes autorizados, sin tienda pública. El código QR facilita la instalación, pero no concede acceso.
+- **Hábitos:** el catálogo ahora incluye 38 identificadores (36 generales y 2 de destreza mental). El backend tiene políticas y pruebas para los 38; la capa de claves de recuperación de beta se actualizó para admitir `ment_001` y `ment_002`. La resolución real del juego sigue siendo una declaración local; no anunciarla como prueba criptográfica.
+- **Pareja:** invitación y registro propio disponibles; **finalización conjunta verificable aún no implementada**. No comunicar «ambos completaron» ni conceder premios de pareja a partir de estados editables por Flutter. La interfaz debe mantener visible esta limitación.
+- **Mr. Healthy:** el comando `busca` ofrece búsquedas explícitas en Wikipedia en español, no búsqueda web general. Su callable debe estar desplegada y su cuota verificada en entorno de prueba; no garantizar disponibilidad de internet por el código cliente.
+- **Evidencias fotográficas y premios experimentales:** mantener apagados hasta auditar Storage, consentimiento, purga e integridad del otorgamiento.
+- **Datos históricos:** utilizar cuentas nuevas para el piloto o una migración auditada; no certificar automáticamente XP, monedas, compras o amistades heredadas de reglas previas.
+
+### Puerta de salida obligatoria
+
+1. Confirmar `main` actualizado y CI del **último** commit. Ejecutar `flutter analyze --no-fatal-infos lib`, `flutter test`, `npm --prefix functions test`, pruebas de emulador de reglas y operaciones, y las pruebas del cliente para 38 hábitos.
+2. Verificar en consola el **ruleset activo** de Firestore `default`, la política activa de Storage, los servicios Functions desplegados y App Check del APK firmado. Los archivos locales por sí solos no acreditan configuración remota.
+3. Realizar pruebas con **dos cuentas autorizadas y una no autorizada**, incluyendo inscripción por código, cierre de sesión, pérdida de conexión, reintentos idempotentes, compras, XP, amistad, privacidad de otros usuarios y recuperación de contraseña.
+4. Validar en Android real la navegación compacta, contraste, teclado, Mr. Healthy, los dos desafíos mentales, el registro individual desde la pantalla dividida de pareja y las rutas que todavía muestran funciones pendientes.
+5. Verificar clave de firma, `applicationId`, `versionCode` y SHA-256 de la APK release; comprobar que una versión previa puede actualizarse sin perder datos.
+6. Solo tras aprobación, habilitar funciones y reglas correspondientes, distribuir el APK por HTTPS con QR y preparar un mecanismo de revocación de testers y del enlace.
+
+**Decisión a la fecha de esta revisión: NO DISTRIBUIR.** La revisión estática no demuestra aprobación de CI del commit actual, cierre de pruebas en dos dispositivos, estado remoto de inscripción/App Check ni un APK firmado y probado. No usar permisos abiertos para sortear `permission-denied`.
+
+**Operación local:** conservar los cambios del propietario; trabajar únicamente en `main` y en la carpeta existente. No usar `git reset --hard`, `git clean`, worktrees ni duplicaciones de proyecto.
