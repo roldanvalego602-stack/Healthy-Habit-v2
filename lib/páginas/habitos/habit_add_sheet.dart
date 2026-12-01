@@ -295,7 +295,7 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                   const SizedBox(width: 12),
                   Expanded(child: FilledButton.icon(
                     key: const ValueKey('confirm-official-habit'),
-                    onPressed: _valid ? _confirm : null,
+                    onPressed: _confirm,
                     icon: const Icon(Icons.add_task_rounded, size: 18),
                     label: const Text('Agregar hábito'),
                   )),
