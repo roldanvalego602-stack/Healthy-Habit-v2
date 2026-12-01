@@ -90,7 +90,12 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
   function inputMulti(uid, habitId, operationId, now = fixedDay) {
     return {
       db, uid, now,
-      data: {habitId, attemptId: "attempt-1", operationId},
+      data: {
+        habitId, attemptId: "attempt-1", operationId,
+        ...(habitId.startsWith("ment_") ? {
+          interaction: {type: "counter", target: 1, value: 1, unit: "sesion"},
+        } : {}),
+      },
     };
   }
 
@@ -725,10 +730,10 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     };
   }
 
-  test("motor oficial: Firestore acredita los 36 hábitos una vez", async () => {
+  test("motor oficial: Firestore acredita los 38 hábitos una vez", async () => {
     const {SERVER_CATALOG} = require("../official_habit_catalog");
     const ids = Object.keys(SERVER_CATALOG);
-    assert.equal(ids.length, 36);
+    assert.equal(ids.length, 38);
     for (const habitId of ids) {
       const uid = `integration-official-${habitId}`;
       const {ref, attempt} = await seedOfficial(uid, habitId);
@@ -829,10 +834,10 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
     assert.equal((await attempt.collection("logs").get()).size, 0);
   });
 
-  test("motor oficial: activa y cancela los 36 hábitos con reintentos", async () => {
+  test("motor oficial: activa y cancela los 38 hábitos con reintentos", async () => {
     const {SERVER_CATALOG} = require("../official_habit_catalog");
     const ids = Object.keys(SERVER_CATALOG);
-    assert.equal(ids.length, 36);
+    assert.equal(ids.length, 38);
     for (const habitId of ids) {
       const uid = `integration-lifecycle-${habitId}`;
       const user = await seedActivation(uid, {xp: 11000});
