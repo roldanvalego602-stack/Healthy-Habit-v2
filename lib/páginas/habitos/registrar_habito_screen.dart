@@ -164,7 +164,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
 
   Future<void> _openMentalChallenge() async {
     if (!_mentalHabit || _guardando || _mentalRegisteredToday ||
-        _mentalRefreshing) return;
+        _mentalRefreshing) {
+      return;
+    }
     setState(() => _mentalRefreshing = true);
     try {
       await Navigator.of(context).push<void>(MaterialPageRoute<void>(
