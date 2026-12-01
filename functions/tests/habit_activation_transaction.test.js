@@ -87,8 +87,8 @@ test("una versión o secuencia alterada se rechaza antes de escribir", () => {
   }), RegistrationPolicyError);
 });
 
-test("la activación oficial permite los 36 hábitos sin cambiar el piloto", () => {
-  assert.equal(Object.keys(SERVER_CATALOG).length, 36);
+test("la activación oficial permite los 38 hábitos sin cambiar el piloto", () => {
+  assert.equal(Object.keys(SERVER_CATALOG).length, 38);
   for (const habitId of Object.keys(SERVER_CATALOG)) {
     const payload = {
       habitId, attemptId: "official_attempt_0001",
