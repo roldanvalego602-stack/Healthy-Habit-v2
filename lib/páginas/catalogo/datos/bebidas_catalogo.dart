@@ -5,7 +5,7 @@ const bebidasCatalogo = <CatalogoItem>[
   CatalogoItem(
     id: 'agua_natural', titulo: 'Agua natural', categoria: 'Bebidas',
     descripcion: 'Bebida cotidiana para hidratarse sin aportar azúcares añadidos.', dificultad: 'Información general',
-    icono: 'water_drop', imagen: '',
+    icono: 'water_drop', imagen: 'assets/images/catalogo/agua natural.jpeg',
     etiquetas: ['Hidratación', 'Sin azúcar añadida'],
     beneficios: ['Permite conocer características de la bebida y elegir de manera informada.'],
     pasos: ['Consulta ingredientes, tamaño de porción y etiquetado nutricional.'],
@@ -18,7 +18,7 @@ const bebidasCatalogo = <CatalogoItem>[
   CatalogoItem(
     id: 'agua_mineral', titulo: 'Agua mineral sin sabor', categoria: 'Bebidas',
     descripcion: 'Agua carbonatada sin sabor ni azúcares añadidos.', dificultad: 'Información general',
-    icono: 'water_drop', imagen: '',
+    icono: 'water_drop', imagen: 'assets/images/catalogo/agua mineral.jpeg',
     etiquetas: ['Hidratación', 'Sin azúcar añadida'],
     beneficios: ['Permite conocer características de la bebida y elegir de manera informada.'],
     pasos: ['Consulta ingredientes, tamaño de porción y etiquetado nutricional.'],
@@ -31,7 +31,7 @@ const bebidasCatalogo = <CatalogoItem>[
   CatalogoItem(
     id: 'infusion', titulo: 'Infusión sin azúcar', categoria: 'Bebidas',
     descripcion: 'Infusión de hierbas o té preparada sin endulzar.', dificultad: 'Información general',
-    icono: 'water_drop', imagen: '',
+    icono: 'water_drop', imagen: 'assets/images/catalogo/infusion sin azucar.jpeg',
     etiquetas: ['Sin azúcar añadida', 'Infusiones'],
     beneficios: ['Permite conocer características de la bebida y elegir de manera informada.'],
     pasos: ['Consulta ingredientes, tamaño de porción y etiquetado nutricional.'],
@@ -44,7 +44,7 @@ const bebidasCatalogo = <CatalogoItem>[
   CatalogoItem(
     id: 'leche', titulo: 'Leche sin azúcar añadida', categoria: 'Bebidas',
     descripcion: 'Bebida que puede aportar proteína y calcio, según su presentación.', dificultad: 'Información general',
-    icono: 'water_drop', imagen: '',
+    icono: 'water_drop', imagen: 'assets/images/catalogo/leche sin azucar.jpeg',
     etiquetas: ['Proteína', 'Lácteos'],
     beneficios: ['Permite conocer características de la bebida y elegir de manera informada.'],
     pasos: ['Consulta ingredientes, tamaño de porción y etiquetado nutricional.'],
@@ -57,7 +57,7 @@ const bebidasCatalogo = <CatalogoItem>[
   CatalogoItem(
     id: 'cafe', titulo: 'Café sin azúcar', categoria: 'Bebidas',
     descripcion: 'Café preparado sin azúcar añadida.', dificultad: 'Información general',
-    icono: 'water_drop', imagen: '',
+    icono: 'water_drop', imagen: 'assets/images/catalogo/cafe sin azucar.jpeg',
     etiquetas: ['Cafeína', 'Sin azúcar añadida'],
     beneficios: ['Permite conocer características de la bebida y elegir de manera informada.'],
     pasos: ['Consulta ingredientes, tamaño de porción y etiquetado nutricional.'],
@@ -70,7 +70,7 @@ const bebidasCatalogo = <CatalogoItem>[
   CatalogoItem(
     id: 'jugo', titulo: 'Jugo de fruta', categoria: 'Bebidas',
     descripcion: 'Bebida que puede aportar azúcares libres incluso sin azúcar añadida.', dificultad: 'Información general',
-    icono: 'water_drop', imagen: '',
+    icono: 'water_drop', imagen: 'assets/images/catalogo/jugo de frutas.jpeg',
     etiquetas: ['Azúcares', 'Fruta'],
     beneficios: ['Permite conocer características de la bebida y elegir de manera informada.'],
     pasos: ['Consulta ingredientes, tamaño de porción y etiquetado nutricional.'],
@@ -83,7 +83,7 @@ const bebidasCatalogo = <CatalogoItem>[
   CatalogoItem(
     id: 'refresco', titulo: 'Refresco azucarado', categoria: 'Bebidas',
     descripcion: 'Bebida que suele contener azúcar añadida.', dificultad: 'Información general',
-    icono: 'water_drop', imagen: '',
+    icono: 'water_drop', imagen: 'assets/images/catalogo/refresco azucarado.jpeg',
     etiquetas: ['Azúcares', 'Ocasional'],
     beneficios: ['Permite conocer características de la bebida y elegir de manera informada.'],
     pasos: ['Consulta ingredientes, tamaño de porción y etiquetado nutricional.'],
