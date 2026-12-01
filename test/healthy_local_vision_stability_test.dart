@@ -24,4 +24,23 @@ void main() {
         findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('registro habilita análisis local sin exigir subir evidencia',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(
+        child: HealthyLocalVisionPanel(
+          image: Uint8List.fromList([1, 2, 3]),
+          analyzeOnSelection: true,
+          habitTitle: 'Comer frutas y verduras',
+          category: 'Frutas y verduras',
+        ),
+      )),
+    ));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('healthy-local-vision-panel')),
+        findsOneWidget);
+    // Los dispositivos sin soporte de ML Kit no deben bloquear el registro.
+    expect(tester.takeException(), isNull);
+  });
 }
