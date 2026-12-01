@@ -2,7 +2,7 @@
 
 // Solo catálogo oficial: no permite rutas arbitrarias ni IDs de documentos
 // usados para acceder a otros usuarios.
-const OFFICIAL_ID = /^(?:alim|hidr|ener|bien)_00[1-9]$/;
+const OFFICIAL_ID = /^(?:(?:alim|hidr|ener|bien)_00[1-9]|ment_00[12])$/;
 const DOCUMENT_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 class RegistrationPolicyError extends Error {
