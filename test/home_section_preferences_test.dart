@@ -12,7 +12,7 @@ void main() {
   });
   tearDown(() => SharedPreferencesAsyncPlatform.instance = null);
 
-  testWidgets('Inicio permite ocultar ranking y guardar las preferencias',
+  testWidgets('Inicio permite mostrar ranking y guardar las preferencias',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: HomeSectionPreferences(
@@ -31,8 +31,16 @@ void main() {
     expect(find.text('Visible: false'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('test-open-settings')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(
-      const ValueKey('home-section-toggle-ranking')));
+    // ListView solo construye las opciones visibles; Ranking puede estar
+    // debajo del viewport del modal en pantallas pequeñas de prueba.
+    final ranking = find.byKey(
+      const ValueKey('home-section-toggle-ranking'));
+    await tester.scrollUntilVisible(
+      ranking, 160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(ranking);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
