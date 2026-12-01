@@ -15,6 +15,35 @@ test("detecta la regla global que abre la base nombrada default", () => {
   assert.match(inspectRules(rules).join(" "), /Regla global/);
 });
 
+test("bloquea escritura global aunque la condición sea true", () => {
+  const rules = header +
+    "match /{document=**} { allow write: if true; }" + footer;
+  assert.match(inspectRules(rules).join(" "), /Regla global/);
+});
+
+test("bloquea create, update o delete global sin autorización", () => {
+  for (const action of ["create", "update", "delete"]) {
+    const rules = header +
+      `match /{document=**} { allow ${action}: if request.auth != null; }` +
+      footer;
+    assert.match(inspectRules(rules).join(" "), /Regla global/,
+      `Acción insegura: ${action}`);
+  }
+});
+
+test("bloquea escritura abierta en system aunque sea true", () => {
+  const rules = header +
+    "match /system/{document=**} { allow write: if true; }" + footer;
+  assert.match(inspectRules(rules).join(" "), /Configuración de sistema/);
+});
+
+test("permite lectura pública sin habilitar escritura", () => {
+  const rules = header +
+    "match /{document=**} { allow read: if true; allow write: if false; }" +
+    footer;
+  assert.deepEqual(inspectRules(rules), []);
+});
+
 test("detecta permisos generales de escritura al sistema", () => {
   const rules = header +
     "match /system/{document=**} { allow read, write: if request.auth != null; }" +
