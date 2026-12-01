@@ -18,7 +18,11 @@ function input(habitId) {
 function state(habitId, overrides = {}) {
   const catalog = SERVER_CATALOG[habitId];
   return {
-    data: input(habitId),
+    data: { ...input(habitId),
+      ...(habitId.startsWith("ment_") ? {interaction: {
+        type: "counter", value: 1, target: 1, unit: "sesion",
+      }} : {}),
+    },
     user: {xp: 0, habitCoins: 100, claimedLevelRewards: []},
     attempt: {
       habitId, status: "inProgress", progress: 0,
@@ -130,4 +134,28 @@ test("el cálculo no cambia el estado persistido recibido", () => {
   const original = JSON.stringify(valid);
   planOfficialReward(valid);
   assert.equal(JSON.stringify(valid), original);
+});
+
+test("desafíos mentales exigen declaración de juego finalizado", () => {
+  for (const habitId of ["ment_001", "ment_002"]) {
+    assert.throws(() => parseOfficialRegistration(input(habitId)),
+      /Completa el desafío mental/);
+    assert.throws(() => parseOfficialRegistration({
+      ...input(habitId), interaction: {
+        type: "counter", value: 0, target: 1, unit: "sesion",
+      },
+    }));
+    const valid = parseOfficialRegistration({
+      ...input(habitId), interaction: {
+        type: "counter", value: 1, target: 1, unit: "sesion",
+      },
+    });
+    assert.equal(valid.interaction.verified, false);
+    assert.equal(valid.habitId, habitId);
+    const reward = planOfficialReward(state(habitId));
+    assert.equal(reward.xpAwarded, 10);
+    assert.throws(() => planOfficialReward({
+      ...state(habitId), periodCount: 1,
+    }), /límite/);
+  }
 });
