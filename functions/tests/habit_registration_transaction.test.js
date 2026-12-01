@@ -426,7 +426,7 @@ test("rechaza UTC implícito si el perfil ya tiene calendario local", async () =
   assert.equal(db.docs.get("users/alice").xp, 0);
 });
 
-test("motor transaccional oficial admite los 36 hábitos y acredita XP correcto", async () => {
+test("motor transaccional oficial admite los 38 hábitos y acredita XP correcto", async () => {
   const {SERVER_CATALOG} = require("../official_habit_catalog");
   for (const [habitId, catalog] of Object.entries(SERVER_CATALOG)) {
     const db = seededMultiDb(habitId);
@@ -436,6 +436,9 @@ test("motor transaccional oficial admite los 36 hábitos y acredita XP correcto"
     const operationId = `official_registration_${habitId}`;
     const options = {db, uid: "alice", now: args.now, data: {
       habitId, attemptId: "attempt-1", operationId,
+      ...(habitId.startsWith("ment_") ? {
+        interaction: {type: "counter", value: 1, target: 1, unit: "sesion"},
+      } : {}),
     }};
     const first = await registerOfficialHabitTransaction(options);
     assert.equal(first.alreadyProcessed, false, habitId);
