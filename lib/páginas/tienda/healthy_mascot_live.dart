@@ -56,6 +56,7 @@ class HealthyMascotLive extends StatelessWidget {
       }
       // Alineación idéntica a Armario: nunca restaurar una sudadera
       // histórica sobre el rostro aunque tenga coordenadas previas.
+      if (!isShopItemVisible(id)) continue;
       final item = shopItemById(id);
       final isTorso = item?.slot == 'torso';
       final double safeSize = isTorso
@@ -86,6 +87,7 @@ class HealthyMascotLive extends StatelessWidget {
         for (final entry in equipped.entries)
           if (custom.containsKey(entry.value) &&
               entry.key != 'skin' && entry.key != 'aura' &&
+              isShopItemVisible(entry.value) &&
               shopItemById(entry.value) != null)
             Positioned(
               left: custom[entry.value]!['x']!,
