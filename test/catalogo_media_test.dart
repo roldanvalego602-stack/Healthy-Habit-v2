@@ -5,7 +5,7 @@ import 'package:healthy_habit/páginas/catalogo/datos/catalogo_datos.dart';
 
 void main() {
   testWidgets('ficha sin foto usa una ilustración integrada', (tester) async {
-    final item = alimentosCatalogo.firstWhere((item) => item.id == 'manzana');
+    final item = alimentosCatalogo.firstWhere((item) => item.id == 'frijoles');
     expect(item.imagen, isEmpty);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: CatalogoMedia(item: item, altura: 130)),
