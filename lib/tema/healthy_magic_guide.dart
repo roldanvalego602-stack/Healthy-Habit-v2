@@ -315,13 +315,27 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
     super.initState();
     _hover = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 2000),
-    )..repeat();
+    );
+    HealthyUfoVisibility.enabled.addListener(_syncVisibility);
+    _syncVisibility();
     _suggestionTimer = Timer.periodic(const Duration(minutes: 6), (_) {
       unawaited(_maybeSuggest());
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _portal.show();
     });
+  }
+
+  void _syncVisibility() {
+    if (HealthyUfoVisibility.enabled.value) {
+      if (!_hover.isAnimating) _hover.repeat();
+    } else {
+      _hover.stop();
+      _hideTipTimer?.cancel();
+      _tip = null;
+      _expanded = false;
+      _dragging = false;
+    }
   }
 
   Future<void> _openGuide() async {
@@ -389,6 +403,7 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
 
   @override
   void dispose() {
+    HealthyUfoVisibility.enabled.removeListener(_syncVisibility);
     _suggestionTimer?.cancel();
     _hideTipTimer?.cancel();
     _hover.dispose();
