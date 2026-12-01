@@ -30,7 +30,7 @@ test('recompensas y precios usan imagen de moneda real', () => {
   assert.match(streak, /HealthyCoinIcon\(/);
   assert.doesNotMatch(streak, /🪙/);
   assert.match(dialog, /HealthyCoinAmount\(/);
-  assert.match(shopSound, /HealthyRetroSoundService\.play\('purchase'\)/);
+  assert.match(shopSound, /HealthyRetroSoundService\.playConfirmed\(const \['purchase'\]\)/);
 });
 
 test('pareja enseña ambos perfiles sin afirmar registros no certificados', () => {
@@ -38,4 +38,17 @@ test('pareja enseña ambos perfiles sin afirmar registros no certificados', () =
   assert.match(pair, /AmigosServicio\.perfiles\(\[sender, recipient\]\)/);
   assert.match(pair, /no se sincronizan/);
   assert.doesNotMatch(pair, /habitCoins:\s*\d+/);
+});
+
+test('beta incorpora los diez eventos con versiones clásicas y Cosmos', () => {
+  for (const kind of [
+    'tap', 'purchase', 'coins_gain', 'achievement', 'level_up',
+    'habit_register', 'habit', 'streak_reward', 'equip', 'error',
+  ]) {
+    assert.match(synth, new RegExp('"' + kind + '"\\\\s*->'));
+    assert.match(sound, new RegExp("'" + kind + "'"));
+  }
+  assert.match(synth, /cosmosScore\(kind: String\)/);
+  assert.match(sound, /efectoPrincipal\(Iterable<String> eventos\)/);
+  assert.match(sound, /playConfirmed\(/);
 });
