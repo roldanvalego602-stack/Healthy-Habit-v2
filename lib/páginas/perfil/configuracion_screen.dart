@@ -12,6 +12,7 @@ import '../../tema/healthy_visual_mode.dart';
 import '../../servicios/healthy_reminders_service.dart';
 import 'healthy_feedback_screen.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
+import '../../tema/healthy_magic_guide.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -866,6 +867,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
               () => _choose('modoVisual', 'Rendimiento visual', ['Lite', 'Normal']),
               value: _str('modoVisual'),
               subtitle: 'Lite reduce animaciones y efectos sin quitar funciones',
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: HealthyUfoVisibility.enabled,
+              builder: (context, visible, _) => SwitchListTile(
+                key: const ValueKey('configuracion-mostrar-ufo'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text('Mostrar UFO de Mr. Healthy',
+                    style: TextStyle(color: navy, fontSize: 13.5,
+                        fontWeight: FontWeight.w700)),
+                subtitle: Text(
+                  'Oculta el radar flotante y sus sugerencias. '
+                  'Puedes activarlo de nuevo aquí.',
+                  style: TextStyle(fontSize: 11, color: muted),
+                ),
+                value: visible,
+                activeTrackColor: green,
+                onChanged: (value) async {
+                  try {
+                    await HealthyUfoVisibility.setEnabled(value);
+                  } catch (_) {
+                    if (mounted) _message('No se pudo guardar la preferencia del UFO.');
+                  }
+                },
+              ),
             ),
             _toggle('sonidosApp', 'Sonidos de la app'),
             _action(
