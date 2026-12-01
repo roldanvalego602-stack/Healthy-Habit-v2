@@ -4,6 +4,7 @@ import '../../tema/healthy_theme.dart';
 import '../perfil/amigos_servicio.dart';
 import 'catalogo.dart';
 import 'habitos_pareja_servicio.dart';
+import 'registrar_habito_screen.dart';
 
 /// Invitaciones y participación voluntaria en hábitos con un amigo.
 /// El avance se registra en la cuenta de cada persona, no se comparte XP.
@@ -216,6 +217,139 @@ class _HabitosEnParejaScreenState extends State<HabitosEnParejaScreen> {
     );
   }
 
+  /// Panel de registro propio: nunca lee registros privados del compañero.
+  /// El estado conjunto requiere una constancia autorizada del servidor.
+  Widget _sharedRegistrationPanel(Map<String, dynamic> invite) {
+    final me = _uid;
+    final habitId = invite['habitId']?.toString() ?? '';
+    if (me == null || habitId.isEmpty) return const SizedBox.shrink();
+    final habit = findHabitById(habitId);
+    if (habit == null) return const SizedBox.shrink();
+    final current = FirebaseFirestore.instance
+        .collection('users').doc(me)
+        .collection('user_habits').doc(habitId);
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: current.snapshots(),
+      builder: (context, habitSnapshot) {
+        final data = habitSnapshot.data?.data();
+        final attemptId = (data?['latestAttemptId'] ??
+            data?['lastAttemptId'])?.toString();
+        final active = data?['latestStatus'] == 'inProgress' &&
+            attemptId != null && attemptId.isNotEmpty;
+        return Card(
+          color: HealthyAdaptive.surface,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Registro de los dos participantes',
+                  style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 10),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _pairSide(
+                    title: 'Tú',
+                    description: active
+                        ? 'Tu hábito está activo'
+                        : 'Activa tu hábito para registrar',
+                    icon: Icons.person_rounded,
+                    highlight: true,
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: _pairSide(
+                    title: 'Tu compañero',
+                    description: 'Registro privado, aún sin estado compartido',
+                    icon: Icons.person_outline_rounded,
+                    highlight: false,
+                  )),
+                ]),
+                const SizedBox(height: 10),
+                if (habitSnapshot.hasError)
+                  const Text('No se pudo consultar tu hábito. Revisa tu conexión.'),
+                if (active)
+                  StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                    stream: current.collection('attempts')
+                        .doc(attemptId).snapshots(),
+                    builder: (context, attemptSnapshot) {
+                      final attempt = attemptSnapshot.data?.data();
+                      final progress = attempt?['progress'];
+                      final target = attempt?['target'];
+                      final count = progress is num ? progress.toInt() : 0;
+                      final goal = target is num ? target.toInt() : 0;
+                      final valid = attempt?['status'] == 'inProgress' &&
+                          goal > 0 && count >= 0;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (valid) ...[
+                            Text('Tu progreso individual: $count / $goal'),
+                            const SizedBox(height: 5),
+                            LinearProgressIndicator(
+                              value: (count / goal).clamp(0.0, 1.0).toDouble(),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          FilledButton.icon(
+                            onPressed: valid && _busy == null
+                                ? () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => RegistrarHabitoScreen(
+                                        habitId: habitId,
+                                        attemptId: attemptId,
+                                        habitTitle: habit['title'] as String,
+                                        category: habit['category'] as String,
+                                        currentProgress: count,
+                                        goal: goal,
+                                      ),
+                                    ),
+                                  )
+                                : null,
+                            icon: const Icon(Icons.edit_note_rounded),
+                            label: const Text('Registrar mi hábito'),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                const SizedBox(height: 8),
+                Text(
+                  'La actividad conjunta solo podrá marcarse completada '
+                  'cuando el servidor confirme un registro de cada '
+                  'participante en el mismo periodo. Por ahora no se '
+                  'muestra una finalización conjunta sin esa comprobación.',
+                  style: TextStyle(fontSize: 11, color: HealthyAdaptive.muted),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _pairSide({
+    required String title,
+    required String description,
+    required IconData icon,
+    required bool highlight,
+  }) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: highlight
+          ? HealthyAdaptive.background
+          : HealthyAdaptive.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: HealthyAdaptive.muted.withValues(alpha: 0.25)),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: HealthyAdaptive.accent),
+      const SizedBox(height: 5),
+      Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      Text(description, style: const TextStyle(fontSize: 12)),
+    ]),
+  );
+
   Widget _invitations(
       QuerySnapshot<Map<String, dynamic>> snapshot, String side) {
     final items = snapshot.docs.where((doc) =>
@@ -256,6 +390,8 @@ class _HabitosEnParejaScreenState extends State<HabitosEnParejaScreen> {
                 if (item.data()['status'] == 'aceptada') ...[
                   const SizedBox(height: 10),
                   _participantPortraits(item.data()),
+                  const SizedBox(height: 10),
+                  _sharedRegistrationPanel(item.data()),
                 ],
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 6, children: [
