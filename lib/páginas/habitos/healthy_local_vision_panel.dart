@@ -13,6 +13,7 @@ class HealthyLocalVisionPanel extends StatefulWidget {
     super.key,
     required this.image,
     this.saving = false,
+    this.analyzeOnSelection = false,
     this.habitTitle = '',
     this.category = '',
     this.initialProfile,
@@ -20,6 +21,7 @@ class HealthyLocalVisionPanel extends StatefulWidget {
 
   final Uint8List image;
   final bool saving;
+  final bool analyzeOnSelection;
   final String habitTitle;
   final String category;
   final String? initialProfile;
@@ -55,8 +57,13 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
     _profile = widget.initialProfile ??
         HealthyVisualMatch.suggestedProfile(
           widget.habitTitle, widget.category);
-    // Reconocimiento solamente por acción del usuario: evita cargar
-    // ML Kit / ONNX al abrir la cámara o al cambiar de fotografía.
+    // El registro de hábitos habilita reconocimiento al seleccionar la
+    // fotografía, una acción explícita. La inferencia sigue siendo local.
+    if (widget.analyzeOnSelection) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !widget.saving) _analyze();
+      });
+    }
   }
 
   @override
@@ -77,6 +84,11 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
           HealthyVisualMatch.suggestedProfile(
               widget.habitTitle, widget.category);
       _modelError = null;
+      if (widget.analyzeOnSelection) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !widget.saving) _analyze();
+        });
+      }
     }
   }
 
