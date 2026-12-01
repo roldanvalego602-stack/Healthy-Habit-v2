@@ -94,9 +94,6 @@ class _HomeScreen2State extends State<HomeScreen2>
     with WidgetsBindingObserver {
   int _selectedIndex = 0;
   bool? _betaAutorizado;
-  // La primera carga de logros es una línea base, nunca una recompensa nueva.
-  String? _logrosAudioUid;
-  Set<String>? _logrosAudioConocidos;
   String? _betaAccesoError;
   bool _inscribiendoBeta = false;
 
@@ -619,6 +616,11 @@ class _HomeScreen2State extends State<HomeScreen2>
 // ====================================================
 
 class _HomeContent extends StatelessWidget {
+  // Seguimiento compartido entre reconstrucciones de la tarjeta Inicio.
+  // La primera instantánea establece el historial; solo nuevos IDs suenan.
+  static String? _logrosAudioUid;
+  static Set<String>? _logrosAudioConocidos;
+
   const _HomeContent({
     super.key,
     required this.name,
