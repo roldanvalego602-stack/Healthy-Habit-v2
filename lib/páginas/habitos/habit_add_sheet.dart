@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'mental_habit_policy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../tema/healthy_theme.dart';
@@ -92,6 +93,12 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
   }
 
   void _confirm() {
+    if (MentalHabitPolicy.isMental(widget.habit.id)) {
+      Navigator.of(context).pop(<String, dynamic>{
+        'type': 'manual', 'target': 1, 'unit': 'vez',
+      });
+      return;
+    }
     if (!_valid) return;
     final target = _type == 'manual' ? 1 : int.parse(_target.text.trim());
     Navigator.of(context).pop(<String, dynamic>{
@@ -272,13 +279,17 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                         Icon(Icons.check_circle_rounded,
                           color: HealthyAdaptive.accent),
                         const SizedBox(width: 9),
-                        Expanded(child: Text(_type == 'manual'
-                            ? 'Registro sencillo · un toque por sesión'
-                            : 'Herramienta: $_toolLabel',
+                        Expanded(child: Text(
+                          MentalHabitPolicy.isMental(habit.id)
+                            ? 'Herramienta fija: ${MentalHabitPolicy.labelFor(habit.id)}'
+                            : _type == 'manual'
+                              ? 'Registro sencillo · un toque por sesión'
+                              : 'Herramienta: $_toolLabel',
                           style: TextStyle(color: HealthyAdaptive.text,
                               fontWeight: FontWeight.w700))),
                       ]),
                     ),
+                    if (!MentalHabitPolicy.isMental(habit.id))
                     Align(alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: () => setState(() =>
@@ -291,7 +302,8 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                             : 'Elegir otra herramienta'),
                       ),
                     ),
-                    if (_toolsExpanded)
+                    if (!MentalHabitPolicy.isMental(habit.id) &&
+                        _toolsExpanded)
                     DropdownButtonFormField<String>(
                       key: const ValueKey('habit-add-tool'),
                       initialValue: _type,
@@ -332,7 +344,8 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                         });
                       },
                     ),
-                    if (_type != 'manual') ...[
+                    if (!MentalHabitPolicy.isMental(habit.id) &&
+                        _type != 'manual') ...[
                       const SizedBox(height: 12),
                       TextField(
                         controller: _target,
@@ -351,7 +364,8 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                         onChanged: (_) => setState(() {}),
                       ),
                     ],
-                    if (_type == 'counter') ...[
+                    if (!MentalHabitPolicy.isMental(habit.id) &&
+                        _type == 'counter') ...[
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: _unit,
