@@ -40,7 +40,6 @@ class HomeSectionPreferences extends StatefulWidget {
 
 class _HomeSectionPreferencesState extends State<HomeSectionPreferences> {
   Set<String> _visible = {...HomeSectionPreferences.defaultVisible};
-  bool _ready = false;
   String get _key => 'hh_home_sections_v1_${widget.userId}';
 
   @override
@@ -54,7 +53,6 @@ class _HomeSectionPreferencesState extends State<HomeSectionPreferences> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.userId != widget.userId) {
       _visible = {...HomeSectionPreferences.defaultVisible};
-      _ready = false;
       _load();
     }
   }
@@ -68,12 +66,9 @@ class _HomeSectionPreferencesState extends State<HomeSectionPreferences> {
         _visible = saved == null
             ? {...HomeSectionPreferences.defaultVisible}
             : saved.where(HomeSectionPreferences.sections.containsKey).toSet();
-        _ready = true;
       });
     } catch (_) {
-      if (mounted && widget.userId == expected) {
-        setState(() => _ready = true);
-      }
+      // Se mantienen los valores por defecto sin romper Inicio.
     }
   }
 
