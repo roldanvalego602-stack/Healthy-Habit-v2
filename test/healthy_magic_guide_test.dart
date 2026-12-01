@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthy_habit/tema/healthy_magic_guide.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('todas las secciones del tutorial tienen pasos con contenido', () {
@@ -11,6 +12,32 @@ void main() {
         expect(step.description.trim(), isNotEmpty);
       }
     }
+  });
+
+  testWidgets('el UFO se oculta y puede reactivarse conservando el ajuste',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await HealthyUfoVisibility.setEnabled(true);
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        floatingActionButton: HealthyMagicGuideButton(section: 'inicio'),
+      ),
+    ));
+    await tester.pump();
+    expect(find.byTooltip('Desplegar mini radar de Mr. Healthy'),
+        findsOneWidget);
+
+    await HealthyUfoVisibility.setEnabled(false);
+    await tester.pump();
+    expect(find.byTooltip('Desplegar mini radar de Mr. Healthy'),
+        findsNothing);
+    await HealthyUfoVisibility.load();
+    expect(HealthyUfoVisibility.enabled.value, isFalse);
+
+    await HealthyUfoVisibility.setEnabled(true);
+    await tester.pump();
+    expect(find.byTooltip('Desplegar mini radar de Mr. Healthy'),
+        findsOneWidget);
   });
 
   testWidgets('el botón mágico avanza, retrocede y cierra el tutorial',
