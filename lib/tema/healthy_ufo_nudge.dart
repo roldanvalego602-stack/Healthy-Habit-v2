@@ -24,7 +24,8 @@ class HealthyUfoNudge {
 
   /// Evita avisos incesantes al navegar entre pantallas o sesiones.
   static const cooldown = Duration(minutes: 45);
-  static const dragSensitivity = 1.8;
+  // Más recorrido por cada píxel del dedo, con límites de pantalla.
+  static const dragSensitivity = 2.35;
 
   static bool canSuggest(DateTime now, DateTime? last) =>
       last == null || now.difference(last) >= cooldown;
