@@ -27,6 +27,10 @@ import '../../servicios/habit_evidence_image_preparer.dart';
 import '../../servicios/operaciones_habitos_pendientes.dart';
 import '../../servicios/healthy_reminders_service.dart';
 import 'habit_interaction_card.dart';
+import 'mental_habit_policy.dart';
+import '../mente/mental_sudoku_screen.dart';
+import '../mente/mental_word_search_screen.dart';
+import 'dart:async';
 
 class RegistrarHabitoScreen extends StatefulWidget {
   final String? habitId;
@@ -53,6 +57,11 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   final TextEditingController _notaController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
   bool _eligiendoImagen = false;
+  bool _mentalReady = false;
+  bool _mentalRegisteredToday = false;
+  bool _mentalRefreshing = false;
+  Timer? _midnightRefresh;
+  bool get _mentalHabit => MentalHabitPolicy.isMental(widget.habitId);
   XFile? _imagenSeleccionada;
   Uint8List? _bytesImagen;
   bool _guardando = false;
@@ -85,7 +94,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
 
   bool get _metaCompletada => _meta > 0 && _progreso >= _meta;
   bool get _puedeGuardar =>
-      !_guardando && !_cargando && !_metaCompletada && _interactionComplete;
+      !_guardando && !_cargando && !_metaCompletada &&
+      _interactionComplete && (!_mentalHabit ||
+          (_mentalReady && !_mentalRegisteredToday));
   @override
   void initState() {
     super.initState();
@@ -108,6 +119,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
 
   @override
   void dispose() {
+    _midnightRefresh?.cancel();
     _notaController.dispose();
     super.dispose();
   }
@@ -116,6 +128,96 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
     if (value is int) return value;
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString() ?? '') ?? fallback;
+  }
+
+  Future<void> _refreshMentalState() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final id = widget.habitId;
+    if (uid == null || id == null || !MentalHabitPolicy.isMental(id)) return;
+    try {
+      final finished = await MentalHabitPolicy.completedToday(id);
+      final registered = await MentalHabitPolicy.registeredToday(uid, id);
+      if (!mounted) return;
+      setState(() {
+        _mentalReady = finished;
+        _mentalRegisteredToday = registered;
+        _interactionComplete = finished && !registered;
+        _interactionType = 'manual';
+        _interactionValue = 0;
+      });
+      _midnightRefresh?.cancel();
+      final delay = MentalHabitPolicy.nextLocalMidnight
+          .difference(DateTime.now());
+      _midnightRefresh = Timer(delay + const Duration(seconds: 1), () {
+        if (mounted) _refreshMentalState();
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _mentalReady = false;
+        _interactionComplete = false;
+        _error = 'No se pudo comprobar el desafío diario local.';
+      });
+    }
+  }
+
+  Future<void> _openMentalChallenge() async {
+    if (!_mentalHabit || _guardando || _mentalRegisteredToday ||
+        _mentalRefreshing) return;
+    setState(() => _mentalRefreshing = true);
+    try {
+      await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+        builder: (_) => widget.habitId == MentalHabitPolicy.sudokuHabitId
+            ? const MentalSudokuScreen()
+            : const MentalWordSearchScreen(),
+      ));
+      if (mounted) await _refreshMentalState();
+    } finally {
+      if (mounted) setState(() => _mentalRefreshing = false);
+    }
+  }
+
+  Widget _mentalChallengeCard() {
+    final id = widget.habitId!;
+    return Card(
+      key: const ValueKey('habit-required-mental-game'),
+      color: HealthyAdaptive.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(id == MentalHabitPolicy.sudokuHabitId
+                ? Icons.grid_on_rounded : Icons.abc_rounded,
+              color: HealthyAdaptive.accent, size: 28),
+            const SizedBox(width: 9),
+            Expanded(child: Text(MentalHabitPolicy.labelFor(id),
+              style: const TextStyle(fontWeight: FontWeight.w900))),
+          ]),
+          const SizedBox(height: 9),
+          Text(_mentalRegisteredToday
+              ? 'Sesión registrada hoy. Disponible nuevamente '
+                  'después de las 00:00 del siguiente día.'
+              : _mentalReady
+                  ? 'Desafío resuelto. Puedes registrar la sesión.'
+                  : 'Resuelve el desafío antes de registrar la sesión. '
+                    'Esta herramienta es fija y no puede cambiarse.'),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            key: const ValueKey('habit-open-mental-game'),
+            onPressed: _guardando || _mentalRegisteredToday
+                ? null : _openMentalChallenge,
+            icon: const Icon(Icons.play_circle_outline_rounded),
+            label: Text(_mentalReady
+                ? 'Ver desafío resuelto'
+                : 'Resolver ${MentalHabitPolicy.labelFor(id)}'),
+          ),
+          const SizedBox(height: 6),
+          const Text('El juego valida la solución localmente. '
+              'El servidor limita a una sesión diaria y autoriza XP.',
+            style: TextStyle(fontSize: 11)),
+        ]),
+      ),
+    );
   }
 
   Future<void> _cargarHabito() async {
@@ -223,6 +325,13 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           // Una preferencia dañada no altera el intento oficial.
         }
       }
+      if (_mentalHabit) {
+        _interactionType = 'manual';
+        _interactionTarget = 1;
+        _interactionUnit = 'vez';
+        _interactionComplete = false;
+        await _refreshMentalState();
+      }
       _meta = _leerEntero(datosAttempt['target'], widget.goal ?? 6);
       if (_meta < 1) _meta = 1;
       if (mounted) {
@@ -280,7 +389,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   }
 
   Future<void> _editTool() async {
-    if (_guardando || _metaCompletada) return;
+    if (_mentalHabit || _guardando || _metaCompletada) return;
     const types = <String, String>{
       'manual': 'Registro tradicional',
       'counter': 'Contador',
@@ -443,6 +552,16 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       _mostrarMensaje('No se pudo identificar el intento del hábito.');
       return;
     }
+    if (_mentalHabit) {
+      await _refreshMentalState();
+      if (!mounted) return;
+      if (!_mentalReady || _mentalRegisteredToday) {
+        _mostrarMensaje(_mentalRegisteredToday
+            ? 'Ya registraste este desafío hoy. Reintenta mañana.'
+            : 'Resuelve el juego diario antes de guardar.');
+        return;
+      }
+    }
     setState(() {
       _guardando = true;
       _error = null;
@@ -461,7 +580,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
         // valida el formato y los periodos, nunca concede XP extra por
         // la cantidad informada.
         final Map<String, dynamic>? interaction =
-            _interactionType == 'manual' ? null : {
+            _mentalHabit
+                ? <String, dynamic>{'type': 'counter', 'value': 1,
+                    'target': 1, 'unit': 'sesion'}
+                : _interactionType == 'manual' ? null : {
               'type': _interactionType,
               'value': _interactionValue,
               'target': _interactionTarget,
@@ -547,6 +669,15 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           }
         }
         if (!mounted) return;
+        if (_mentalHabit) {
+          try {
+            await MentalHabitPolicy.markConfirmed(
+              usuario.uid, widget.habitId!);
+            if (mounted) setState(() => _mentalRegisteredToday = true);
+          } catch (_) {
+            // Nunca deshacer una confirmación del servidor por falla local.
+          }
+        }
         final xp = _leerEntero(response['xpAwarded'], 0);
         final coins = _leerEntero(response['coinsAwarded'], 0);
         final progress = _leerEntero(response['progress'], 0);
@@ -1028,7 +1159,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               Expanded(child: Text('Herramienta de registro',
                 style: TextStyle(fontWeight: FontWeight.w800,
                   color: HealthyAdaptive.text))),
-              TextButton.icon(
+              if (!_mentalHabit) TextButton.icon(
                 key: const ValueKey('edit-habit-tool'),
                 onPressed: _guardando ? null : _editTool,
                 icon: const Icon(Icons.tune_rounded, size: 18),
@@ -1036,7 +1167,11 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               ),
             ]),
             const SizedBox(height: 8),
-            if (_interactionType != 'manual') ...[
+            if (_mentalHabit) ...[
+              _mentalChallengeCard(),
+              const SizedBox(height: 16),
+            ],
+            if (!_mentalHabit && _interactionType != 'manual') ...[
               HabitInteractionCard(
                 type: _interactionType,
                 target: _interactionTarget,
