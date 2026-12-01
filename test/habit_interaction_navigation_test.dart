@@ -79,14 +79,14 @@ void main() {
     )));
     await tester.tap(find.text('+250 ml'));
     await tester.pump();
-    expect(find.text('250 / 250'), findsOneWidget);
+    expect(find.text('250 / 250 ml'), findsOneWidget);
 
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Volver'));
     await tester.pumpAndSettle();
 
-    expect(find.text('250 / 250'), findsOneWidget);
+    expect(find.text('250 / 250 ml'), findsOneWidget);
     expect(find.text('Objetivo alcanzado'), findsNothing);
     expect(find.text('¡Actividad lista! Guarda tu registro.'),
       findsOneWidget);
