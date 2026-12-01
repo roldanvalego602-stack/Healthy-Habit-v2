@@ -99,7 +99,7 @@ void main() {
     await HealthyVisualController.instance.select(HealthyVisualMode.normal);
   });
 
-  test('las nueve fichas fotografiadas enlazan JPG válidos', () {
+  test('las veintisiete fichas fotografiadas enlazan JPG y JPEG válidos', () {
     final items = [
       ...alimentosCatalogo,
       ...ejerciciosCatalogo,
@@ -107,9 +107,9 @@ void main() {
     ];
     expect(items.length, 28);
     final photographed = items.where((item) => item.imagen.isNotEmpty).toList();
-    expect(photographed, hasLength(9));
+    expect(photographed, hasLength(27));
     for (final item in photographed) {
-      expect(item.imagen, endsWith('.jpg'));
+      expect(item.imagen, anyOf(endsWith('.jpg'), endsWith('.jpeg')));
       expect(item.imagen, startsWith('assets/images/catalogo/'));
     }
   });
