@@ -30,12 +30,13 @@ class HealthyLocalImageRecognition {
     String? temporaryPath;
     ImageLabeler? labeler;
     try {
-      temporaryPath =
+      final filePath =
           await image_files.writeHealthyVisionTemporaryJpeg(jpeg);
+      temporaryPath = filePath;
       labeler = ImageLabeler(
         options: ImageLabelerOptions(confidenceThreshold: 0.3));
       final labels = await labeler.processImage(
-        InputImage.fromFilePath(temporaryPath),
+        InputImage.fromFilePath(filePath),
       );
       final ordered = labels.map((label) => HealthyDetectedLabel(
         label.label, label.confidence,
