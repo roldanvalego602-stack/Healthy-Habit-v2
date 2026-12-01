@@ -334,7 +334,7 @@ class ShopState {
 const retiredShopItemIds = <String>{
   'crown', 'mint_aura', 'elite_avatar', 'banner', 'avatar_frame',
   'streak_guard', 'mint_scarf', 'bandana', 'cape', 'pixel_glasses', 'cat_ears',
-  'skin_titan_secret',
+  'skin_titan_secret', 'leaf_hoodie',
 };
 
 bool isShopItemVisible(String id) => !retiredShopItemIds.contains(id);
