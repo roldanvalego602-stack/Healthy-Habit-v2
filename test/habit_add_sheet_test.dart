@@ -32,7 +32,7 @@ void main() {
     await tester.tap(find.text('Abrir ficha'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('habit-add-tool')), findsNothing);
-    expect(find.text('Registro sencillo · un toque por sesión'),
+    expect(find.text('Herramienta fija: Registro sencillo'),
       findsOneWidget);
     expect(find.byKey(const ValueKey('confirm-official-habit')),
       findsOneWidget);
