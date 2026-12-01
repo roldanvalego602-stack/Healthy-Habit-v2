@@ -25,10 +25,10 @@ function inspectRules(rules) {
     return grants.some((grant) => grant[1].split(",").some((p) =>
       /^(write|create|update|delete)$/.test(p.trim())));
   }
-  if (unsafeDirectGrant(String.raw`/\\{document=\\*\\*\\}`)) {
+  if (unsafeDirectGrant(String.raw`/\{document=\*\*\}`)) {
     findings.push("Regla global: escritura indiscriminada sobre documentos ajenos.");
   }
-  if (unsafeDirectGrant(String.raw`/system/\\{document=\\*\\*\\}`)) {
+  if (unsafeDirectGrant(String.raw`/system/\{document=\*\*\}`)) {
     findings.push("Configuración de sistema accesible para escritura sin autorización específica.");
   }
   if (!/rules_version\s*=\s*['"]2['"]\s*;/.test(compact) ||
