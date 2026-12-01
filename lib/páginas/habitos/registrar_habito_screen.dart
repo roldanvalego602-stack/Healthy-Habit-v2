@@ -565,7 +565,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             effect: completed ? CosmosEffect.habit : CosmosEffect.reward,
           );
         }
-        HealthyRetroSoundService.play(completed ? 'habit' : 'tap');
+        unawaited(HealthyRetroSoundService.playConfirmed([
+          if (completed) 'habit' else 'habit_register',
+          if (coins > 0) 'coins_gain',
+        ], eventId: response['operationId']?.toString()));
         // Registro oficial confirmado: cancelar avisos obsoletos.
         await HealthyRemindersService.instance.refreshForCurrentUser();
         if (!mounted) return;
@@ -796,12 +799,11 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           effect: CosmosEffect.reward,
         );
       }
-      HealthyRetroSoundService.play(
-        resultado.nivelNuevo > resultado.nivelAnterior
-            ? 'achievement'
-            : resultado.completado ? 'habit'
-            : resultado.nuevaRacha > resultado.rachaAnterior
-                ? 'reward' : 'tap');
+      unawaited(HealthyRetroSoundService.playConfirmed([
+        if (resultado.nivelNuevo > resultado.nivelAnterior) 'level_up',
+        if (resultado.completado) 'habit' else 'habit_register',
+        if (resultado.nuevaRacha > resultado.rachaAnterior) 'streak_reward',
+      ]));
       // Registro habitual confirmado en Firestore: reconstruir la agenda.
       await HealthyRemindersService.instance.refreshForCurrentUser();
       if (!mounted) return;
