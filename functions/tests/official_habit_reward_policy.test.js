@@ -31,8 +31,8 @@ function state(habitId, overrides = {}) {
   };
 }
 
-test("los 36 hábitos calculan XP desde el catálogo, no desde el cliente", () => {
-  assert.equal(Object.keys(SERVER_CATALOG).length, 36);
+test("los 38 hábitos calculan XP desde el catálogo, no desde el cliente", () => {
+  assert.equal(Object.keys(SERVER_CATALOG).length, 38);
   for (const [habitId, catalog] of Object.entries(SERVER_CATALOG)) {
     const reward = planOfficialReward(state(habitId));
     assert.equal(reward.habitId, habitId);
@@ -64,7 +64,7 @@ test("peticiones cliente no pueden escoger XP, monedas, logros o progreso", () =
     "bien_009");
 });
 
-test("se aplica el cupo del periodo oficial en los 36 hábitos", () => {
+test("se aplica el cupo del periodo oficial en los 38 hábitos", () => {
   for (const [habitId, catalog] of Object.entries(SERVER_CATALOG)) {
     const valid = state(habitId);
     assert.throws(
