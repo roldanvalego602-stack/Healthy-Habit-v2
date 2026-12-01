@@ -78,7 +78,9 @@ class HealthyMascotOutfit extends StatelessWidget {
     required double size,
   }) {
     final item = shopItemById(id);
-    if (item == null) return const SizedBox.shrink();
+    if (item == null || !isShopItemVisible(id)) {
+      return const SizedBox.shrink();
+    }
     return Positioned(
       left: left, top: top, width: size, height: size,
       child: IgnorePointer(
@@ -152,8 +154,6 @@ class HealthyMascotOutfit extends StatelessWidget {
 
                 // Vestimenta y objetos de frente. Los ojos de la mascota
                 // están por encima del centro de la cara (no en la boca).
-                if (equipped['torso'] == 'leaf_hoodie')
-                  accessory('leaf_hoodie', left: 76, top: 151, size: 128),
 
                 if (equipped['cabeza'] == 'cap')
                   accessory('cap', left: 77, top: 30, size: 125),
