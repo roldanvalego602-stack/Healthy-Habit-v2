@@ -435,3 +435,42 @@ flutter build linux --release --dart-define=HH_PLATFORM_COMPANION=true
 ls -l build/linux/x64/release/bundle/healthy_habit
 ```
 Si el fallo persiste, recopilar el fragmento exacto del registro nuevo, inspeccionar solo la variable del prefijo de CMake (sin destruir la caché de usuario) y el archivo `build/linux/x64/release/CMakeCache.txt`. El diagnóstico Flutter de canal `[user-branch]` y ausencia de Android SDK cmdline-tools no es la causa del error de instalación Linux; tratarlo por separado más adelante.
+
+## Cierre funcional solicitado: herramientas fijas, retos mentales, agua, Inicio e imágenes (2026-11-30)
+
+Se implementaron en `main` los cinco pendientes señalados por el propietario. **No se han ejecutado Flutter, Gradle, simuladores ni pruebas Node/Functions reales desde este entorno.** Por tanto el cierre está sujeto a validación de compilación y comportamiento en el equipo del propietario. No se han desplegado reglas ni Functions.
+
+**1. Sudadera:** `leaf_hoodie` se añadió al catálogo de retirados en Flutter (`shop_service.dart`) y Functions (`shop_daily_rotation.js`). Se oculta en tienda, armario, perfil, chat y mascota incluso si figura equipada previamente. **Inventario histórico, precio de catálogo y recibos de compras permanecen intactos**; no se conceden devoluciones ni se altera el saldo. Ajustados tests del armario y transacciones.
+
+**2. Fotos:** `HealthyLocalVisionPanel` ahora muestra inicialmente un veredicto compacto de compatibilidad por categoría del hábito, con un botón para detalles técnicos. En el registro se elimina la posibilidad de seleccionar manualmente otra categoría visual como si verificara el hábito; el laboratorio libre conserva esa opción. Las etiquetas, puntuaciones y modelos se agrupan bajo detalle expandible. **El resultado visual nunca demuestra que se comió/bebió o cumplió una actividad**; las pruebas basadas en la imagen no deben acreditarse como verificadas automáticamente. Mantener consentimiento de procesamiento remoto y flujos de error ya existentes.
+
+**3. Mental:** ampliación de catálogo local/servidor de 36 a **38 hábitos** con `ment_001` Sudoku diario y `ment_002` Sopa de letras diaria. El reto fijo por hábito es obligatorio en el formulario y el botón de guardar solo se habilita tras `MentalProgressService.progress` indicando solución completada ese día. Se guarda un indicador de registro por usuario/hábito/fecha **únicamente tras confirmación de Functions**. El cliente vuelve a consultar al cambiar de día, con temporizador a la siguiente medianoche civil local (00:00). La transacción oficial existente limita `registrationsPerPeriod=1` dentro de `registration_periods`, con timezone persistente en el intento y operación idempotente, evitando crédito repetido. `parseOfficialRegistration` exige una declaración `counter=1/1 sesion` para esos dos IDs. **Limitación de seguridad:** el backend no puede garantizar que se resolvió el Sudoku/Sopa solo con esa declaración; un cliente manipulado puede falsificarla. A futuro sería necesario un validador de partida del servidor o prueba de solución reproducible por backend, que esta entrega NO implementa. Se mantiene el bloqueo del servidor para XP/monedas y ninguna premisa falsa de prueba irrefutable. Backend `functions/official_habit_catalog.js` **aún no desplegado**, por lo que los hábitos nuevos NO deben anunciarse disponibles en beta de producción hasta completar QA, aprobación y despliegue posterior.
+
+**4. Herramientas fijas y agua:** `HabitDefaultToolPolicy.forId` determina automáticamente herramientas para 38 hábitos; hidratación utiliza medidor `ml`, energía temporizador o contador, respiración guiada, bienestar/alimentación restante declarado. Se retiraron los selectores tanto de la ficha de activación como del registro, y se ignoran ajustes históricos de herramienta. `WaterGlassFill` tiene una animación de 650 ms con forma de vaso y porcentaje visible, tomando del contador de mililitros controlado con +100/+250/+500 y corrección −100. No puede modificar la meta, XP o premios del backend.
+
+**5. Inicio:** `HomeSectionPreferences` persiste por usuario y dispositivo qué tarjetas mostrar (10 opciones) con predeterminados compactos; botón de controles en encabezado, «Personalizar Inicio». No desaparecen funciones del menú ni se alteran autorizaciones Firestore; solo visibilidad local.
+
+**Pruebas nuevas/adaptadas:** `test/habit_default_tool_policy_test.dart`, `test/mental_habit_policy_test.dart`, `test/home_section_preferences_test.dart`, `test/water_glass_fill_test.dart`, `test/habit_add_sheet_test.dart`, `test/habit_interaction_navigation_test.dart`, `test/tienda/shop_assets_test.dart`. JS: `functions/tests/official_habit_catalog.test.js`, `functions/tests/habit_activation_transaction.test.js`, `functions/tests/official_habit_reward_policy.test.js`, `functions/tests/habit_cancellation_transaction.test.js`, `functions/tests/habit_registration_transaction.test.js`, `functions/tests/habit_registration.integration.js`, `functions/tests/shop_purchase_transaction.test.js`, `tools/tests/demo_monetization_wardrobe_breathing.test.mjs`.
+
+**Validación prioritaria (NO despliega Firebase ni borra modificaciones locales):**
+```bash
+cd ~/Documentos/Integradora/Healthy-Habit
+git status --short
+git fetch origin main
+git merge --ff-only origin/main
+flutter pub get
+flutter analyze --no-fatal-infos lib
+flutter test test/habit_add_sheet_test.dart
+flutter test test/habit_default_tool_policy_test.dart
+flutter test test/mental_habit_policy_test.dart
+flutter test test/home_section_preferences_test.dart
+flutter test test/water_glass_fill_test.dart
+flutter test test/habit_interaction_navigation_test.dart
+flutter test test/tienda/shop_assets_test.dart
+flutter test
+node --test tools/tests/demo_monetization_wardrobe_breathing.test.mjs
+cd functions
+npm test
+npm run test:integration
+```
+El test de integración requiere emulador/credenciales configurados; si falla por falta de entorno, distinguirlo de falla de lógica. No usar `git reset --hard`, `git clean`, `sudo flutter`, ni modificar archivos personales. El catálogo 38 y las reglas de tienda del servidor requieren revisión de despliegue después de las pruebas; no exponer nuevos IDs sin backend actualizado.
