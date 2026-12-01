@@ -7,6 +7,7 @@ const List<String> habitCategories = [
   'Hidratación',
   'Energía',
   'Bienestar',
+  'Destreza mental',
 ];
 
 const List<String> habitDifficulties = ['Sencillo', 'Moderado', 'Difícil'];
@@ -66,6 +67,27 @@ Map<String, dynamic> _habit({
 }
 
 final List<Map<String, dynamic>> habitCatalog = [
+  // Desafíos diarios: su herramienta no puede elegirla el usuario.
+  _habit(
+    id: 'ment_001',
+    title: 'Resolver Sudoku diario',
+    category: 'Destreza mental',
+    difficulty: 'Sencillo',
+    subtitle: 'Completa el Sudoku del día para registrar tu sesión.',
+    frequencyType: 'daily',
+    registrationsPerPeriod: 1,
+    durationPeriods: 7,
+  ),
+  _habit(
+    id: 'ment_002',
+    title: 'Resolver sopa de letras diaria',
+    category: 'Destreza mental',
+    difficulty: 'Sencillo',
+    subtitle: 'Encuentra las siete palabras del día para registrar.',
+    frequencyType: 'daily',
+    registrationsPerPeriod: 1,
+    durationPeriods: 7,
+  ),
   // --------------------------------------------------
   // ALIMENTACIÓN - SENCILLO
   // --------------------------------------------------
