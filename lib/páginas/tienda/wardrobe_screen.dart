@@ -743,7 +743,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   Widget _positionedAccessory(String slot, String itemId) {
     final item = shopItemById(itemId);
-    if (item == null) return const SizedBox.shrink();
+    if (item == null || !isShopItemVisible(itemId)) {
+      return const SizedBox.shrink();
+    }
     final placement = _safeLayout(slot,
       _layouts[itemId] ?? _defaultLayout(slot));
     final editable = _layoutEditor && slot == _slot;
@@ -1193,7 +1195,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         },
       );
     }
-    final items = wardrobeItemsForSlot(_slot, state: state);
+    final items = wardrobeItemsForSlot(_slot, state: state)
+        .where((item) => isShopItemVisible(item.id))
+        .toList(growable: false);
     if (items.isEmpty) {
       return Center(
         child: Padding(
