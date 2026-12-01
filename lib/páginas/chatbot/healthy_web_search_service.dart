@@ -18,7 +18,7 @@ class HealthyWebSearchService {
     final match = RegExp(
       r'^\s*(?:busca en internet|buscar en internet|'
       r'consulta wikipedia|busca en wikipedia|'
-      r'buscar en wikipedia|investiga en wikipedia)\s*'
+      r'buscar en wikipedia|investiga en wikipedia|busca)\b\s*'
       r'(?::|sobre|acerca de)?\s*(.+)$',
       caseSensitive: false,
     ).firstMatch(input);
