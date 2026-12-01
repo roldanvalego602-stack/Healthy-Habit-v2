@@ -202,6 +202,9 @@ internal object HealthySoundEngine {
     }
 
     /** Returns a human-readable result for the in-app diagnostic panel. */
+    // Serializar instancias AudioTrack para evitar mezclas accidentales.
+    // Los eventos de una misma transacción ya se priorizan en Flutter.
+    @Synchronized
     fun play(kind: String): String {
         val notes = if (kind.startsWith("cosmos_"))
             cosmosScore(kind.removePrefix("cosmos_")) else score(kind)
