@@ -37,6 +37,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
   };
   int _request = 0;
   bool _busy = false;
+  bool _showDetails = false;
   bool _showTechnicalLabels = false;
   bool _showSpecializedLabels = false;
   bool _modelInstalled = false;
@@ -69,6 +70,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       _error = null;
       _labels = null;
       _specializedLabels = null;
+      _showDetails = false;
       _showTechnicalLabels = false;
       _showSpecializedLabels = false;
       _profile = widget.initialProfile ??
@@ -125,6 +127,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       _error = null;
       _labels = null;
       _specializedLabels = null;
+      _showDetails = false;
       _showTechnicalLabels = false;
       _showSpecializedLabels = false;
     });
@@ -260,35 +263,40 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
               'esto no prueba que se haya realizado la actividad.',
             style: TextStyle(color: HealthyAdaptive.muted, fontSize: 12)),
           const SizedBox(height: 12),
+          if (widget.habitTitle.isEmpty) ...[
           DropdownButtonFormField<String>(
-            key: const ValueKey('healthy-local-vision-profile'),
-            initialValue: _profile,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: widget.habitTitle.isEmpty
-                  ? 'Categoría para comparación exploratoria'
-                  : 'Comparación visual del hábito',
-              border: OutlineInputBorder(),
-              isDense: true,
+              key: const ValueKey('healthy-local-vision-profile'),
+              initialValue: _profile,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: widget.habitTitle.isEmpty
+                    ? 'Categoría para comparación exploratoria'
+                    : 'Comparación visual del hábito',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: [
+                for (final entry in _profiles.entries)
+                  DropdownMenuItem(
+                      value: entry.key, child: Text(entry.value)),
+              ],
+              onChanged: widget.saving ? null : (value) {
+                setState(() => _profile = value);
+              },
             ),
-            items: [
-              for (final entry in _profiles.entries)
-                DropdownMenuItem(
-                    value: entry.key, child: Text(entry.value)),
+            const SizedBox(height: 5),
+            Text(widget.habitTitle.isEmpty
+                ? 'Cambiar de categoría solo recalcula la comparación; '
+                  'no identifica automáticamente una actividad.'
+                : 'La comparación está asociada al hábito '
+                  '«${widget.habitTitle}». Seleccionar otra categoría '
+                  'solo explora etiquetas: no verifica ese hábito.',
+                style: TextStyle(color: HealthyAdaptive.muted,
+                    fontSize: 11)),
             ],
-            onChanged: widget.saving ? null : (value) {
-              setState(() => _profile = value);
-            },
-          ),
-          const SizedBox(height: 5),
-          Text(widget.habitTitle.isEmpty
-              ? 'Cambiar de categoría solo recalcula la comparación; '
-                'no identifica automáticamente una actividad.'
-              : 'La comparación está asociada al hábito '
-                '«${widget.habitTitle}». Seleccionar otra categoría '
-                'solo explora etiquetas: no verifica ese hábito.',
-              style: TextStyle(color: HealthyAdaptive.muted,
-                  fontSize: 11)),
+          if (widget.habitTitle.isNotEmpty)
+            Text('Hábito: ${widget.habitTitle}',
+              style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('healthy-local-vision-analyze'),
@@ -405,6 +413,17 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
               ),
             ),
             const SizedBox(height: 12),
+            const SizedBox(height: 9),
+            TextButton.icon(
+              key: const ValueKey('healthy-vision-detail-toggle'),
+              onPressed: () => setState(() => _showDetails = !_showDetails),
+              icon: Icon(_showDetails ? Icons.expand_less_rounded
+                  : Icons.expand_more_rounded),
+              label: Text(_showDetails
+                  ? 'Ocultar detalles técnicos'
+                  : 'Ver detalles del análisis'),
+            ),
+            if (_showDetails) ...[
             if (_profile == 'fruit_vegetable' || _profile == 'meal') ...[
               Container(
                 key: const ValueKey('healthy-specific-food-result'),
@@ -596,6 +615,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
             Text('Una coincidencia indica contenido visible compatible, '
                 'no consumo ni cumplimiento. No entrega XP adicional.',
               style: TextStyle(color: HealthyAdaptive.muted, fontSize: 11)),
+            ],
           ],
         ],
       ),
