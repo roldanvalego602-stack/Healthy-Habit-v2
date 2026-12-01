@@ -52,6 +52,7 @@ Future<void> main() async {
     }
     await HealthyThemeController.instance.load();
     await HealthyVisualController.instance.load();
+  await HealthyUfoVisibility.load();
     runApp(const HealthyOfflineCompanionApp());
     return;
   }
@@ -66,6 +67,7 @@ Future<void> main() async {
   }
   await HealthyThemeController.instance.load();
   await HealthyVisualController.instance.load();
+  await HealthyUfoVisibility.load();
 
   // Modo demo aislado: el arranque falla si los flags no coinciden.
   // Nunca se inicializa la app real cuando las compras demo están habilitadas.
