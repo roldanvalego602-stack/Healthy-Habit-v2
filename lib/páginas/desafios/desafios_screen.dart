@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import '../../servicios/beta_habit_gateway.dart';
+import '../../servicios/healthy_retro_sound_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -229,13 +231,22 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
       if (uid == null) {
         throw StateError('Inicia sesión para reclamar recompensas.');
       }
-      await FirebaseFunctions.instanceFor(
+      final respuesta = await FirebaseFunctions.instanceFor(
         app: Firebase.app(), region: 'us-central1',
       ).httpsCallable('claimVerifiedChallengeBeta').call({
         'challengeId': id,
       });
       if (FirebaseAuth.instance.currentUser?.uid != uid) {
         throw StateError('La sesión cambió; consulta tu progreso.');
+      }
+      // Solo sonar tras recibir el resultado exitoso de la función.
+      final premio = respuesta.data;
+      if (premio is Map && premio['coinsAwarded'] is num &&
+          (premio['coinsAwarded'] as num) > 0) {
+        unawaited(HealthyRetroSoundService.playConfirmed(
+          const ['coins_gain'],
+          eventId: 'desafio:$uid:$id',
+        ));
       }
 
       _mensaje('¡Recompensa reclamada!');
