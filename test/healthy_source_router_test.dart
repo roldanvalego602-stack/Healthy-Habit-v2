@@ -2,6 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healthy_habit/páginas/chatbot/healthy_source_router.dart';
 
 void main() {
+  test('comando busca corto conserva privacidad y requiere tema', () {
+    expect(HealthySourceRouter.decide('busca Marte').route,
+        HealthySourceRoute.encyclopedia);
+    final missing = HealthySourceRouter.decide('busca');
+    expect(missing.route, HealthySourceRoute.clarification);
+    expect(missing.message, contains('¿Qué tema'));
+    expect(HealthySourceRouter.decide('busca mi saldo').route,
+        HealthySourceRoute.privateData);
+    expect(HealthySourceRouter.decide('busca dosis de insulina').route,
+        HealthySourceRoute.sensitive);
+  });
+
   test('preguntas ordinarias se resuelven localmente', () {
     expect(HealthySourceRouter.decide('¿Qué es un hábito?').route,
         HealthySourceRoute.local);
