@@ -233,7 +233,13 @@ class _HabitInteractionCardState extends State<HabitInteractionCard> {
         Row(children: [Icon(icon, color: green), const SizedBox(width: 8),
           Expanded(child: Text(_heading, style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900)))]),
         const SizedBox(height: 20),
-        Stack(alignment: Alignment.center, children: [
+        if (widget.type == 'hydration') ...[
+          WaterGlassFill(
+            key: const ValueKey('habit-water-glass'),
+            amountMl: _count,
+            goalMl: _target,
+          ),
+        ] else Stack(alignment: Alignment.center, children: [
           SizedBox(width: 176, height: 176, child: CircularProgressIndicator(
             value: (_value / _target).clamp(0.0, 1.0), strokeWidth: 12,
             backgroundColor: HealthyAdaptive.surface, color: green)),
@@ -317,4 +323,109 @@ class _HabitInteractionCardState extends State<HabitInteractionCard> {
       ]),
     );
   }
+}
+
+
+/// Vaso de agua ilustrado mediante widgets; nivel de llenado animado a
+/// partir de la medición registrada. No modifica el objetivo del servidor.
+class WaterGlassFill extends StatelessWidget {
+  const WaterGlassFill({
+    super.key,
+    required this.amountMl,
+    required this.goalMl,
+  });
+  final int amountMl;
+  final int goalMl;
+
+  @override
+  Widget build(BuildContext context) {
+    final goal = goalMl <= 0 ? 1 : goalMl;
+    final ratio = (amountMl / goal).clamp(0.0, 1.0).toDouble();
+    return Semantics(
+      label: 'Vaso con ${(ratio * 100).round()} por ciento del objetivo, '
+          '$amountMl de $goal mililitros',
+      child: Column(children: [
+        SizedBox(
+          width: 128,
+          height: 168,
+          child: TweenAnimationBuilder<double>(
+            key: const ValueKey('habit-water-fill-animation'),
+            tween: Tween<double>(begin: 0, end: ratio),
+            duration: const Duration(milliseconds: 650),
+            curve: Curves.easeInOutCubic,
+            builder: (context, fill, _) => CustomPaint(
+              painter: _WaterGlassPainter(
+                fill: fill,
+                outline: Theme.of(context).colorScheme.primary,
+              ),
+              child: Center(
+                child: Text('${(fill * 100).round()} %',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 7),
+        Text('$amountMl / $goal ml',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _WaterGlassPainter extends CustomPainter {
+  const _WaterGlassPainter({required this.fill, required this.outline});
+  final double fill;
+  final Color outline;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = Path()
+      ..moveTo(10, 8)
+      ..lineTo(size.width - 10, 8)
+      ..lineTo(size.width - 23, size.height - 9)
+      ..lineTo(23, size.height - 9)
+      ..close();
+    canvas.drawPath(shape, Paint()
+      ..color = Colors.white.withValues(alpha: .13)
+      ..style = PaintingStyle.fill);
+    canvas.save();
+    canvas.clipPath(shape);
+    final top = size.height - 9 - fill * (size.height - 17);
+    final water = Path()
+      ..moveTo(0, top + 4)
+      ..quadraticBezierTo(size.width * .25, top - 5,
+        size.width * .5, top + 2)
+      ..quadraticBezierTo(size.width * .75, top + 9,
+        size.width, top)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(water, Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF72D8FA), Color(0xFF168DD5)],
+      ).createShader(Offset.zero & size));
+    canvas.restore();
+    canvas.drawPath(shape, Paint()
+      ..color = outline.withValues(alpha: .9)
+      ..strokeWidth = 3
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WaterGlassPainter oldDelegate) =>
+      oldDelegate.fill != fill || oldDelegate.outline != outline;
 }
