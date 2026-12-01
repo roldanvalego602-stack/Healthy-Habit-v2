@@ -43,26 +43,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('herramientas avanzadas son opcionales y accesibles',
+  testWidgets('la herramienta es fija según el hábito',
       (tester) async {
-    final habit = firstHabit();
+    final waterRaw = habitCatalog.firstWhere((h) => h['id'] == 'hidr_004');
+    final water = Habit.fromMap(
+      Map<String, dynamic>.from(waterRaw), 'hidr_004');
+    Map<String, dynamic>? chosen;
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: Builder(
         builder: (context) => FilledButton(
-          onPressed: () => HabitAddSheet.open(context, habit, 0),
+          onPressed: () async {
+            chosen = await HabitAddSheet.open(context, water, 0);
+          },
           child: const Text('Abrir ficha'),
         ),
       )),
     ));
     await tester.tap(find.text('Abrir ficha'));
     await tester.pumpAndSettle();
+    expect(find.text('Herramienta fija: Vaso de agua'), findsOneWidget);
+    expect(find.text('Elegir otra herramienta'), findsNothing);
     expect(find.byKey(const ValueKey('habit-add-tool')), findsNothing);
-    final button = find.text('Elegir otra herramienta');
-    await tester.ensureVisible(button);
+    await tester.tap(find.byKey(const ValueKey('confirm-official-habit')));
     await tester.pumpAndSettle();
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('habit-add-tool')), findsOneWidget);
+    expect(chosen, {'type': 'hydration', 'target': 2000, 'unit': 'ml'});
     expect(tester.takeException(), isNull);
   });
 
