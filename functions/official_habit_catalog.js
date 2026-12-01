@@ -4,6 +4,36 @@
 // Cambios de catálogo deben verificarse con las pruebas de paridad.
 // NO implica habilitar escrituras de todos los hábitos en producción.
 const SERVER_CATALOG = Object.freeze({
+  "ment_001": {
+    "title": "Resolver Sudoku diario",
+    "category": "Destreza mental",
+    "difficulty": "Sencillo",
+    "target": 7,
+    "frequencyType": "daily",
+    "registrationsPerPeriod": 1,
+    "durationPeriods": 7,
+    "repeatable": true,
+    "cooldownDays": 0,
+    "gracePeriods": 1,
+    "requiredLevel": 1,
+    "coinCost": 0,
+    "xp": 10
+  },
+  "ment_002": {
+    "title": "Resolver sopa de letras diaria",
+    "category": "Destreza mental",
+    "difficulty": "Sencillo",
+    "target": 7,
+    "frequencyType": "daily",
+    "registrationsPerPeriod": 1,
+    "durationPeriods": 7,
+    "repeatable": true,
+    "cooldownDays": 0,
+    "gracePeriods": 1,
+    "requiredLevel": 1,
+    "coinCost": 0,
+    "xp": 10
+  },
   "alim_001": {
     "title": "Incluir una fruta",
     "category": "Alimentación",
