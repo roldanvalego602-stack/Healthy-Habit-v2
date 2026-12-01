@@ -264,6 +264,7 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
     with SingleTickerProviderStateMixin {
   static const double _diameter = 84;
   static const double _radarDiameter = 44;
+  static const double _radarTouchDiameter = 56;
   static const double _margin = 8;
   static Offset? _savedRelativePosition;
 
@@ -444,10 +445,10 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
                     ? 'Explícame esta pantalla'
                     : 'Desplegar mini radar de Mr. Healthy',
                 child: SizedBox(
-                  // El área táctil también se contrae: evita obstaculizar
-                  // controles que quedan junto al radar en reposo.
-                  width: _expanded ? _diameter : _radarDiameter,
-                  height: _expanded ? _diameter : _radarDiameter,
+                  // Hitbox algo mayor que el radar de 44 dp:
+                  // facilita iniciar el gesto sin cubrir controles cercanos.
+                  width: _expanded ? _diameter : _radarTouchDiameter,
+                  height: _expanded ? _diameter : _radarTouchDiameter,
                   child: Align(
                     alignment: Alignment.center,
                     child: AnimatedSwitcher(
