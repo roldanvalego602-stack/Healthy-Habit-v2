@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
 import '../perfil/amigos_servicio.dart';
@@ -225,8 +226,9 @@ class _HabitosEnParejaScreenState extends State<HabitosEnParejaScreen> {
     if (me == null || habitId.isEmpty) return const SizedBox.shrink();
     final habit = findHabitById(habitId);
     if (habit == null) return const SizedBox.shrink();
-    final current = FirebaseFirestore.instance
-        .collection('users').doc(me)
+    final current = FirebaseFirestore.instanceFor(
+        app: Firebase.app(), databaseId: 'default',
+    ).collection('users').doc(me)
         .collection('user_habits').doc(habitId);
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: current.snapshots(),
