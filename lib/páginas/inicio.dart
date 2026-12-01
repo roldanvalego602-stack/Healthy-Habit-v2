@@ -33,6 +33,7 @@ import 'notifications_screen.dart';
 import 'perfil/social_notification_bell.dart';
 import 'logros/logros_screen.dart';
 import 'logros/logros_service.dart';
+import 'logros/logro_insignia.dart';
 import 'estadisticas/progreso_screen.dart';
 import 'estadisticas/daily_streak_screen.dart';
 import '../servicios/daily_streak_display.dart';
@@ -1434,20 +1435,23 @@ class _HomeContent extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: AppColors.yellowCard,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      siguiente == null
-                          ? Icons.emoji_events_rounded
-                          : siguiente.icono,
-                      color: Colors.deepOrange,
-                    ),
-                  ),
+                  // La portada utiliza la misma insignia que Logros;
+                  // su icono y rareza siguen el objetivo actual del usuario.
+                  siguiente == null
+                      ? const SizedBox.square(
+                          dimension: 54,
+                          child: Center(
+                            child: Icon(Icons.emoji_events_rounded,
+                                color: Colors.deepOrange, size: 32),
+                          ),
+                        )
+                      : LogroInsignia(
+                          key: ValueKey('inicio-insignia-${siguiente.id}'),
+                          rareza: siguiente.rareza,
+                          icono: siguiente.icono,
+                          desbloqueado: false,
+                          size: 54,
+                        ),
 
                   const SizedBox(width: 12),
 
