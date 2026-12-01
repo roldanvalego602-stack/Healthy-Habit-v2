@@ -717,6 +717,7 @@ class _NutriChatPageState extends State<NutriChatPage> {
   }
 
   void _onFocusChange() {
+    if (mounted) setState(() {});
     if (_inputFocus.hasFocus) {
       // Espera al ajuste de tamaño causado por el teclado.
       Future<void>.delayed(const Duration(milliseconds: 250), _scrollToBottom);
@@ -1084,50 +1085,6 @@ class _NutriChatPageState extends State<NutriChatPage> {
           children: [
             if (_historyLoading)
               const LinearProgressIndicator(minHeight: 2),
-            AnimatedSize(
-              duration: HealthyVisualEffects.duration(
-                context, const Duration(milliseconds: 220)),
-              curve: Curves.easeOutCubic,
-              child: (_replyPending || (_hasDraft && _displayMode != HealthyChatDisplayMode.compact))
-                  ? Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            key: const ValueKey('mr-healthy-draft-avatar'),
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              color: HealthyAdaptive.mint,
-                              borderRadius: BorderRadius.circular(48),
-                              boxShadow: const [BoxShadow(
-                                color: Color(0x22000000),
-                                blurRadius: 15, offset: Offset(0, 4),
-                              )],
-                            ),
-                            child: MrHealthyChatAvatar(
-                              size: _displayMode == HealthyChatDisplayMode.reading ? 46 : 34,
-                              isTyping: _replyPending),
-                          ),
-                          const SizedBox(width: 7),
-                          Flexible(child: AnimatedSwitcher(
-                            duration: HealthyVisualEffects.duration(
-                              context, const Duration(milliseconds: 220)),
-                            child: Text(
-                              _replyPending
-                                  ? 'Mr. Healthy está preparando una respuesta…'
-                                  : 'Mr. Healthy sigue tu mensaje 👀',
-                              key: ValueKey(_replyPending),
-                              style: TextStyle(
-                                color: HealthyAdaptive.muted,
-                                fontSize: 11, fontWeight: FontWeight.w700),
-                            ),
-                          )),
-                        ],
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
             Expanded(
               child: ListView.builder(
                 controller: scrollController,
@@ -1514,6 +1471,46 @@ class _NutriChatPageState extends State<NutriChatPage> {
     ),
   );
 
+  Widget _waitingMascotBubble() => AnimatedSize(
+    duration: HealthyVisualEffects.duration(
+      context, const Duration(milliseconds: 220)),
+    curve: Curves.easeOutCubic,
+    child: (_hasDraft || _replyPending || _inputFocus.hasFocus)
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              Container(
+                key: const ValueKey('mr-healthy-draft-avatar'),
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: HealthyAdaptive.mint,
+                  shape: BoxShape.circle,
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x22000000),
+                      blurRadius: 12, offset: Offset(0, 3)),
+                  ],
+                ),
+                child: MrHealthyChatAvatar(
+                  size: _displayMode == HealthyChatDisplayMode.reading ? 46 : 38,
+                  isTyping: _replyPending || _hasDraft,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Flexible(child: Text(
+                _replyPending
+                    ? 'Mr. Healthy está preparando una respuesta…'
+                    : _hasDraft
+                        ? 'Mr. Healthy espera tu mensaje'
+                        : 'Mr. Healthy está escuchando',
+                style: TextStyle(
+                  color: HealthyAdaptive.muted,
+                  fontSize: 12, fontWeight: FontWeight.w700),
+              )),
+            ]),
+          )
+        : const SizedBox.shrink(),
+  );
+
   Widget _buildComposer(bool keyboardVisible) => Container(
     padding: EdgeInsets.fromLTRB(10, 6, 10, keyboardVisible ? 6 :
       (_displayMode == HealthyChatDisplayMode.compact ? 5 : 8)),
@@ -1524,6 +1521,7 @@ class _NutriChatPageState extends State<NutriChatPage> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        _waitingMascotBubble(),
         Container(
           padding: const EdgeInsets.only(left: 13, right: 4),
           decoration: BoxDecoration(
