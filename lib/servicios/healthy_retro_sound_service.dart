@@ -50,7 +50,7 @@ class HealthyRetroSoundService {
   /// impide repetirlo al reconstruir widgets o recuperar una petición.
   /// Es una protección local de UX; no sustituye la idempotencia del backend.
   static Future<void> playConfirmed(
-    Iterable<String> eventos, {String? eventId},
+    Iterable<String> eventos, {String? eventId}
   ) async {
     final principal = efectoPrincipal(eventos);
     if (principal == null) return;
