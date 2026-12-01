@@ -272,32 +272,6 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           (datosHabito['category'] ?? datosHabito['categoria'] ?? _categoria)
               .toString();
       _progreso = _leerEntero(datosAttempt['progress'], _progreso);
-      // El objetivo interactivo es por sesión; no altera la meta del intento.
-      final rawInteraction = datosHabito['interaction'];
-      final interaction =
-          rawInteraction is Map ? rawInteraction : <String, dynamic>{};
-      final configuredType = (interaction['type'] ?? '').toString();
-      final text = '$_nombreHabito $_categoria'.toLowerCase();
-      final fallbackType =
-          text.contains('agua') || text.contains('vaso')
-              ? 'counter'
-              : text.contains('caminar') ||
-                  text.contains('correr') ||
-                  text.contains('ejercicio')
-              ? 'stopwatch'
-              : 'manual';
-      final type = configuredType.isEmpty ? fallbackType : configuredType;
-      _interactionType =
-          const {'counter', 'stopwatch', 'timer', 'steps', 'hydration', 'breathing', 'pomodoro'}.contains(type) ? type : 'manual';
-      _interactionTarget = _leerEntero(
-        interaction['target'],
-        _interactionType == 'counter' ? 1 : 60,
-      ).clamp(1, 86400);
-      _interactionUnit =
-          (interaction['unit'] ??
-                  (_interactionType == 'counter' ? 'vaso' : 'segundos'))
-              .toString();
-      _interactionComplete = _interactionType == 'manual';
       // La herramienta depende exclusivamente del ID del hábito.
       // Ignorar preferencias antiguas que elegían otra herramienta.
       final expectedTool = HabitDefaultToolPolicy.forId(widget.habitId!);
