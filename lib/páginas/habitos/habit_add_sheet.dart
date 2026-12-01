@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'mental_habit_policy.dart';
+import 'habit_default_tool_policy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../tema/healthy_theme.dart';
@@ -93,22 +94,9 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
   }
 
   void _confirm() {
-    if (MentalHabitPolicy.isMental(widget.habit.id)) {
-      Navigator.of(context).pop(<String, dynamic>{
-        'type': 'manual', 'target': 1, 'unit': 'vez',
-      });
-      return;
-    }
-    if (!_valid) return;
-    final target = _type == 'manual' ? 1 : int.parse(_target.text.trim());
-    Navigator.of(context).pop(<String, dynamic>{
-      'type': _type,
-      'target': _timed ? target * 60 : target,
-      'unit': _timed ? 'segundos'
-          : _type == 'hydration' ? 'ml'
-          : _type == 'steps' ? 'pasos'
-          : _type == 'counter' ? _unit : 'vez',
-    });
+    // El usuario no elige la herramienta de otro hábito.
+    final config = HabitDefaultToolPolicy.forId(widget.habit.id);
+    Navigator.of(context).pop(config);
   }
 
   @override
@@ -264,7 +252,7 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                             ),
                     ),
                     const SizedBox(height: 16),
-                    Text('¿Cómo registrarás tu avance?',
+                    Text('Herramienta asignada al hábito',
                         style: TextStyle(color: HealthyAdaptive.text,
                             fontWeight: FontWeight.w800, fontSize: 15)),
                     const SizedBox(height: 10),
@@ -280,27 +268,17 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                           color: HealthyAdaptive.accent),
                         const SizedBox(width: 9),
                         Expanded(child: Text(
-                          MentalHabitPolicy.isMental(habit.id)
-                            ? 'Herramienta fija: ${MentalHabitPolicy.labelFor(habit.id)}'
-                            : _type == 'manual'
-                              ? 'Registro sencillo · un toque por sesión'
-                              : 'Herramienta: $_toolLabel',
+                          'Herramienta fija: '
+                          '${HabitDefaultToolPolicy.label(habit.id)}',
                           style: TextStyle(color: HealthyAdaptive.text,
                               fontWeight: FontWeight.w700))),
                       ]),
                     ),
-                    if (!MentalHabitPolicy.isMental(habit.id))
-                    Align(alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: () => setState(() =>
-                            _toolsExpanded = !_toolsExpanded),
-                        icon: Icon(_toolsExpanded
-                            ? Icons.expand_less_rounded
-                            : Icons.tune_rounded),
-                        label: Text(_toolsExpanded
-                            ? 'Ocultar herramientas'
-                            : 'Elegir otra herramienta'),
-                      ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text('Asignada automáticamente según el hábito. '
+                        'No se pueden intercambiar herramientas.',
+                        style: TextStyle(fontSize: 12)),
                     ),
                     if (!MentalHabitPolicy.isMental(habit.id) &&
                         _toolsExpanded)
