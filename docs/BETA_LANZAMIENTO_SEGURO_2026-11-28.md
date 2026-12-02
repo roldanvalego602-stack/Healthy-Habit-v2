@@ -353,3 +353,83 @@ producción.
 verificar App Check del APK, Functions realmente desplegadas, ejecución
 del Scheduler de limpieza, retención y pruebas Android con cuentas
 distintas. No activar las banderas del servicio de evidencias.
+
+
+## Inscripción automática para beta por código + QR (diciembre 2026)
+
+La implementación existente evita registrar UID por UID: `enrollBetaTester`
+permite a cuentas nuevas con correo verificado y App Check obtener el custom
+claim `hhBetaTester=true` mediante un **código privado**. Los 20 cupos
+se asignan mediante transacción Firestore en
+`system/beta_invitation`; el código no se guarda allí. La allowlist
+`HH_BETA_TEST_UIDS` sigue autorizando UIDs previos de manera
+independiente y **no** reduce automáticamente los 20 cupos.
+
+**Separar claramente:** el QR es exclusivamente para descargar el APK;
+el código se comunica a los testers por un canal aparte. No incorporar
+el secreto en el QR, APK, documentos públicos, repositorio ni enlace.
+
+### Comprobaciones antes de habilitar nuevos participantes
+
+1. Desde `main`, ejecutar y comprobar `npm --prefix functions test`,
+   la suite de reglas beta, `flutter analyze --no-fatal-infos lib` y
+   la compilación del APK **actual** firmado. La compilación anterior
+   no contiene los cambios posteriores.
+2. Ejecutar `node tools/auditar_reglas_firebase_reales.mjs --preflight`
+   para garantizar que las reglas reales no variaron durante la revisión.
+   Guardar la referencia del ruleset anterior para posible reversión.
+   Después de cualquier despliegue controlado de reglas, verificar
+   `node tools/auditar_reglas_firebase_reales.mjs` (sin flags).
+3. Confirmar registro del APK firmado bajo Firebase App Check/Play Integrity
+   y comprobar un token real desde el celular. Para APK distribuido
+   exclusivamente fuera de Play, comprobar en Firebase que las etiquetas
+   `PLAY_RECOGNIZED` y `LICENSED` no se exijan.
+4. Comprobar las Functions realmente presentes con
+   `firebase functions:list --project cloud-firestore-d8c61`.
+   El emulador no prueba si `enrollBetaTester` o el resto del backend
+   están desplegados.
+5. El generador `node tools/generar_codigo_invitacion_beta.mjs`
+   entrega un código aleatorio de 32 dígitos hexadecimales y su hash
+   SHA-256 **solo en pantalla**. Guardar el código fuera de Git
+   y compartirlo por separado con los testers. El hash sirve
+   exclusivamente para configurar `HH_BETA_INVITE_HASH`.
+6. Las variables `HH_BETA_HABITS_ENABLED`, `HH_BETA_RULES_VERIFIED`,
+   `HH_BETA_ENROLLMENT_ENABLED` y `HH_BETA_INVITE_HASH`
+   deben configurarse en el servidor, solo al confirmar su condición
+   respectiva. Actualmente el backend utiliza `process.env`.
+   Firebase Functions admite `functions/.env.<projectId>` para variables
+   de entorno no confidenciales, pero **el código/clave de invitación
+   es sensible**: evaluar migrarlo a Secret Manager antes de una
+   distribución amplia. El archivo privado local está ignorado por Git,
+   pero no reemplaza un gestor de secretos. Nunca compartirlo aquí.
+7. Desplegar únicamente componentes previamente auditados y verificar
+   que los nuevos despliegues cargan la configuración correcta. Habilitar
+   `HH_BETA_ENROLLMENT_ENABLED` solo al abrir inscripciones;
+   desactivarlo al cerrar nuevas plazas. Revocar un tester existente
+   requiere retirar explícitamente su custom claim
+   `hhBetaTester` y controlar sus sesiones: cerrar inscripciones
+   **no** revoca claims emitidos.
+
+### Prueba de aceptación con dos cuentas
+
+- Cuenta A, nueva y correo verificado, sin claim: ve el aviso de beta
+  y el botón «Ingresar código» en el encabezado persistente.
+- Código incorrecto: denegado, sin ocupar plaza; cinco intentos
+  incorrectos bloquean durante una hora.
+- Código correcto: Function emite claim, Flutter fuerza renovación del
+  ID token y el aviso desaparece; la cuenta realiza una operación beta
+  autorizada y confirmada por el servidor.
+- Nuevo inicio de sesión de A: conserva la autorización sin volver
+  a introducir código; no consume una nueva plaza.
+- Cuenta B, autenticada pero sin código: no puede llamar a operaciones
+  oficiales ni modificar XP o recibos. Un intento directo de alterar
+  el saldo desde Firestore debe ser rechazado.
+- Cuenta con correo no verificado o App Check no válido:
+  no puede consumir una plaza.
+- A partir del participante 21 (sin contar excepciones manuales):
+  inscripción rechazada y ningún claim nuevo.
+
+**No abrir el QR público antes de completar estas pruebas**. La
+distribución del archivo no demuestra que la versión instalada pueda
+registrarse en el backend. La funcionalidad de fotografías reales
+continúa cerrada, independiente del acceso por invitación.
