@@ -41,7 +41,7 @@ function randomFor(dayKey, salt) {
   let state = (dailySeed(dayKey, salt) ^ 0x9E3779B9) >>> 0;
   function nextInt(max) {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return state % max;
+    return (state >>> 8) % max;
   }
   function shuffle(array) {
     for (let i = array.length - 1; i > 0; i--) {
