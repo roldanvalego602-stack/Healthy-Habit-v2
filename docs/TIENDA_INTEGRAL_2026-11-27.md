@@ -100,3 +100,27 @@ la autorización efectiva del usuario, App Check y el despliegue auditado.
 Pruebas relevantes:
 `node --test functions/tests/shop_daily_rotation.test.js`
 y `flutter test test/tienda/shop_daily_rotation_test.dart`.
+
+
+## Ajuste visual y cuatro promociones (2026-12-02)
+
+- En Android la tienda muestra primero una cuadrícula de ofertas con
+  ilustración de cada producto, nombre, precio original y precio rebajado.
+  El catálogo general pasa a cuadrícula compacta, con filtros ya existentes.
+- Se agregan cuatro ofertas diarias al 10 %, 15 %, 20 % y 30 %, en ese
+  orden, determinadas por la rotación comercial UTC−06:00. No modificar
+  precios desde Flutter: `functions/shop_daily_rotation.js` calcula el
+  importe real de cada compra.
+- Para activar después de pruebas y despliegue de
+  `purchaseOfficialShopBeta`, configurar
+  `HH_SHOP_FOUR_OFFERS_ENABLED=true` en el entorno de Functions,
+  y compilar el APK con `--dart-define=HH_SHOP_FOUR_OFFERS_CLIENT=true`
+  junto a `--dart-define=HH_BETA_HABITS_CLIENT=true`.
+- **Nunca activar solo el cliente**: durante el cambio de versión una
+  interfaz podría anunciar un precio que el backend no está calculando.
+  En ausencia de ambas banderas, se conserva el modo anterior (una oferta
+  o tres con `HH_SHOP_THREE_OFFERS_*`).
+- Pruebas previstas:
+  `node --test functions/tests/shop_daily_rotation.test.js`,
+  `flutter test test/tienda/shop_daily_rotation_test.dart` y
+  aceptación de compra real con moneda suficiente y una cuenta autorizada.
