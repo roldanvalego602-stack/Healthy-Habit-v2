@@ -440,7 +440,18 @@ class _HomeScreen2State extends State<HomeScreen2>
           HealthyMagicGuideButton(
             section: const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil']
                 [_selectedIndex]),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
+          FloatingActionButton.small(
+            heroTag: 'healthy-chatbot-access',
+            tooltip: 'Preguntar a Mr. Healthy',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NutriChatPage(),
+              ),
+            ),
+            child: const Icon(Icons.chat_bubble_outline_rounded),
+          ),
+          const SizedBox(width: 6),
           ValueListenableBuilder<bool>(
             valueListenable: HealthyVoiceGuide.instance.enabled,
             builder: (context, enabled, _) => enabled
@@ -800,6 +811,17 @@ class _HomeContent extends StatelessWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textDark,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('home-mr-healthy-chat'),
+                tooltip: 'Preguntar al chatbot Mr. Healthy',
+                icon: Icon(Icons.chat_bubble_outline_rounded,
+                  color: AppColors.primaryGreen),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NutriChatPage(),
                   ),
                 ),
               ),
