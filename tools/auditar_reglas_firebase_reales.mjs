@@ -82,6 +82,26 @@ function expectedPreviousFirestore(candidate) {
   return candidate.slice(0, first) + candidate.slice(next);
 }
 
+// Equivalencia revisada el 02-12-2026: el ruleset activo difiere
+// exclusivamente por dos skins nuevas del UFO y su ranura de equipo.
+// No se permite ninguna otra diferencia, ni siquiera en espacios o precios.
+function expectedBeforeNewUfoSkins(candidate) {
+  const addedPrices =
+    "        'ufo_carrot': 260,\\n" +
+    "        'ufo_avocado': 330,\\n" +
+    "        'ufo_sport': 350,\\n";
+  const previousPrices = "        'ufo_carrot': 260,\\n";
+  const addedSlots =
+    "'ufo_carrot', 'ufo_avocado', 'ufo_sport']);";
+  const previousSlots = "'ufo_carrot']);";
+  if (candidate.split(addedPrices).length !== 2 ||
+      candidate.split(addedSlots).length !== 2) {
+    throw Error('La candidata no coincide con las dos skins revisadas.');
+  }
+  return candidate.replace(addedPrices, previousPrices)
+    .replace(addedSlots, previousSlots);
+}
+
 function selectRelease(releases, service) {
   const suffixes = service === 'firestore'
     ? ['/releases/cloud.firestore', '/releases/cloud.firestore/(default)',
@@ -205,9 +225,12 @@ async function main() {
     if (!matches && diffRequested) showDiff(service, active, candidate);
     if (service === 'storage') storageMatches = matches;
     if (service === 'firestore' && preflightRequested) {
-      preflightFirestore = active ===
+      const onlyShelf = active ===
         normalized(expectedPreviousFirestore(candidate));
-      console.log('  única diferencia permitida (expositor): ' +
+      const onlyNewSkins = active ===
+        normalized(expectedBeforeNewUfoSkins(candidate));
+      preflightFirestore = onlyShelf || onlyNewSkins;
+      console.log('  diferencia permitida (expositor o dos skins UFO): ' +
         (preflightFirestore ? 'CONFIRMADA' : 'NO CONFIRMADA'));
     }
     if (matches) verified++;
