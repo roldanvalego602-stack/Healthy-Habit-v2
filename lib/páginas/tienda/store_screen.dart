@@ -494,6 +494,8 @@ class _StoreScreenState extends State<StoreScreen> {
                 SliverToBoxAdapter(child: KeyedSubtree(
                   key: HealthyGuideTargets.shopHeader,
                   child: _header(state))),
+                if (_offerIsAuthoritative)
+                  SliverToBoxAdapter(child: _offersAtTop(state)),
                 if (rotation.contains(cosmosShopId) ||
                     (state?.owns(cosmosShopId) ?? false))
                   SliverToBoxAdapter(child: KeyedSubtree(
@@ -678,9 +680,87 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
+  Widget _offersAtTop(ShopState? state) {
+    final offers = _rotation.offerIds
+        .map(shopItemById).whereType<ShopItem>()
+        .where((item) => !(state?.owns(item.id) ?? false)).toList();
+    if (offers.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.local_offer_rounded,
+                color: Color(0xFFAD7623), size: 22),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Ofertas de hoy · 20 % menos',
+              style: TextStyle(color: _ink, fontSize: 18,
+                fontWeight: FontWeight.w900))),
+          ]),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 132,
+            child: ListView.separated(
+              key: const ValueKey('tienda-ofertas-al-inicio'),
+              scrollDirection: Axis.horizontal,
+              itemCount: offers.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) {
+                final item = offers[i];
+                final sale = _currentPrice(item);
+                return SizedBox(
+                  width: 194,
+                  child: Material(
+                    color: HealthyAdaptive.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      key: ValueKey('oferta-inicio-${item.id}'),
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => _showFeaturedPreview(item, state),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: HealthyAdaptive.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('OFERTA · −20 %', style: TextStyle(
+                              color: _green, fontWeight: FontWeight.w900,
+                              fontSize: 11)),
+                            const SizedBox(height: 6),
+                            Text(item.name, maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: _ink,
+                                fontWeight: FontWeight.w800)),
+                            const Spacer(),
+                            Row(children: [
+                              Text('${item.price}', style: TextStyle(
+                                color: _muted,
+                                decoration: TextDecoration.lineThrough)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text('$sale Habit Coins',
+                                style: TextStyle(color: _green,
+                                  fontWeight: FontWeight.w900))),
+                            ]),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _dailyPanel(ShopState? state) {
     final daily = _rotation;
-    final offer = daily.offerId == null ? null : shopItemById(daily.offerId!);
+    final offers = daily.offerIds.map(shopItemById).whereType<ShopItem>().toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 7, 18, 12),
       child: Semantics(
@@ -708,13 +788,13 @@ class _StoreScreenState extends State<StoreScreen> {
               Text('9 fijos · 7 rotativos · 4 especiales. '
                 'Se renueva a medianoche (UTC−06:00).',
                 style: TextStyle(color: _muted, fontSize: 12)),
-              if (offer != null && _offerIsAuthoritative) ...[
+              if (offers.isNotEmpty && _offerIsAuthoritative) ...[
                 const SizedBox(height: 9),
                 Row(children: [
                   const Icon(Icons.local_offer_rounded,
                     size: 18, color: Color(0xFFAC7730)),
                   const SizedBox(width: 8),
-                  Expanded(child: Text('Oferta del día: ${offer.name} · '
+                  Expanded(child: Text('Ofertas del día: ${offers.length} artículos · '
                       '−${ShopDailyRotation.discountPercent} %',
                     maxLines: 2, style: TextStyle(color: _ink,
                       fontWeight: FontWeight.w800, fontSize: 12))),
