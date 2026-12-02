@@ -5,10 +5,11 @@ import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_motion.dart';
 import '../../tema/healthy_visual_mode.dart';
 import 'mental_progress_service.dart';
+import 'mental_daily_reward_service.dart';
 import 'mental_puzzles.dart';
 
-/// Sopa de letras completa sin fotografías, vigilancia ni recompensas
-/// de Firebase. Tocar el inicio y el final de una palabra la selecciona.
+/// Sopa de letras diaria con premio autorizado exclusivamente por Functions.
+/// Tocar el inicio y el final de una palabra la selecciona.
 class MentalWordSearchScreen extends StatefulWidget {
   const MentalWordSearchScreen({super.key});
 
@@ -28,6 +29,8 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
   bool _lastAttemptFailed = false;
   int _hints = 0;
   bool _completed = false;
+  bool _claimingReward = false;
+  bool _rewardConfirmed = false;
   bool _loading = true;
   String? _loadFailure;
   String _feedback = 'Toca la primera y la última letra '
@@ -36,7 +39,7 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
   @override
   void initState() {
     super.initState();
-    _day = DateTime.now();
+    _day = MentalDailyRewardService.betaDay();
     _puzzle = MentalWordSearchPuzzle.forDate(_day);
     _load();
   }
@@ -56,6 +59,9 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
         _loading = false;
         _loadFailure = null;
       });
+      if (_completed && MentalDailyRewardService.enabled) {
+        await _claimReward();
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -125,6 +131,38 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
             : '¡Todas las palabras encontradas! '
                 'Completaste la sopa de letras de hoy.';
       });
+      if (MentalDailyRewardService.enabled) await _claimReward();
+    }
+  }
+
+  Future<void> _claimReward() async {
+    if (_claimingReward || _rewardConfirmed ||
+        !MentalDailyRewardService.enabled) return;
+    setState(() => _claimingReward = true);
+    try {
+      final outcome = await const MentalDailyRewardService().claim(
+        game: 'sopa',
+        day: _day,
+        proof: <String, List<int>>{
+          for (final entry in _puzzle.wordPaths.entries)
+            entry.key: List<int>.from(entry.value),
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _rewardConfirmed = true;
+        _feedback = outcome['coinsAwarded'] == 100
+            ? 'Sopa de letras confirmada: +100 Habit Coins.'
+            : 'La recompensa de la sopa de letras ya fue cobrada hoy.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _feedback = 'Sopa de letras completada. El premio no pudo '
+            'confirmarse con el servidor. Puedes reintentar.';
+      });
+    } finally {
+      if (mounted) setState(() => _claimingReward = false);
     }
   }
 
@@ -448,8 +486,23 @@ class _MentalWordSearchScreenState extends State<MentalWordSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text('Progreso guardado localmente por cuenta y día. '
-                    'Esta actividad no modifica XP ni Habit Coins.',
+                if (_completed && MentalDailyRewardService.enabled &&
+                    !_rewardConfirmed) ...[
+                  OutlinedButton.icon(
+                    onPressed: _claimingReward ? null : _claimReward,
+                    icon: const Icon(Icons.savings_outlined),
+                    label: Text(_claimingReward
+                        ? 'Confirmando premio…'
+                        : 'Cobrar 100 Habit Coins'),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Text(MentalDailyRewardService.enabled
+                    ? '100 Habit Coins por sopa de letras, una vez al día. '
+                      'Solo se acreditan tras validación del servidor; '
+                      'el juego no modifica XP.'
+                    : 'Progreso local por cuenta y día. '
+                      'Sin premios económicos fuera de la beta.',
                   style: TextStyle(color: muted, fontSize: 11)),
               ],
             ),
