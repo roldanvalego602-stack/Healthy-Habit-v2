@@ -12,6 +12,10 @@ class HealthyVisualController extends ChangeNotifier {
   static final HealthyVisualController instance = HealthyVisualController._();
   static const preferenceKey = 'healthy_habit_visual_mode_v1';
 
+  static const contrastPreferenceKey = 'healthy_habit_high_contrast_v1';
+  bool _highContrast = false;
+  bool get highContrast => _highContrast;
+
   HealthyVisualMode _mode = HealthyVisualMode.normal;
   HealthyVisualMode get mode => _mode;
   bool get isLite => _mode == HealthyVisualMode.lite;
@@ -27,8 +31,20 @@ class HealthyVisualController extends ChangeNotifier {
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final next = parse(prefs.getString(preferenceKey));
-    if (next == _mode) return;
+    final contrast = prefs.getBool(contrastPreferenceKey) ?? false;
+    if (next == _mode && contrast == _highContrast) return;
     _mode = next;
+    _highContrast = contrast;
+    notifyListeners();
+  }
+
+  Future<void> setHighContrast(bool enabled) async {
+    if (enabled == _highContrast) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setBool(contrastPreferenceKey, enabled)) {
+      throw StateError('No se pudo guardar el contraste');
+    }
+    _highContrast = enabled;
     notifyListeners();
   }
 
