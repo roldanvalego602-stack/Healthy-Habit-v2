@@ -175,6 +175,29 @@ async function registerHabitTransaction(
     if (!userSnap.exists || !habitSnap.exists || !attemptSnap.exists) {
       throw new RegistrationPolicyError("not-found", "Intento inexistente.");
     }
+    // Los hábitos difíciles requieren una fotografía privada ya subida.
+    // Se valida dentro de la misma transacción que acredita XP.
+    // La etiqueta visual por sí sola nunca certifica la actividad.
+    if (mode === "official" && catalog.difficulty === "Difícil") {
+      const evidenceRef = userRef.collection("habit_evidence_reservations")
+        .doc(ids.operationId);
+      const evidenceSnap = await tx.get(evidenceRef);
+      const record = evidenceSnap.exists ? evidenceSnap.data() : null;
+      const path = `habit-evidence/${uid}/${ids.attemptId}/${ids.operationId}`;
+      if (!record || record.uid !== uid ||
+          record.habitId !== ids.habitId ||
+          record.attemptId !== ids.attemptId ||
+          record.operationId !== ids.operationId ||
+          record.storagePath !== path ||
+          record.status !== "uploaded" ||
+          typeof record.expiresAt?.toMillis !== "function" ||
+          record.expiresAt.toMillis() <= now.getTime()) {
+        throw new RegistrationPolicyError(
+          "failed-precondition",
+          "Este hábito difícil requiere una fotografía subida y vigente."
+        );
+      }
+    }
     const habit = habitSnap.data();
     const attempt = attemptSnap.data();
     const eligible = registrationEligibility({
