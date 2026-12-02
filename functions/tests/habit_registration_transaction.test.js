@@ -434,6 +434,14 @@ test("motor transaccional oficial admite los 38 hábitos y acredita XP correcto"
       `users/alice/user_habits/${habitId}/attempts/attempt-1`;
     db.docs.get(attemptPath).habitId = habitId;
     const operationId = `official_registration_${habitId}`;
+    if (catalog.difficulty === "Difícil") {
+      db.docs.set(`users/alice/habit_evidence_reservations/${operationId}`, {
+        uid: "alice", habitId, attemptId: "attempt-1", operationId,
+        storagePath: `habit-evidence/alice/attempt-1/${operationId}`,
+        status: "uploaded",
+        expiresAt: {toMillis: () => args.now.getTime() + 60_000},
+      });
+    }
     const options = {db, uid: "alice", now: args.now, data: {
       habitId, attemptId: "attempt-1", operationId,
       ...(habitId.startsWith("ment_") ? {
@@ -454,6 +462,43 @@ test("motor transaccional oficial admite los 38 hábitos y acredita XP correcto"
       `users/alice/registration_operations/${operationId}`
     ).result.xpAwarded, catalog.xp, habitId);
   }
+});
+
+test("hábito difícil exige foto subida vigente y del intento correcto", async () => {
+  const habitId = "bien_007";
+  const operationId = "operacion_dificil_123456";
+  const data = {habitId, attemptId: "attempt-1", operationId};
+  const db = seededMultiDb(habitId);
+  db.docs.get("users/alice/user_habits/bien_007/attempts/attempt-1")
+    .habitId = habitId;
+  const ref = `users/alice/habit_evidence_reservations/${operationId}`;
+  const path = `habit-evidence/alice/attempt-1/${operationId}`;
+  const values = {
+    uid: "alice", habitId, attemptId: "attempt-1", operationId,
+    storagePath: path, status: "uploaded",
+    expiresAt: {toMillis: () => args.now.getTime() + 60_000},
+  };
+  const run = () => registerOfficialHabitTransaction({
+    db, uid: "alice", now: args.now, data,
+  });
+  await assert.rejects(run(), e => e.code === "failed-precondition");
+  for (const changed of [
+    {...values, status: "pending"},
+    {...values, storagePath: path + "_otra"},
+    {...values, uid: "otra"},
+    {...values, expiresAt: {toMillis: () => args.now.getTime() - 1}},
+  ]) {
+    db.docs.set(ref, changed);
+    await assert.rejects(run(), e => e.code === "failed-precondition");
+    assert.equal(db.docs.get("users/alice").xp, 0);
+  }
+  db.docs.set(ref, values);
+  const result = await run();
+  assert.equal(result.xpAwarded, 20);
+  assert.equal(result.alreadyProcessed, false);
+  const replay = await run();
+  assert.equal(replay.alreadyProcessed, true);
+  assert.equal(db.docs.get("users/alice").xp, 20);
 });
 
 test("motor transaccional oficial rechaza manipulaciones sin alterar economía", async () => {
