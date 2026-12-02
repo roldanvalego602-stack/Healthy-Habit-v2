@@ -127,6 +127,20 @@ test('beta: el expositor del servidor respeta visibilidad y es inmutable', async
   await assertFails(getDoc(ref(env.unauthenticatedContext().firestore(), shelf)));
   await assertFails(setDoc(ref(as('alice'), shelf), {badgeIds: ['nivel_5']}));
   await assertFails(deleteDoc(ref(as('alice'), shelf)));
+  await assertFails(updateDoc(ref(as('alice'), shelf), {
+    badgeIds: ['nivel_99'],
+  }));
+  // La excepción de lectura es únicamente para el documento current.
+  await env.withSecurityRulesDisabled(async (admin) => {
+    await setDoc(ref(admin.firestore(),
+      'public_profiles/alice/achievement_shelf/privado'), {
+      badgeIds: ['insignia_interna'],
+    });
+  });
+  await assertFails(getDoc(ref(as('alice'),
+    'public_profiles/alice/achievement_shelf/privado')));
+  await assertFails(getDoc(ref(as('bob'),
+    'public_profiles/alice/achievement_shelf/privado')));
 
   await env.withSecurityRulesDisabled(async (admin) => {
     await updateDoc(ref(admin.firestore(), 'public_profiles/alice'), {
