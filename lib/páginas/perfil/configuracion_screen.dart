@@ -849,6 +849,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: 'Requiere eliminación segura desde backend',
             ),
           ]),
+          _section('ACCESIBILIDAD', Icons.accessibility_new_rounded, [
+            AnimatedBuilder(
+              animation: HealthyVisualController.instance,
+              builder: (context, _) => SwitchListTile(
+                key: const ValueKey('configuracion-alto-contraste'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Alto contraste'),
+                subtitle: const Text(
+                  'Refuerza el contraste de controles Material. '
+                  'Se aplica también antes de iniciar sesión.'),
+                value: HealthyVisualController.instance.highContrast,
+                onChanged: (value) async {
+                  try {
+                    await HealthyVisualController.instance
+                        .setHighContrast(value);
+                  } catch (_) {
+                    if (mounted) _message(
+                      'No fue posible guardar el alto contraste.');
+                  }
+                },
+              ),
+            ),
+            _action(
+              'Compatibilidad con TalkBack',
+              () => showDialog<void>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Text('Lector de pantalla'),
+                  content: const Text(
+                    'Healthy Habit utiliza etiquetas accesibles y '
+                    'controles de Android compatibles con TalkBack. '
+                    'Para activar el lector, abre los ajustes de '
+                    'Accesibilidad de Android y selecciona TalkBack. '
+                    'El lector se controla desde el sistema.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text('Entendido'),
+                    ),
+                  ],
+                ),
+              ),
+              subtitle: 'Instrucciones para activar TalkBack en Android',
+            ),
+          ]),
           _section('EXPERIENCIA VISUAL', Icons.visibility_outlined, [
             _action(
               'Tema',
