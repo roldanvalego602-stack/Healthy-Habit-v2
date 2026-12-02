@@ -45,10 +45,12 @@ class _MentalTrainingScreenState extends State<MentalTrainingScreen>
   Future<void> _load() async {
     final today = MentalDailyRewardService.betaDay();
     final progress = await _service.progress(today);
-    if (mounted) setState(() {
-      _day = today;
-      _progress = progress;
-    });
+    if (mounted) {
+      setState(() {
+        _day = today;
+        _progress = progress;
+      });
+    }
   }
 
   Future<void> _open(Widget page) async {
