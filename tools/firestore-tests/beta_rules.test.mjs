@@ -192,6 +192,8 @@ test('beta: registros, logros y constancias requieren Admin SDK', async () => {
     'users/alice/user_habits/hidr_001/attempts/falso',
     'users/alice/achievements/leyenda',
     'users/alice/daily_streak_days/2026-11-27',
+    'users/alice/mental_daily_rewards/2026-12-01_sudoku',
+    'users/alice/mental_daily_rewards/2026-12-01_sopa',
     'users/alice/shop_purchase_operations/operation123456789',
     'users/alice/registration_operations/operation123456789',
     'system/challenge_attestations/users/alice/challenges/bonus',
