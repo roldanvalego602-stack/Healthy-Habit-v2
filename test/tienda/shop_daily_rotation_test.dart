@@ -19,8 +19,13 @@ void main() {
       isShopItemVisible(id) && shopItemById(id)!.price > 0), isTrue);
     expect(current.offerId, isNotNull);
     expect(current.offerIds.length,
-        ShopDailyRotation.threeOffersEnabled ? 3 : 1);
+        ShopDailyRotation.fourOffersEnabled
+            ? 4 : ShopDailyRotation.threeOffersEnabled ? 3 : 1);
     expect(current.offerIds.toSet().length, current.offerIds.length);
+    if (ShopDailyRotation.fourOffersEnabled) {
+      expect(current.offerIds.map(current.discountFor).toList(),
+        [10, 15, 20, 30]);
+    }
   });
 
   test('fecha de corte UTC−06:00 y cotización limitada a backend', () {
@@ -33,7 +38,7 @@ void main() {
     for (final id in daily.offerIds) {
       final discounted = shopItemById(id)!;
       expect(daily.priceFor(discounted, authoritative: true),
-          (discounted.price * 80) ~/ 100);
+          (discounted.price * (100 - daily.discountFor(id))) ~/ 100);
     }
     expect(daily.priceFor(offer, authoritative: false), offer.price);
   });
