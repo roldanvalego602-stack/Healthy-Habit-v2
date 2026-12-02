@@ -76,11 +76,13 @@ function sudokuForDay(dayKey) {
 }
 
 function wordSearchForDay(dayKey) {
-  const rng = randomFor(dayKey, 41973);
+  for (let generation = 0; generation < 16; generation++) {
+  const rng = randomFor(dayKey, 41973 + generation * 7919);
   const side = 12;
   const board = Array(side * side).fill("");
   const words = rng.shuffle([...WORDS]).slice(0, 7);
   const paths = {};
+  let possible = true;
   for (const word of words) {
     let inserted = false;
     for (let attempt = 0; attempt < 600 && !inserted; attempt++) {
@@ -98,13 +100,19 @@ function wordSearchForDay(dayKey) {
       paths[word] = indexes;
       inserted = true;
     }
-    if (!inserted) throw Error("No se pudo formar el desafío diario.");
+    if (!inserted) {
+      possible = false;
+      break;
+    }
   }
+  if (!possible) continue;
   const alphabet = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
   for (let i = 0; i < board.length; i++) {
     if (!board[i]) board[i] = alphabet[rng.nextInt(alphabet.length)];
   }
   return {words, paths, board};
+  }
+  throw Error("No fue posible formar el desafío diario.");
 }
 
 function validPuzzleProof(game, dayKey, proof) {
