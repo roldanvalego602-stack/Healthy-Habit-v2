@@ -8,7 +8,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {initializeApp, deleteApp} = require("firebase-admin/app");
 const {getFirestore} = require("firebase-admin/firestore");
-const {registerDemoHabit, registerOfficialHabitTransaction} =
+const {registerDemoHabit, registerOfficialHabitTransaction: registerOfficialHabitTransactionCore} =
   require("../habit_registration_transaction");
 const {lockDemoHabitCalendar} = require("../habit_calendar_activation");
 const {activateDemoHabit, activateOfficialHabitTransaction} =
@@ -734,6 +734,38 @@ if (!process.env.FIRESTORE_EMULATOR_HOST ||
       },
     };
   }
+
+  // Reservas simuladas por el servidor para los casos positivos de integración.
+  // No se utiliza el cliente ni se marca una foto como contenido verificado.
+  async function registerOfficialHabitTransaction(input) {
+    const {SERVER_CATALOG} = require("../official_habit_catalog");
+    const {habitId, attemptId, operationId} = input.data ?? {};
+    if (SERVER_CATALOG[habitId]?.difficulty === "Difícil" &&
+        typeof operationId === "string" && typeof attemptId === "string") {
+      const ref = db.collection("users").doc(input.uid)
+        .collection("habit_evidence_reservations").doc(operationId);
+      await ref.set({
+        uid: input.uid, habitId, attemptId, operationId,
+        storagePath: `habit-evidence/${input.uid}/${attemptId}/${operationId}`,
+        status: "uploaded",
+        expiresAt: require("firebase-admin/firestore").Timestamp
+          .fromMillis(input.now.getTime() + 60 * 60 * 1000),
+      }, {merge: true});
+    }
+    return registerOfficialHabitTransactionCore(input);
+  }
+
+  test("motor oficial rechaza hábito difícil sin fotografía subida", async () => {
+    const uid = "integracion-foto-obligatoria";
+    const {ref, attempt} = await seedOfficial(uid, "bien_007");
+    const input = officialInput(
+      uid, "bien_007", "registro_sin_fotografia_0001"
+    );
+    await assert.rejects(registerOfficialHabitTransactionCore(input),
+      (error) => error.code === "failed-precondition");
+    assert.equal((await ref.get()).data().xp, 0);
+    assert.equal((await attempt.get()).data().progress, 0);
+  });
 
   test("motor oficial: Firestore acredita los 38 hábitos una vez", async () => {
     const {SERVER_CATALOG} = require("../official_habit_catalog");
