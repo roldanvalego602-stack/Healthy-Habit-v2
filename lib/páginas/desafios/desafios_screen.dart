@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_magic_guide.dart';
 import '../../tema/cosmos_theme.dart';
 import '../../tema/healthy_coin.dart';
 import 'challenge_progress_policy.dart';
@@ -307,6 +308,11 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Ayuda del UFO para desafíos',
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => HealthyMagicGuide.open(context, 'desafios'),
+          ),
           StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
             stream: _userRef.snapshots(),
             builder: (context, snapshot) {
