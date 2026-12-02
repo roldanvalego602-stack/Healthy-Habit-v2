@@ -48,6 +48,28 @@ class HealthyVoiceGuide {
     }
   }
 
+  static const Map<String, String> _sectionHelp = {
+    'inicio': 'Inicio. Consulta tu progreso, nivel, monedas y racha. '
+        'Usa la navegación inferior para cambiar de sección.',
+    'habitos': 'Hábitos. Revisa tus actividades, registra sesiones, '
+        'organiza rutinas y consulta tus solicitudes pendientes. '
+        'Los premios solo se acreditan tras confirmación del servidor.',
+    'tienda': 'Tienda. Explora recompensas y ofertas, consulta '
+        'los Habit Coins y toca un artículo para ver sus detalles.',
+    'catalogo': 'Catálogo. Busca alimentos, bebidas y ejercicios. '
+        'Selecciona entre dos y tres elementos y utiliza Comparar.',
+    'perfil': 'Perfil. Consulta tus logros, amistades y preferencias '
+        'de accesibilidad en Configuración.',
+    'notificaciones': 'Notificaciones. Consulta avisos y administra '
+        'los recordatorios locales que deseas recibir.',
+  };
+
+  /// Lector interno contextual, sin requerir que TalkBack esté activado.
+  /// Se mantiene bajo control del usuario; no narra datos privados.
+  Future<void> readSection(String section, {bool preview = false}) =>
+      speak(_sectionHelp[section] ??
+          'Explora esta pantalla de Healthy Habit.', preview: preview);
+
   Future<void> stop() async {
     try {
       await _tts.stop();
