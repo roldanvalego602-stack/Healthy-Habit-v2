@@ -342,6 +342,9 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
 
               AuthTextField(
+                label: 'Correo electrónico',
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
                 hint: 'ejemplo@correo.com',
                 icon: Icons.mail_outline_rounded,
                 controller: _emailController,
@@ -353,11 +356,16 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
 
               AuthTextField(
+                label: 'Contraseña',
+                textInputAction: TextInputAction.done,
                 hint: 'Ingresa tu contraseña',
                 icon: Icons.lock_outline_rounded,
                 obscureText: _obscurePassword,
                 controller: _passwordController,
                 suffix: IconButton(
+                  tooltip: _obscurePassword
+                      ? 'Mostrar contraseña'
+                      : 'Ocultar contraseña',
                   icon: Icon(
                     _obscurePassword
                         ? Icons.visibility_outlined
@@ -617,6 +625,9 @@ class FieldLabel extends StatelessWidget {
 
 class AuthTextField extends StatelessWidget {
   final String hint;
+  final String? label;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
   final IconData icon;
   final bool obscureText;
   final Widget? suffix;
@@ -625,6 +636,9 @@ class AuthTextField extends StatelessWidget {
   const AuthTextField({
     super.key,
     required this.hint,
+    this.label,
+    this.keyboardType,
+    this.textInputAction,
     required this.icon,
     this.obscureText = false,
     this.suffix,
@@ -641,9 +655,12 @@ class AuthTextField extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
+        keyboardType: keyboardType,
+        textInputAction: textInputAction,
         obscureText: obscureText,
         style: TextStyle(fontSize: 15, color: AppColors.textDark),
         decoration: InputDecoration(
+          labelText: label,
           hintText: hint,
           hintStyle: TextStyle(color: AppColors.textGrey, fontSize: 15),
           prefixIcon: Icon(icon, color: AppColors.textGrey, size: 20),
