@@ -86,11 +86,14 @@ function expectedPreviousFirestore(candidate) {
 // exclusivamente por dos skins nuevas del UFO y su ranura de equipo.
 // No se permite ninguna otra diferencia, ni siquiera en espacios o precios.
 function expectedBeforeNewUfoSkins(candidate) {
-  const addedPrices =
-    "        'ufo_carrot': 260,\\n" +
-    "        'ufo_avocado': 330,\\n" +
-    "        'ufo_sport': 350,\\n";
-  const previousPrices = "        'ufo_carrot': 260,\\n";
+  const nl = String.fromCharCode(10);
+  const addedPrices = [
+    "        'ufo_carrot': 260,",
+    "        'ufo_avocado': 330,",
+    "        'ufo_sport': 350,",
+    "",
+  ].join(nl);
+  const previousPrices = "        'ufo_carrot': 260," + nl;
   const addedSlots =
     "'ufo_carrot', 'ufo_avocado', 'ufo_sport']);";
   const previousSlots = "'ufo_carrot']);";
