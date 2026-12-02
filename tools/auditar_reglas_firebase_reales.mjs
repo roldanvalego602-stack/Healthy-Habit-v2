@@ -29,9 +29,22 @@ function selectRelease(releases, service) {
   const matches = releases.filter((r) =>
     suffixes.some((ending) => r.name?.endsWith(ending)));
   if (matches.length !== 1) {
-    throw Error('Se esperaban exactamente una versión activa de ' +
-      service + '; se encontraron ' + matches.length +
-      '. Verificar selección de base/bucket.');
+    const releasesFound = releases.map((r) => {
+      const name = r?.name;
+      if (typeof name !== 'string' ||
+          !name.startsWith('projects/' + PROJECT + '/releases/')) {
+        return '[identificador inesperado]';
+      }
+      // Solo nombres públicos de releases, nunca source de reglas.
+      return name.slice(('projects/' + PROJECT + '/releases/').length);
+    });
+    throw Error('No se pudo identificar una publicación única de ' +
+      service + ' (coincidencias: ' + matches.length +
+      '; total de publicaciones visibles: ' + releases.length +
+      '). Identificadores publicados: ' +
+      (releasesFound.length ? releasesFound.join(', ') : '[ninguno]') +
+      '. La auditoría queda bloqueada; comprueba la base (default) ' +
+      'y el bucket en Firebase Console.'); 
   }
   const name = matches[0].rulesetName;
   if (typeof name !== 'string' ||
