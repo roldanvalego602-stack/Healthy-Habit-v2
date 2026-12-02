@@ -302,3 +302,54 @@ Una coincidencia exacta es condición necesaria, no suficiente: además
 debe comprobarse App Check real, cuenta beta autorizada, Functions
 desplegadas, ejecución de Scheduler y retención/limpieza de imágenes.
 El programa no sustituye ninguna de estas verificaciones y no activa flags.
+
+
+## Comprobación previa al despliegue exclusivo de reglas (diciembre de 2026)
+
+Resultado aportado por la ejecución local con `firebase.beta.emulator.json`:
+**35 pruebas de Firestore beta aprobadas, 0 fallidas**. Esto incluye
+privacidad e inmutabilidad de `achievement_shelf/current` y bloqueo
+de recibos de evidencias. Los `PERMISSION_DENIED` observados son
+rechazos esperados por pruebas negativas, no fallos de la suite.
+
+La auditoría de reglas remotas mostró que `storage.beta.rules`
+coincide con Storage real, mientras que el único bloque agregado a
+`firestore.beta.rules` es la lectura privada y pública controlada del
+expositor de insignias `achievement_shelf/current`. El documento
+continúa siendo de escritura exclusiva del servidor.
+
+Ejecutar desde el mismo `main` y la raíz del proyecto:
+
+```bash
+git fetch origin main
+git merge --ff-only origin/main
+node --check tools/auditar_reglas_firebase_reales.mjs
+node tools/auditar_reglas_firebase_reales.mjs --preflight
+```
+
+`--preflight` consulta los rulesets reales **solo con GET**, exige
+Storage idéntico y verifica que el Firestore publicado sea exactamente
+el candidato menos el único bloque esperado del expositor. No
+modifica proyectos, reglas, claims, flags ni archivos del usuario.
+Su aprobación **no autoriza** despliegue ni la beta real.
+
+**Aprobación explícita necesaria antes de publicar:** confirmar que no
+hubo otros cambios en producción, revisar el alcance de lectura del
+expositor, confirmar un respaldo o capacidad de reversión del ruleset
+anterior, y comprobar que el resto de la aplicación soporta estas
+reglas. Firebase CLI publica reemplazando el ruleset activo; no es una
+operación incremental. Una futura orden limitada a Firestore deberá
+usar únicamente el proyecto fijo y la configuración candidata; no
+incluir Storage, Functions, Auth ni otros productos. Tras publicar,
+volver a ejecutar el auditor sin argumentos y validar la aplicación.
+
+Advertencia del laboratorio: Functions Emulator detectó Application
+Default Credentials. Mantener el entorno demo y aislar credenciales
+reales en pruebas futuras; los servicios que no estén emulados pueden
+usar esas credenciales. No usar los emuladores como prueba de IAM de
+producción.
+
+**Las fotografías y la beta permanecen bloqueadas:** todavía falta
+verificar App Check del APK, Functions realmente desplegadas, ejecución
+del Scheduler de limpieza, retención y pruebas Android con cuentas
+distintas. No activar las banderas del servicio de evidencias.
