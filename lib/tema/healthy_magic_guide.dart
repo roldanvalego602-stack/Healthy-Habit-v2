@@ -167,6 +167,46 @@ class HealthyMagicGuide {
         'Los cambios de colocación se almacenan para reutilizar tu diseño.',
         Icons.save_outlined),
     ],
+    'configuracion': [
+      HealthyGuideStep('Ajustes de accesibilidad',
+        'Activa alto contraste, cambia el tamaño de texto y consulta cómo usar TalkBack. El lector de pantalla se habilita en Android.',
+        Icons.accessibility_new_rounded),
+      HealthyGuideStep('Privacidad y seguridad',
+        'Consulta la privacidad, los recordatorios y las opciones de tu cuenta. La guía nunca modifica tus preferencias.',
+        Icons.shield_outlined),
+    ],
+    'mente': [
+      HealthyGuideStep('Sudoku del día',
+        'Cada fecha contiene un tablero distinto. Completarlo queda registrado localmente y no puede repetirse como reto nuevo hasta el día siguiente.',
+        Icons.grid_on_rounded),
+      HealthyGuideStep('Sopa de letras del día',
+        'Encuentra todas las palabras de la cuadrícula. El avance de cada día se guarda por separado de otros usuarios.',
+        Icons.menu_book_rounded),
+      HealthyGuideStep('Recompensas verificadas',
+        'Los juegos no entregan Habit Coins de forma local. Las monedas solo pueden acreditarse tras validación del servidor.',
+        Icons.security_rounded),
+    ],
+    'desafios': [
+      HealthyGuideStep('Retos disponibles',
+        'Consulta cuáles desafíos están activos y sus requisitos antes de participar.',
+        Icons.emoji_events_outlined),
+      HealthyGuideStep('Seguimiento y premios',
+        'El progreso muestra tus avances. Los premios requieren confirmación oficial; no basta con pulsar un botón.',
+        Icons.verified_outlined),
+    ],
+    'progreso': [
+      HealthyGuideStep('Estadísticas personales',
+        'Consulta registros, rachas y gráficas sin modificar la información.',
+        Icons.insights_rounded),
+      HealthyGuideStep('Historial de hábitos',
+        'Los períodos diarios y semanales determinan cuándo puede registrarse otro avance.',
+        Icons.calendar_month_outlined),
+    ],
+    'ranking': [
+      HealthyGuideStep('Clasificación',
+        'El ranking muestra los datos públicos disponibles y no concede monedas por la posición.',
+        Icons.leaderboard_outlined),
+    ],
     'imagenes': [
       HealthyGuideStep('Cámara o galería',
         'Elige una fotografía de alimento, agua u otro elemento que quieras analizar.',
@@ -246,6 +286,9 @@ class HealthyMagicGuide {
     'chatbot': 'Mr. Healthy', 'amigos': 'Amigos',
     'notificaciones': 'Notificaciones', 'armario': 'Armario',
     'imagenes': 'Reconocimiento visual',
+    'configuracion': 'Configuración', 'mente': 'Destreza mental',
+    'desafios': 'Desafíos', 'progreso': 'Progreso',
+    'ranking': 'Clasificación',
   };
 }
 
