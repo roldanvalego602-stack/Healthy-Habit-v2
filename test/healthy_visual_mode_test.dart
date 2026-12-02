@@ -42,6 +42,19 @@ void main() {
     await controller.select(HealthyVisualMode.normal);
   });
 
+  test('alto contraste se conserva de forma local antes del login',
+      () async {
+    final controller = HealthyVisualController.instance;
+    await controller.setHighContrast(false);
+    await controller.setHighContrast(true);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(HealthyVisualController.contrastPreferenceKey), true);
+    expect(controller.highContrast, isTrue);
+    await controller.load();
+    expect(controller.highContrast, isTrue);
+    await controller.setHighContrast(false);
+  });
+
   testWidgets('Lite desactiva efectos del botón sin bloquear su toque',
       (tester) async {
     final controller = HealthyVisualController.instance;
