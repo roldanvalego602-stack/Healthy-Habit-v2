@@ -1308,7 +1308,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     top: 10,
                     left: 10,
                     child: Semantics(
-                      label: 'Oferta: ${discountPercent} por ciento de descuento. Precio anterior ${item.price} Habit Coins. Precio actual $price Habit Coins.',
+                      label: 'Oferta: $discountPercent por ciento de descuento. Precio anterior ${item.price} Habit Coins. Precio actual $price Habit Coins.',
                       child: Container(
                         key: ValueKey('descuento-${item.id}'),
                         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -1322,7 +1322,7 @@ class _StoreScreenState extends State<StoreScreen> {
                           )],
                         ),
                         child: Text(
-                          'OFERTA  −${discountPercent} %',
+                          'OFERTA  −$discountPercent %',
                           style: const TextStyle(
                             color: Colors.white, fontSize: 12,
                             fontWeight: FontWeight.w900,
@@ -1347,7 +1347,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (discount)
-                        Text('${item.price} Habit Coins · −${discountPercent} %',
+                        Text('${item.price} Habit Coins · −$discountPercent %',
                           style: TextStyle(fontSize: 10, color: _muted,
                             decoration: TextDecoration.lineThrough)),
                       Text(
