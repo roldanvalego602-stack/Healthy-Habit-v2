@@ -938,6 +938,34 @@ class _StoreScreenState extends State<StoreScreen> {
                     ),
                   ),
                 ),
+                if (discount)
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: Semantics(
+                      label: 'Oferta: ${ShopDailyRotation.discountPercent} por ciento de descuento. Precio anterior ${item.price} Habit Coins. Precio actual $price Habit Coins.',
+                      child: Container(
+                        key: ValueKey('descuento-${item.id}'),
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF3F1767),
+                          border: Border.all(color: Colors.white, width: 2),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: const [BoxShadow(
+                            color: Color(0x44000000), blurRadius: 5,
+                            offset: Offset(0, 3),
+                          )],
+                        ),
+                        child: Text(
+                          'OFERTA  −${ShopDailyRotation.discountPercent} %',
+                          style: const TextStyle(
+                            color: Colors.white, fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 Positioned(
                   right: 12,
                   top: 12,
@@ -1037,7 +1065,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (discount)
-                        Text('${item.price} Habit Coins · −20 %',
+                        Text('${item.price} Habit Coins · −${ShopDailyRotation.discountPercent} %',
                           style: TextStyle(fontSize: 10, color: _muted,
                             decoration: TextDecoration.lineThrough)),
                       Text(
