@@ -611,7 +611,25 @@ class _StoreScreenState extends State<StoreScreen> {
                             child: Text('Ya adquiriste todos los artículos de esta categoría o no hay disponibles.'),
                           ),
                         ),
-                      ...items.map((item) => _offerCard(item, state)),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns = constraints.maxWidth > 900 ? 3 : 2;
+                          final gap = 12.0;
+                          final width = (constraints.maxWidth -
+                              gap * (columns - 1)) / columns;
+                          return Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              for (final item in items)
+                                SizedBox(
+                                  width: width,
+                                  child: _catalogTile(item, state),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
                     ]),
                   ),
                 ),
@@ -1029,6 +1047,98 @@ class _StoreScreenState extends State<StoreScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _catalogTile(ShopItem item, ShopState? state) {
+    final owned = state?.owns(item.id) ?? false;
+    final price = _currentPrice(item);
+    final discount = _offerIsAuthoritative
+        ? _rotation.discountFor(item.id) : 0;
+    final affordable = state != null && state.coins >= price;
+    final canBuy = state != null && !owned &&
+        affordable && _busy == null;
+    return Material(
+      color: HealthyAdaptive.surface,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        key: ValueKey('store-card-${item.id}'),
+        onTap: () => _showFeaturedPreview(item, state),
+        child: Container(
+          height: 282,
+          padding: const EdgeInsets.all(11),
+          decoration: BoxDecoration(
+            border: Border.all(color: HealthyAdaptive.border),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Expanded(child: Text(item.category.toUpperCase(),
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: _green, fontSize: 10,
+                    fontWeight: FontWeight.w900))),
+                if (discount > 0)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF157D62),
+                      borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6, vertical: 4),
+                      child: Text('−$discount%',
+                        style: const TextStyle(color: Colors.white,
+                          fontSize: 10, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+              ]),
+              const SizedBox(height: 5),
+              Expanded(child: Center(
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: ShopItemArtwork(item: item, size: 116),
+                ),
+              )),
+              Text(item.name,
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: _ink,
+                  fontWeight: FontWeight.w900, fontSize: 13)),
+              const SizedBox(height: 5),
+              if (discount > 0)
+                Text('${item.price} Habit Coins',
+                  style: TextStyle(color: _muted, fontSize: 10,
+                    decoration: TextDecoration.lineThrough)),
+              Text('$price Habit Coins',
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: _green,
+                  fontWeight: FontWeight.w800, fontSize: 13)),
+              const SizedBox(height: 7),
+              SizedBox(
+                width: double.infinity,
+                height: 37,
+                child: FilledButton(
+                  onPressed: canBuy ? () => _buy(item) : null,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _green,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11))),
+                  child: Text(owned ? 'Adquirido'
+                      : _busy == item.id ? 'Comprando…'
+                      : state == null ? 'Cargando…'
+                      : affordable ? 'Canjear' : 'Sin saldo',
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12,
+                      fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
