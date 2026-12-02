@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../servicios/healthy_voice_guide.dart';
 import '../catalogo_media.dart';
 import '../../../tema/healthy_theme.dart';
 import '../modelos/catalogo_item.dart';
@@ -30,6 +31,20 @@ class CatalogoDetalleScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
+          IconButton(
+            key: const ValueKey('catalogo-escuchar-ficha'),
+            tooltip: 'Escuchar ficha',
+            icon: const Icon(Icons.record_voice_over_rounded),
+            onPressed: () => HealthyVoiceGuide.instance.speak(
+              [
+                item.titulo,
+                item.descripcion,
+                for (final entry in item.detalles.entries)
+                  '${entry.key}: ${entry.value}',
+              ].join('. '),
+              preview: true,
+            ),
+          ),
           IconButton(
             tooltip: 'Consultar o resumir información',
             icon: const Icon(Icons.auto_awesome_outlined),
