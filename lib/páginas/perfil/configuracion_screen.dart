@@ -874,8 +874,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   } catch (_) {
                     if (mounted) {
                       _message(
-                      'No se pudo activar la lectura. '
-                      'Comprueba las voces TTS del teléfono.');
+                        'No se pudo activar la lectura. '
+                        'Comprueba las voces TTS del teléfono.');
                     }
                   }
                 },
@@ -893,7 +893,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 } catch (_) {
                   if (mounted) {
                     _message(
-                    'Este dispositivo no dispone de síntesis de voz compatible.');
+                      'Este dispositivo no dispone de síntesis de voz compatible.');
                   }
                 }
               },
@@ -920,8 +920,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         .setHighContrast(value);
                   } catch (_) {
                     if (mounted) {
-                      _message(
-                      'No fue posible guardar el alto contraste.');
+                      _message('No fue posible guardar el alto contraste.');
                     }
                   }
                 },
