@@ -4,6 +4,21 @@ import 'package:healthy_habit/páginas/habitos/habit_default_tool_policy.dart';
 import 'package:healthy_habit/páginas/habitos/mental_habit_policy.dart';
 
 void main() {
+  test('el catálogo exige fotografía a los doce hábitos difíciles', () {
+    const categories = ['alim', 'hidr', 'ener', 'bien'];
+    for (final prefix in categories) {
+      for (var number = 1; number <= 9; number++) {
+        final habitId = '${prefix}_00$number';
+        expect(HabitDefaultToolPolicy.requiresPhoto(habitId),
+            number >= 7, reason: habitId);
+      }
+    }
+    expect(HabitDefaultToolPolicy.requiresPhoto('ment_001'), isFalse);
+    expect(HabitDefaultToolPolicy.requiresPhoto('ment_002'), isFalse);
+    expect(HabitDefaultToolPolicy.requiresPhoto('desconocido'), isFalse);
+  });
+
+
   test('los 38 hábitos tienen una herramienta predeterminada válida', () {
     expect(habitCatalog.length, 38);
     const types = {
