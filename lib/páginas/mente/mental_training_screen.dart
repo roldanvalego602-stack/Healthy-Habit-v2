@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_magic_guide.dart';
 import 'mental_progress_service.dart';
+import 'mental_daily_reward_service.dart';
 import 'mental_puzzles.dart';
 import 'mental_sudoku_screen.dart';
 import 'mental_word_search_screen.dart';
@@ -25,7 +26,7 @@ class _MentalTrainingScreenState extends State<MentalTrainingScreen>
   @override
   void initState() {
     super.initState();
-    _day = DateTime.now();
+    _day = MentalDailyRewardService.betaDay();
     WidgetsBinding.instance.addObserver(this);
     _load();
   }
@@ -42,7 +43,7 @@ class _MentalTrainingScreenState extends State<MentalTrainingScreen>
   }
 
   Future<void> _load() async {
-    final today = DateTime.now();
+    final today = MentalDailyRewardService.betaDay();
     final progress = await _service.progress(today);
     if (mounted) setState(() {
       _day = today;
@@ -226,12 +227,14 @@ class _MentalTrainingScreenState extends State<MentalTrainingScreen>
                 const SizedBox(height: 14),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Text('Estos hábitos mentales guardan su avance '
-                      'en el dispositivo, separado por cuenta y día. '
-                      'No se envían resultados de los ejercicios '
-                      'a Firebase ni se conceden XP o Habit Coins. '
-                      'Cuando la beta tenga un validador oficial '
-                      'podrán integrarse sin premiar datos del cliente.',
+                  child: Text(MentalDailyRewardService.enabled
+                      ? 'Los retos se renuevan cada día. Cada Sudoku y '
+                        'sopa de letras resueltos pueden otorgar '
+                        '100 Habit Coins, una vez al día por juego, '
+                        'solo cuando el servidor valida y confirma '
+                        'la recompensa. No se otorga XP adicional.'
+                      : 'Avance diario guardado en el dispositivo. '
+                        'Sin monedas ni XP fuera de la beta.',
                     style: TextStyle(
                       color: HealthyAdaptive.muted,
                       fontSize: 11, height: 1.5)),
