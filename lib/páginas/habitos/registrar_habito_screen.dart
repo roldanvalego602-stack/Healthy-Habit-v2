@@ -257,7 +257,20 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       }
       final habitoRef = _habitos.doc(widget.habitId);
       final attemptRef = habitoRef.collection('attempts').doc(widget.attemptId);
-      final resultados = await Future.wait([habitoRef.get(), attemptRef.get()]);
+      // El marcador heredado de hidratación usa el día UTC. Consultarlo
+      // junto al intento evita ofrecer un registro que el servidor rechazará.
+      final todayUtc = DateTime.now().toUtc();
+      final dayKey = '${todayUtc.year.toString().padLeft(4, '0')}-'
+          '${todayUtc.month.toString().padLeft(2, '0')}-'
+          '${todayUtc.day.toString().padLeft(2, '0')}';
+      final todayRef = widget.habitId == 'hidr_001'
+          ? attemptRef.collection('registration_days').doc(dayKey)
+          : null;
+      final resultados = await Future.wait([
+        habitoRef.get(),
+        attemptRef.get(),
+        if (todayRef != null) todayRef.get(),
+      ]);
       final habitoSnapshot =
           resultados[0];
       final attemptSnapshot =
@@ -288,6 +301,8 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           (datosHabito['category'] ?? datosHabito['categoria'] ?? _categoria)
               .toString();
       _progreso = _leerEntero(datosAttempt['progress'], _progreso);
+      _registroRechazadoHoy = todayRef != null &&
+          resultados.length == 3 && resultados[2].exists;
       // La herramienta depende exclusivamente del ID del hábito.
       // Ignorar preferencias antiguas que elegían otra herramienta.
       final expectedTool = HabitDefaultToolPolicy.forId(widget.habitId!);
@@ -1222,6 +1237,16 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               ),
               const SizedBox(height: 16),
             ],
+            if (_registroRechazadoHoy)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'Ya registraste este hábito hoy (UTC). '
+                  'El servidor permite volver a registrarlo el siguiente día.',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+              ),
             if (_fotoObligatoria && !_fotoLista)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
