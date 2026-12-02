@@ -354,8 +354,8 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
           ],
           if (_labels == null && !_busy &&
               HealthyLocalImageRecognition.supported)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
               child: Text(widget.requiredForRegistration
                   ? 'Este hábito requiere ejecutar el reconocimiento '
                     'de la fotografía antes de registrar.'
