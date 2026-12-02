@@ -322,8 +322,6 @@ class _StoreScreenState extends State<StoreScreen> {
               const SizedBox(height: 6),
               ShopRarityChip(item: item),
               const SizedBox(height: 6),
-              ShopRarityChip(item: item),
-              const SizedBox(height: 6),
               Text(item.name,
                 style: TextStyle(color: HealthyAdaptive.text,
                   fontSize: 25, fontWeight: FontWeight.w900)),
@@ -681,79 +679,142 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   Widget _offersAtTop(ShopState? state) {
-    final offers = _rotation.offerIds
-        .map(shopItemById).whereType<ShopItem>()
-        .where((item) => !(state?.owns(item.id) ?? false)).toList();
+    final rotation = _rotation;
+    final offers = rotation.offerIds
+        .map(shopItemById).whereType<ShopItem>().toList();
     if (offers.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.local_offer_rounded,
-                color: Color(0xFFAD7623), size: 22),
-            const SizedBox(width: 8),
-            Expanded(child: Text('Ofertas de hoy · 20 % menos',
-              style: TextStyle(color: _ink, fontSize: 18,
-                fontWeight: FontWeight.w900))),
+            Icon(Icons.local_offer_rounded, color: _green, size: 25),
+            const SizedBox(width: 9),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Ofertas de hoy',
+                  style: TextStyle(color: _ink, fontSize: 21,
+                    fontWeight: FontWeight.w900)),
+                Text('Recompensas seleccionadas para ti · cambian cada día',
+                  style: TextStyle(color: _muted, fontSize: 11)),
+              ],
+            )),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: _green.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(11)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                child: Text('${offers.length} ofertas',
+                  style: TextStyle(color: _green,
+                    fontSize: 11, fontWeight: FontWeight.w900)),
+              ),
+            ),
           ]),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 132,
-            child: ListView.separated(
-              key: const ValueKey('tienda-ofertas-al-inicio'),
-              scrollDirection: Axis.horizontal,
-              itemCount: offers.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, i) {
-                final item = offers[i];
-                final sale = _currentPrice(item);
-                return SizedBox(
-                  width: 194,
-                  child: Material(
-                    color: HealthyAdaptive.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    child: InkWell(
-                      key: ValueKey('oferta-inicio-${item.id}'),
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _showFeaturedPreview(item, state),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: HealthyAdaptive.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('OFERTA · −20 %', style: TextStyle(
-                              color: _green, fontWeight: FontWeight.w900,
-                              fontSize: 11)),
-                            const SizedBox(height: 6),
-                            Text(item.name, maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: _ink,
-                                fontWeight: FontWeight.w800)),
-                            const Spacer(),
-                            Row(children: [
-                              Text('${item.price}', style: TextStyle(
-                                color: _muted,
-                                decoration: TextDecoration.lineThrough)),
-                              const SizedBox(width: 8),
-                              Expanded(child: Text('$sale Habit Coins',
-                                style: TextStyle(color: _green,
-                                  fontWeight: FontWeight.w900))),
-                            ]),
-                          ],
-                        ),
-                      ),
-                    ),
+          const SizedBox(height: 14),
+          LayoutBuilder(builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final columns = width >= 580 ? 4 : 2;
+            final gap = 10.0;
+            final cardWidth = (width - (columns - 1) * gap) / columns;
+            return Wrap(
+              spacing: gap, runSpacing: gap,
+              children: [
+                for (final item in offers)
+                  SizedBox(
+                    width: cardWidth,
+                    child: _dailyOfferTile(item, state),
                   ),
-                );
-              },
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _dailyOfferTile(ShopItem item, ShopState? state) {
+    final discount = _rotation.discountFor(item.id);
+    final price = _currentPrice(item);
+    final owned = state?.owns(item.id) ?? false;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: HealthyAdaptive.surface,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('oferta-inicio-${item.id}'),
+        onTap: () => _showFeaturedPreview(item, state),
+        child: Container(
+          height: 254,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: HealthyAdaptive.border),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: dark
+                  ? const [Color(0xFF213F39), Color(0xFF162C32)]
+                  : const [Color(0xFFF1FBF6), Color(0xFFFFFFFF)],
             ),
           ),
-        ],
+          child: Padding(
+            padding: const EdgeInsets.all(11),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF157D62),
+                      borderRadius: BorderRadius.circular(9)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 5),
+                      child: Text('−$discount %',
+                        style: const TextStyle(color: Colors.white,
+                          fontSize: 12, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(Icons.arrow_outward_rounded,
+                    size: 18, color: _muted),
+                ]),
+                const SizedBox(height: 5),
+                Expanded(child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: ShopItemArtwork(item: item, size: 103),
+                  ),
+                )),
+                Text(item.category.toUpperCase(),
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: _green,
+                    fontSize: 9, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 3),
+                Text(item.name,
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: _ink,
+                    fontSize: 13, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 6),
+                if (owned)
+                  Text('EN TU COLECCIÓN',
+                    style: TextStyle(color: _green, fontSize: 11,
+                      fontWeight: FontWeight.w900))
+                else ...[
+                  Text('${item.price} Habit Coins',
+                    style: TextStyle(color: _muted,
+                      fontSize: 10,
+                      decoration: TextDecoration.lineThrough)),
+                  Text('$price Habit Coins',
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: _ink, fontSize: 14,
+                      fontWeight: FontWeight.w900)),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -794,8 +855,8 @@ class _StoreScreenState extends State<StoreScreen> {
                   const Icon(Icons.local_offer_rounded,
                     size: 18, color: Color(0xFFAC7730)),
                   const SizedBox(width: 8),
-                  Expanded(child: Text('Ofertas del día: ${offers.length} artículos · '
-                      '−${ShopDailyRotation.discountPercent} %',
+                  Expanded(child: Text('Promociones activas: ${offers.length} · descuentos de '
+                      '${offers.map((item) => daily.discountFor(item.id)).join(', ')} %',
                     maxLines: 2, style: TextStyle(color: _ink,
                       fontWeight: FontWeight.w800, fontSize: 12))),
                 ]),
@@ -976,6 +1037,7 @@ class _StoreScreenState extends State<StoreScreen> {
     final owned = state?.owns(item.id) ?? false;
     final price = _currentPrice(item);
     final discount = _offerIsAuthoritative && _rotation.isOffer(item.id);
+    final discountPercent = discount ? _rotation.discountFor(item.id) : 0;
     final affordable = state != null && state.coins >= price;
     final waiting = _busy == item.id;
     final canBuy = state != null && !owned && affordable && _busy == null;
@@ -1106,7 +1168,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     top: 10,
                     left: 10,
                     child: Semantics(
-                      label: 'Oferta: ${ShopDailyRotation.discountPercent} por ciento de descuento. Precio anterior ${item.price} Habit Coins. Precio actual $price Habit Coins.',
+                      label: 'Oferta: ${discountPercent} por ciento de descuento. Precio anterior ${item.price} Habit Coins. Precio actual $price Habit Coins.',
                       child: Container(
                         key: ValueKey('descuento-${item.id}'),
                         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -1120,7 +1182,7 @@ class _StoreScreenState extends State<StoreScreen> {
                           )],
                         ),
                         child: Text(
-                          'OFERTA  −${ShopDailyRotation.discountPercent} %',
+                          'OFERTA  −${discountPercent} %',
                           style: const TextStyle(
                             color: Colors.white, fontSize: 12,
                             fontWeight: FontWeight.w900,
@@ -1145,7 +1207,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (discount)
-                        Text('${item.price} Habit Coins · −${ShopDailyRotation.discountPercent} %',
+                        Text('${item.price} Habit Coins · −${discountPercent} %',
                           style: TextStyle(fontSize: 10, color: _muted,
                             decoration: TextDecoration.lineThrough)),
                       Text(
