@@ -58,6 +58,30 @@ function showDiff(service, active, candidate) {
   }
 }
 
+// Preflight limitado a la única diferencia revisada: expositor de insignias.
+// Demuestra que la publicación vigente equivale a la candidata SIN este
+// bloque. No certifica el despliegue ni sustituye una revisión manual.
+function expectedPreviousFirestore(candidate) {
+  const startMarker =
+    '      // Expositor acreditado por Cloud Functions. Nunca editable por Flutter.';
+  const nextMarker =
+    '      // Cronología oficial: solo Admin SDK puede crear eventos.';
+  const first = candidate.indexOf(startMarker);
+  const next = candidate.indexOf(nextMarker);
+  if (first < 0 || next <= first ||
+      candidate.indexOf(startMarker, first + 1) !== -1 ||
+      candidate.indexOf(nextMarker, next + 1) !== -1) {
+    throw Error('No se puede aislar de forma única el bloque del expositor.');
+  }
+  const block = candidate.slice(first, next);
+  if (!block.includes('match /achievement_shelf/{shelfId}') ||
+      !block.includes("shelfId == 'current'") ||
+      !block.includes('allow list, create, update, delete: if false;')) {
+    throw Error('La candidata cambió el bloque auditado del expositor.');
+  }
+  return candidate.slice(0, first) + candidate.slice(next);
+}
+
 function selectRelease(releases, service) {
   const suffixes = service === 'firestore'
     ? ['/releases/cloud.firestore', '/releases/cloud.firestore/(default)',
@@ -94,8 +118,10 @@ function selectRelease(releases, service) {
 async function main() {
   const diffRequested = process.argv.length === 3 &&
     process.argv[2] === '--diff';
-  if (process.argv.length !== 2 && !diffRequested) {
-    throw Error('Solo se admite --diff para imprimir diferencias locales. ' +
+  const preflightRequested = process.argv.length === 3 &&
+    process.argv[2] === '--preflight';
+  if (process.argv.length !== 2 && !diffRequested && !preflightRequested) {
+    throw Error('Opciones admitidas: --diff o --preflight. ' +
       'No se aceptan cambios de proyecto ni despliegues.');
   }
   const token = execFileSync('gcloud', ['auth', 'print-access-token'],
@@ -158,6 +184,8 @@ async function main() {
     if (page === 19) throw Error('Paginación de releases incompleta.');
   }
   let verified = 0;
+  let preflightFirestore = false;
+  let storageMatches = false;
   for (const service of ['firestore', 'storage']) {
     const release = selectRelease(releases, service);
     const ruleset = await get(release.rulesetName);
@@ -175,7 +203,24 @@ async function main() {
     console.log('  SHA-256 publicado: ' + digest(active));
     console.log('  SHA-256 candidato: ' + digest(candidate));
     if (!matches && diffRequested) showDiff(service, active, candidate);
+    if (service === 'storage') storageMatches = matches;
+    if (service === 'firestore' && preflightRequested) {
+      preflightFirestore = active ===
+        normalized(expectedPreviousFirestore(candidate));
+      console.log('  única diferencia permitida (expositor): ' +
+        (preflightFirestore ? 'CONFIRMADA' : 'NO CONFIRMADA'));
+    }
     if (matches) verified++;
+  }
+  if (preflightRequested) {
+    if (!preflightFirestore || !storageMatches) {
+      throw Error('PREPARACIÓN BLOQUEADA: la diferencia excede el bloque ' +
+        'revisado o Storage no coincide. No desplegar reglas.');
+    }
+    console.log('PREPARACIÓN DE REGLAS VALIDADA. No se ha publicado nada. ' +
+      'Faltan aprobación de despliegue, App Check, Functions y Scheduler. ' +
+      'No activar flags de evidencias.');
+    return;
   }
   if (verified !== 2) {
     throw Error('AUDITORÍA NO APROBADA: las reglas activas no coinciden. ' +
