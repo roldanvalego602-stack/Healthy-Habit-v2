@@ -71,3 +71,17 @@ test("rechaza frecuencias, conteos y fechas inválidos", () => {
     currentCount: 0, progress: 7,
   }), HabitPeriodError);
 });
+
+test("ambos retos mentales solo pueden registrarse una vez por día", () => {
+  for (const habitId of ["ment_001", "ment_002"]) {
+    const catalog = SERVER_CATALOG[habitId];
+    assert.equal(catalog.frequencyType, "daily");
+    assert.equal(catalog.registrationsPerPeriod, 1);
+    assert.equal(checkPeriodRegistration({
+      catalog, currentCount: 0, progress: 0,
+    }).periodCountAfter, 1);
+    assert.throws(() => checkPeriodRegistration({
+      catalog, currentCount: 1, progress: 0,
+    }), HabitPeriodError);
+  }
+});
