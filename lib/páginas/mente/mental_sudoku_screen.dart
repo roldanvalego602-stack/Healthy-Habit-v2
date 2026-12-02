@@ -5,9 +5,10 @@ import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_motion.dart';
 import '../../tema/healthy_visual_mode.dart';
 import 'mental_progress_service.dart';
+import 'mental_daily_reward_service.dart';
 import 'mental_puzzles.dart';
 
-/// Sudoku completo, local, accesible y sin recompensas económicas.
+/// Sudoku accesible con recompensa oficial diaria solo mediante Functions.
 class MentalSudokuScreen extends StatefulWidget {
   const MentalSudokuScreen({super.key});
 
@@ -24,6 +25,8 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
   int _mistakes = 0;
   int _hintsUsed = 0;
   bool _completed = false;
+  bool _claimingReward = false;
+  bool _rewardConfirmed = false;
   bool _loading = true;
   String? _loadFailure;
   String? _notice;
@@ -33,7 +36,7 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
   @override
   void initState() {
     super.initState();
-    _day = DateTime.now();
+    _day = MentalDailyRewardService.betaDay();
     _puzzle = SudokuPuzzle.forDate(_day);
     _cells = List<int>.from(_puzzle.givens);
     _load();
@@ -58,6 +61,9 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
         _loading = false;
         _loadFailure = null;
       });
+      if (today.sudoku && MentalDailyRewardService.enabled) {
+        await _claimReward();
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -139,6 +145,35 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
               'ni pistas. ¡Easter egg descubierto!'
           : '¡Sudoku completado! Has terminado el reto mental de hoy.';
     });
+    if (MentalDailyRewardService.enabled) await _claimReward();
+  }
+
+  Future<void> _claimReward() async {
+    if (_claimingReward || _rewardConfirmed ||
+        !MentalDailyRewardService.enabled) return;
+    setState(() => _claimingReward = true);
+    try {
+      final outcome = await const MentalDailyRewardService().claim(
+        game: 'sudoku',
+        day: _day,
+        proof: List<int>.from(_cells),
+      );
+      if (!mounted) return;
+      setState(() {
+        _rewardConfirmed = true;
+        _notice = outcome['coinsAwarded'] == 100
+            ? 'Sudoku confirmado: +100 Habit Coins.'
+            : 'La recompensa del Sudoku de hoy ya fue cobrada.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _notice = 'Sudoku completado. No se pudo confirmar el premio '
+            'con el servidor. Puedes reintentar sin perder tu partida.';
+      });
+    } finally {
+      if (mounted) setState(() => _claimingReward = false);
+    }
   }
 
   @override
@@ -411,9 +446,23 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                Text('Progreso guardado solo en este dispositivo. '
-                    'Completar Sudoku cuenta para tu rutina mental local; '
-                    'no modifica XP ni Habit Coins.',
+                if (_completed && MentalDailyRewardService.enabled &&
+                    !_rewardConfirmed) ...[
+                  OutlinedButton.icon(
+                    onPressed: _claimingReward ? null : _claimReward,
+                    icon: const Icon(Icons.savings_outlined),
+                    label: Text(_claimingReward
+                        ? 'Confirmando premio…'
+                        : 'Cobrar 100 Habit Coins'),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Text(MentalDailyRewardService.enabled
+                    ? 'Una recompensa de 100 Habit Coins por Sudoku al día. '
+                      'Solo se acredita cuando el servidor valida la '
+                      'solución; no modifica XP.'
+                    : 'Progreso de Sudoku guardado localmente. '
+                      'Sin premios económicos fuera de la beta.',
                   style: TextStyle(color: muted, fontSize: 11)),
               ],
             ),
