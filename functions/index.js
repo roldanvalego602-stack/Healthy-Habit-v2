@@ -917,6 +917,37 @@ exports.claimDailyStreakReward = onCall(
 );
 
 
+// Reclamo de racha verificada para cuentas autorizadas de la beta cerrada.
+// Reutiliza la transacción idempotente que exige día creado por servidor.
+// La cuenta no puede elegir importes, rachas, ni concederse recompensas.
+exports.claimDailyStreakRewardBeta = onCall(
+  {region: "us-central1", enforceAppCheck: true, maxInstances: 5},
+  async (request) => {
+    const {requireBetaHabitAccess} = require("./official_beta_access");
+    const uid = requireBetaHabitAccess(request);
+    const data = request.data ?? {};
+    if (!data || typeof data !== "object" ||
+        Array.isArray(data) ||
+        Object.keys(data).length !== 1 ||
+        typeof data.day !== "string") {
+      throw new HttpsError("invalid-argument", "Solicitud inválida.");
+    }
+    try {
+      return await claimDailyStreakRewardTransaction({
+        db, uid, day: data.day,
+      });
+    } catch (error) {
+      if (error instanceof DailyStreakClaimError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      console.error("[beta-streak] Error interno:", {
+        name: error?.name, code: error?.code,
+      });
+      throw new HttpsError("internal", "No se pudo reclamar la racha.");
+    }
+  }
+);
+
 // LABORATORIO: análisis visual sin escrituras ni recompensas.
 // Se permite exclusivamente en el proyecto demo y Functions Emulator.
 // La llamada usa Vision API solo cuando está configurada en el emulador.
