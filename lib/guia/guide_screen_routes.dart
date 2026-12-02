@@ -14,6 +14,8 @@ class HealthyGuideScreenRoutes {
   // elegidas por el usuario o sus datos de progreso. No es persistente.
   static List<HealthySpotlightStep>? _visibleHomeSteps;
 
+  static void clearHome() => _visibleHomeSteps = null;
+
   static void updateHome({
     required Set<String> visible,
     required int level,
