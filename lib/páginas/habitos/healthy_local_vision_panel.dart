@@ -81,7 +81,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       _error = null;
       _labels = null;
       _specializedLabels = null;
-      widget.onAnalysisFinished?.call(false);
+      // El padre reinicia este estado al elegir otra fotografía.
       _showDetails = false;
       _showTechnicalLabels = false;
       _showSpecializedLabels = false;
