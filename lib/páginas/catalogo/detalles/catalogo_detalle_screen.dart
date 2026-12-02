@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../servicios/healthy_voice_guide.dart';
+import '../../chatbot/nutrichat.dart';
 import '../catalogo_media.dart';
 import '../../../tema/healthy_theme.dart';
 import '../modelos/catalogo_item.dart';
@@ -31,6 +32,16 @@ class CatalogoDetalleScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
+          IconButton(
+            key: const ValueKey('catalogo-preguntar-chatbot'),
+            tooltip: 'Consultar a Mr. Healthy sobre esta ficha',
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NutriChatPage(),
+              ),
+            ),
+          ),
           IconButton(
             key: const ValueKey('catalogo-escuchar-ficha'),
             tooltip: 'Escuchar ficha',
