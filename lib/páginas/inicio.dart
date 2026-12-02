@@ -13,6 +13,7 @@ import '../tema/cosmos_theme.dart';
 import '../tema/healthy_magic_guide.dart';
 import '../guia/guide_target.dart';
 import '../servicios/healthy_retro_sound_service.dart';
+import '../servicios/healthy_voice_guide.dart';
 import '../tema/healthy_coin.dart';
 import '../tema/healthy_motion.dart';
 import '../tema/healthy_visual_mode.dart';
@@ -433,6 +434,9 @@ class _HomeScreen2State extends State<HomeScreen2>
                     if (_selectedIndex != i) {
                       HealthyRetroSoundService.play('tap');
                       setState(() => _selectedIndex = i);
+                      unawaited(HealthyVoiceGuide.instance.speak(
+                        'Sección ${labels[i]}',
+                      ));
                     }
                   },
                   child: Padding(
