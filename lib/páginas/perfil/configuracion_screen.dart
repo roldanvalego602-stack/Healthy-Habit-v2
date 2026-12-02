@@ -12,6 +12,7 @@ import '../../tema/healthy_visual_mode.dart';
 import '../../servicios/healthy_reminders_service.dart';
 import 'healthy_feedback_screen.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
+import '../../servicios/healthy_voice_guide.dart';
 import '../../tema/healthy_magic_guide.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -850,6 +851,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ]),
           _section('ACCESIBILIDAD', Icons.accessibility_new_rounded, [
+            ValueListenableBuilder<bool>(
+              valueListenable: HealthyVoiceGuide.instance.enabled,
+              builder: (context, active, _) => SwitchListTile(
+                key: const ValueKey('configuracion-lector-healthy-habit'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Lectura por voz de Healthy Habit'),
+                subtitle: const Text(
+                  'Lee las secciones al navegar, sin activar TalkBack. '
+                  'Utiliza la voz TTS instalada en Android.'),
+                value: active,
+                activeTrackColor: green,
+                onChanged: (value) async {
+                  try {
+                    await HealthyVoiceGuide.instance.setEnabled(value);
+                    if (value) {
+                      await HealthyVoiceGuide.instance.speak(
+                        'Lector de Healthy Habit activado. '
+                        'Puedes escuchar la sección al navegar.',
+                      );
+                    }
+                  } catch (_) {
+                    if (mounted) _message(
+                      'No se pudo activar la lectura. '
+                      'Comprueba las voces TTS del teléfono.');
+                  }
+                },
+              ),
+            ),
+            _action(
+              'Probar lectura en voz alta',
+              () async {
+                try {
+                  await HealthyVoiceGuide.instance.speak(
+                    'Hola, soy Mr. Healthy. '
+                    'Te acompaño a completar tus hábitos saludables.',
+                    preview: true,
+                  );
+                } catch (_) {
+                  if (mounted) _message(
+                    'Este dispositivo no dispone de síntesis de voz compatible.');
+                }
+              },
+              subtitle: 'Prueba la voz sin cambiar la configuración.',
+            ),
             _action(
               'Guía del UFO para Configuración',
               () => HealthyMagicGuide.open(context, 'configuracion'),
@@ -883,6 +928,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 builder: (dialogContext) => AlertDialog(
                   title: const Text('Lector de pantalla'),
                   content: const Text(
+                    'El lector de Healthy Habit se activa aquí mismo, ' 
+                    'sin necesitar TalkBack. Como opción adicional, ' 
                     'Healthy Habit utiliza etiquetas accesibles y '
                     'controles de Android compatibles con TalkBack. '
                     'Para activar el lector, abre los ajustes de '
