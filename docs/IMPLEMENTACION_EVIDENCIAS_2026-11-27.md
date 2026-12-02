@@ -88,7 +88,7 @@ firebase emulators:exec \
   "GCLOUD_PROJECT=demo-healthy-habit FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 node --test functions/tests-emulator/habit_evidence_flow.integration.js"
 ```
 
-**Resultado a confirmar:** reserva → subida → registro oficial de hidratación → asociación → segundo registro idempotente → limpieza → saldo inalterado excepto premios oficiales del registro. Si falla, conservar el error completo; **no** probar en proyecto real como alternativa.
+**Resultado a confirmar:** dos casos aislados: (1) hidratación opcional: reserva → subida → registro demo → asociación → reintento → limpieza; (2) hábito difícil de bienestar: rechazo sin foto y con reserva pendiente → subida privada → registro oficial de 20 XP una sola vez → asociación → limpieza sin borrar XP. Si falla, conservar el error completo; **no** probar en proyecto real como alternativa.
 
 La prueba de emuladores no llama a Google Cloud Vision ni factura, ni necesita fotografías personales. La prueba `vision-functions/evidence_assessment.test.js` usa un proveedor simulado y no consume cuota Cloud Vision.
 
@@ -118,3 +118,25 @@ Con flags de beta **apagados**, abre Inicio → Mr. Healthy → Reconocimiento d
 - [ ] Despliegue autorizado y monitorización de costes/retención
 
 **No presentar una foto compatible como validación fuerte del cumplimiento.** El siguiente avance científico será estudiar qué hábitos admiten pruebas de frescura y actividad sin exigir vigilancia ni elementos personales.
+
+
+## Avance del 1 de diciembre: comprobación de hábitos difíciles en emulador
+
+La prueba `functions/tests-emulator/habit_evidence_flow.integration.js` ahora
+incluye un **segundo recorrido** con `bien_007` que ejercita la transacción
+oficial: rechaza el registro sin foto y con foto únicamente reservada; acepta
+una reserva subida y válida, acredita XP una vez, asocia la fotografía privada
+y limpia el archivo vencido sin borrar el progreso. El laboratorio no utiliza
+cuentas, imágenes ni Storage reales.
+
+La puerta `node tools/beta_readiness_gate.mjs` también revisa la presencia
+de los bloqueos de foto obligatoria, App Check, control de acceso, recibos
+privados y limpieza. **Estas son comprobaciones estáticas, no una auditoría
+de las reglas desplegadas**.
+
+**Prueba pendiente de ejecutar:** el segundo recorrido debe pasar realmente
+en Firebase Emulator antes de cualquier decisión de despliegue. Se mantiene
+el bloqueo intencional de la beta real hasta auditar reglas activas,
+funciones desplegadas y tarea programada, y comprobar dos cuentas y Android
+físico. El cliente no puede certificar consumo ni actividad por reconocimiento
+de imagen: ML Kit clasifica contenido visible, no hechos realizados.
