@@ -74,10 +74,18 @@ function dailyShop(day) {
   // Bandera independiente para no alterar precios de la beta ya desplegada.
   const threeOffersEnabled =
     process.env.HH_SHOP_THREE_OFFERS_ENABLED === "true";
+  // Cuatro ofertas distintas por día; el servidor decide el descuento.
+  // Mantener contrato anterior mientras la nueva beta no esté desplegada.
+  const fourOffersEnabled =
+    process.env.HH_SHOP_FOUR_OFFERS_ENABLED === "true";
   const offerIds = Object.freeze([...regular, ...specials]
-    .slice(0, threeOffersEnabled ? 3 : 1));
+    .slice(0, fourOffersEnabled ? 4 : threeOffersEnabled ? 3 : 1));
+  const offerDiscounts = Object.freeze(Object.fromEntries(
+    offerIds.map((id, index) => [id, fourOffersEnabled
+      ? [10, 15, 20, 30][index] : 20])));
   const offerId = offerIds[0] || null;
-  return Object.freeze({dayKey: day, itemIds: Object.freeze(itemIds), offerId, offerIds,
+  return Object.freeze({dayKey: day, itemIds: Object.freeze(itemIds),
+    offerId, offerIds, offerDiscounts,
     fixedCount: fixed.length, rotatingCount: regular.length,
     specialCount: specials.length});
 }
@@ -95,7 +103,8 @@ function dailyPrice(itemId, day, {now = new Date(), enforceAvailability = false}
     throw new RangeError("El artículo no está en la selección del día.");
   }
   const base = SHOP_PRICES[itemId];
-  return today.offerIds.includes(itemId) ? Math.floor(base * 80 / 100) : base;
+  const discount = today.offerDiscounts[itemId] || 0;
+  return discount > 0 ? Math.floor(base * (100 - discount) / 100) : base;
 }
 
 module.exports = {RETIRED_SHOP_IDS, shopDayFor, dailyShop, dailyPrice};
