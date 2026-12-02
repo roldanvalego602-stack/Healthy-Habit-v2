@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// Nueve diseños originales dibujados en Flutter: no requieren imágenes externas.
+/// Once aspectos OVNI: nueve vectoriales y dos con imagen propia.
 /// El UFO clásico conserva el recurso gráfico oficial de Healthy Habit.
 class HealthyUfoSkinArt extends StatelessWidget {
   const HealthyUfoSkinArt({
