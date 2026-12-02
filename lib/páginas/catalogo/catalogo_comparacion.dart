@@ -5,7 +5,7 @@ import 'catalogo_media.dart';
 import 'modelos/catalogo_item.dart';
 
 /// Comparación de fichas educativas: sin decisiones clínicas ni cambios de XP.
-class CatalogoComparacion extends StatelessWidget {
+class CatalogoComparacion extends StatefulWidget {
   const CatalogoComparacion({
     super.key,
     required this.items,
@@ -18,6 +18,14 @@ class CatalogoComparacion extends StatelessWidget {
   final ValueChanged<CatalogoItem> onAbrir;
   final ValueChanged<CatalogoItem> onQuitar;
   final VoidCallback onLimpiar;
+
+  @override
+  State<CatalogoComparacion> createState() => _CatalogoComparacionState();
+}
+
+class _CatalogoComparacionState extends State<CatalogoComparacion> {
+  bool _soloDiferencias = false;
+  List<CatalogoItem> get items => widget.items;
 
   static const _nutrientes = [
     'Proteína', 'Grasas', 'Carbohidratos', 'Fibra',
@@ -49,6 +57,12 @@ class CatalogoComparacion extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = theme.colorScheme;
+    final diferencias = _campos.where((campo) {
+      final values = items.map((item) => _valor(item, campo)).toSet();
+      return values.length > 1;
+    }).toSet();
+    final visibles = _soloDiferencias ? _campos
+        .where(diferencias.contains).toList() : _campos;
     return SafeArea(
       top: false,
       child: FractionallySizedBox(
@@ -65,15 +79,37 @@ class CatalogoComparacion extends StatelessWidget {
                     Text('Comparar elementos',
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w900)),
-                    Text('${items.length} seleccionados · desliza para verlos',
+                    Text('${items.length} seleccionados · datos lado a lado',
                       style: theme.textTheme.bodySmall),
                   ],
                 )),
                 TextButton(
-                  onPressed: onLimpiar,
+                  onPressed: widget.onLimpiar,
                   child: const Text('Limpiar'),
                 ),
               ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: Wrap(
+                spacing: 9, runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Chip(
+                    avatar: const Icon(Icons.difference_rounded, size: 18),
+                    label: Text('${diferencias.length} características diferentes'),
+                  ),
+                  FilterChip(
+                    key: const ValueKey('comparacion-solo-diferencias'),
+                    label: const Text('Solo diferencias'),
+                    selected: _soloDiferencias,
+                    onSelected: (value) =>
+                        setState(() => _soloDiferencias = value),
+                  ),
+                  if (diferencias.isEmpty)
+                    const Text('Los campos disponibles coinciden.'),
+                ],
+              ),
             ),
             Expanded(
               child: ListView(
@@ -107,13 +143,25 @@ class CatalogoComparacion extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodySmall),
                                     const SizedBox(height: 12),
-                                    for (final campo in _campos) ...[
+                                    for (final campo in visibles) ...[
                                       Text(campo, style: theme.textTheme.labelSmall
                                         ?.copyWith(color: color.onSurfaceVariant)),
                                       const SizedBox(height: 3),
-                                      Text(_valor(item, campo),
-                                        style: theme.textTheme.bodyMedium?.copyWith(
-                                          fontWeight: FontWeight.w700)),
+                                      DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: diferencias.contains(campo)
+                                              ? color.primaryContainer.withValues(alpha: 0.42)
+                                              : color.surfaceContainerLow,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7, vertical: 6),
+                                          child: Text(_valor(item, campo),
+                                            style: theme.textTheme.bodyMedium?.copyWith(
+                                              fontWeight: FontWeight.w700)),
+                                        ),
+                                      ),
                                       const SizedBox(height: 9),
                                     ],
                                   ],
@@ -127,13 +175,13 @@ class CatalogoComparacion extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
                                     FilledButton.tonalIcon(
-                                      onPressed: () => onAbrir(item),
+                                      onPressed: () => widget.onAbrir(item),
                                       icon: const Icon(Icons.open_in_new,
                                           size: 17),
                                       label: const Text('Ver ficha'),
                                     ),
                                     TextButton.icon(
-                                      onPressed: () => onQuitar(item),
+                                      onPressed: () => widget.onQuitar(item),
                                       icon: const Icon(
                                           Icons.remove_circle_outline,
                                           size: 16),
