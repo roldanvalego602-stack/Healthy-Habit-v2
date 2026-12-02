@@ -43,8 +43,8 @@ void main() {
     expect(daily.priceFor(offer, authoritative: false), offer.price);
   });
 
-  test('los nueve aspectos OVNI usan la ranura independiente', () {
-    expect(HealthyUfoSkinArt.ids.length, 9);
+  test('los once aspectos OVNI usan la ranura independiente', () {
+    expect(HealthyUfoSkinArt.ids.length, 11);
     for (final id in HealthyUfoSkinArt.ids) {
       final item = shopItemById(id);
       expect(item, isNotNull);
