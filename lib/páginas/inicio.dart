@@ -269,6 +269,7 @@ class _HomeScreen2State extends State<HomeScreen2>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _reactionSubscription?.cancel();
+    HealthyGuideScreenRoutes.clearHome();
     super.dispose();
   }
 
