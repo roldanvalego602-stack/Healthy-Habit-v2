@@ -65,6 +65,36 @@ test("tres descuentos del 20 % validados por el servidor y por fecha", () => {
   }
 });
 
+test("cuatro ofertas distintas, descuentos de 10, 15, 20 y 30 y precio autoritativo", () => {
+  const original = process.env.HH_SHOP_FOUR_OFFERS_ENABLED;
+  process.env.HH_SHOP_FOUR_OFFERS_ENABLED = "true";
+  try {
+    const selected = dailyShop(day);
+    assert.equal(selected.offerIds.length, 4);
+    assert.equal(new Set(selected.offerIds).size, 4);
+    assert.deepEqual(selected.offerIds.map(id => selected.offerDiscounts[id]),
+      [10, 15, 20, 30]);
+    for (const id of selected.offerIds) {
+      const expected = Math.floor(
+        SHOP_PRICES[id] * (100 - selected.offerDiscounts[id]) / 100);
+      assert.equal(dailyPrice(id, day, {now, enforceAvailability: true}),
+        expected);
+      const purchase = calculatePurchase({
+        user: {habitCoins: 100000, shopInventory: []},
+        itemId: id, shopDay: day, now,
+      });
+      assert.equal(purchase.price, expected);
+    }
+    const noOffer = selected.itemIds.find(id => !selected.offerIds.includes(id));
+    assert.equal(dailyPrice(noOffer, day, {now, enforceAvailability: true}),
+      SHOP_PRICES[noOffer]);
+    assert.notDeepEqual(dailyShop("2026-11-28").offerIds, selected.offerIds);
+  } finally {
+    if (original === undefined) delete process.env.HH_SHOP_FOUR_OFFERS_ENABLED;
+    else process.env.HH_SHOP_FOUR_OFFERS_ENABLED = original;
+  }
+});
+
 test("no se aceptan precios, descuentos, artículos retirados ni fechas alteradas", () => {
   const offer = dailyShop(day).offerId;
   const request = {itemId: offer, operationId: "daily_purchase_00001",
