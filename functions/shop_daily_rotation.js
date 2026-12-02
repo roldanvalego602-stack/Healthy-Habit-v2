@@ -71,7 +71,11 @@ function dailyShop(day) {
     !special(id) && !FIXED.includes(id)), day, "rotating").slice(0, 7);
   const specials = ordered(eligible.filter(special), day, "special").slice(0, 4);
   const itemIds = [...fixed, ...regular, ...specials];
-  const offerIds = Object.freeze([...regular, ...specials].slice(0, 3));
+  // Bandera independiente para no alterar precios de la beta ya desplegada.
+  const threeOffersEnabled =
+    process.env.HH_SHOP_THREE_OFFERS_ENABLED === "true";
+  const offerIds = Object.freeze([...regular, ...specials]
+    .slice(0, threeOffersEnabled ? 3 : 1));
   const offerId = offerIds[0] || null;
   return Object.freeze({dayKey: day, itemIds: Object.freeze(itemIds), offerId, offerIds,
     fixedCount: fixed.length, rotatingCount: regular.length,
