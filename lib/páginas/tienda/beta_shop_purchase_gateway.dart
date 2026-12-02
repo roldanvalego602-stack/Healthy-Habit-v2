@@ -127,11 +127,18 @@ class BetaShopPurchaseGateway {
       if (_uid() != uid) {
         throw StateError('La sesión cambió; se conserva la compra pendiente.');
       }
-      final response = await FirebaseFunctions.instanceFor(
+      final callable = FirebaseFunctions.instanceFor(
         app: Firebase.app(), region: 'us-central1',
-      ).httpsCallable('purchaseOfficialShopBeta').call<Map<String, dynamic>>(
-        payload,
-      );
+      ).httpsCallable('purchaseOfficialShopBeta');
+      late final HttpsCallableResult<Map<String, dynamic>> response;
+      try {
+        response = await callable.call<Map<String, dynamic>>(payload);
+      } on FirebaseFunctionsException catch (error) {
+        if (error.code != 'permission-denied' || _uid() != uid) rethrow;
+        // Reintento único con credencial actualizada, preservando operationId.
+        await FirebaseAuth.instance.currentUser!.getIdToken(true);
+        response = await callable.call<Map<String, dynamic>>(payload);
+      }
       if (_uid() != uid) {
         throw StateError('La sesión cambió; se conserva la compra pendiente.');
       }
