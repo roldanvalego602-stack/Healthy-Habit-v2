@@ -1,5 +1,6 @@
 import '../../tema/healthy_celebration.dart';
 import '../../tema/healthy_loading.dart';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -398,8 +399,50 @@ class _HabitsScreenState extends State<HabitsScreen> {
       await _cargarPendientes();
     } catch (error) {
       if (mounted) {
-        _showMessage('No se pudo recuperar la operación: $error');
+        final reason = error is FirebaseFunctionsException
+            ? (error.message ?? error.code) : '$error';
+        _showMessage(error is FirebaseFunctionsException &&
+                error.code == 'failed-precondition'
+            ? 'Firebase rechazó esta solicitud: $reason '
+              'Si ya registraste hoy, descarta la copia local.'
+            : 'No se pudo recuperar la operación: $reason');
       }
+    } finally {
+      if (mounted) setState(() => _recuperando = false);
+    }
+  }
+
+  Future<void> _descartarBetaPendiente(BetaHabitPendingEntry item) async {
+    if (_recuperando || saving) return;
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Descartar solicitud del dispositivo'),
+        content: Text('Se eliminará solamente el reintento local de '
+          '${item.habitId}. No se modifica el hábito, el XP ni las '
+          'monedas en Firebase. Utiliza esta opción únicamente cuando '
+          'el servidor rechazó definitivamente la solicitud o ya '
+          'confirmaste el registro por otro medio.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Conservar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Descartar copia local'),
+          ),
+        ],
+      ),
+    );
+    if (approved != true || !mounted) return;
+    setState(() => _recuperando = true);
+    try {
+      await const PendingBetaHabitOperations().descartarLocal(item);
+      await _cargarPendientes();
+      if (mounted) _showMessage('Se descartó únicamente la copia local.');
+    } catch (error) {
+      if (mounted) _showMessage('No se pudo descartar la solicitud: $error');
     } finally {
       if (mounted) setState(() => _recuperando = false);
     }
@@ -415,10 +458,11 @@ class _HabitsScreenState extends State<HabitsScreen> {
             const Text('Solicitudes de beta sin confirmar',
                 style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
-            const Text('Estas operaciones se conservaron solo en '
-                'este dispositivo y todavía no acreditan XP ni monedas. '
-                'Cuando tengas internet, pulsa Recuperar para consultar '
-                'la solicitud original; nunca se genera otra recompensa.'),
+            const Text('Hay solicitudes guardadas en el teléfono. '
+                'Recuperar vuelve a enviar exactamente la misma operación: '
+                'no crea otra recompensa. Si Firebase ya rechazó el registro '
+                'por límite diario, puedes descartar la copia local '
+                'después de verificar que no corresponde reintentar.'),
             for (final item in _betaPendientes)
               ListTile(
                 dense: true,
@@ -427,10 +471,21 @@ class _HabitsScreenState extends State<HabitsScreen> {
                 subtitle: Text(item.conEvidencia
                     ? 'Foto privada pendiente · intento: ${item.attemptId}'
                     : 'Intento: ${item.attemptId}'),
-                trailing: TextButton(
-                  onPressed: _recuperando || saving
-                      ? null : () => _recuperarBetaPendiente(item),
-                  child: const Text('Recuperar'),
+                trailing: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      onPressed: _recuperando || saving
+                          ? null : () => _recuperarBetaPendiente(item),
+                      child: const Text('Recuperar'),
+                    ),
+                    TextButton(
+                      onPressed: _recuperando || saving
+                          ? null : () => _descartarBetaPendiente(item),
+                      child: const Text('Descartar',
+                        style: TextStyle(fontSize: 11)),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -563,7 +618,10 @@ class _HabitsScreenState extends State<HabitsScreen> {
       if (FirebaseAuth.instance.currentUser?.uid != uid) {
         throw StateError('La sesión cambió.');
       }
-      await HealthyRemindersService.instance.refreshForCurrentUser();
+      unawaited(HealthyRemindersService.instance.refreshForCurrentUser()
+          .catchError((Object error) {
+        debugPrint('Recordatorios no actualizados: $error');
+      }));
       if (!mounted) { return; }
       _showMessage('Hábito antiguo retirado. Tu historial se conserva.');
       await _load();
@@ -655,7 +713,10 @@ class _HabitsScreenState extends State<HabitsScreen> {
         throw StateError('El intento cambió; actualiza tus hábitos.');
       }
       final result = await _habitActions.execute(checked);
-      await HealthyRemindersService.instance.refreshForCurrentUser();
+      unawaited(HealthyRemindersService.instance.refreshForCurrentUser()
+          .catchError((Object error) {
+        debugPrint('Recordatorios no actualizados: $error');
+      }));
       if (!mounted) return;
       _showMessage(result.chargedCoins == 0
           ? 'Hábito abandonado. Tu historial se conserva.'
@@ -679,7 +740,10 @@ class _HabitsScreenState extends State<HabitsScreen> {
       final checked = preview ??
           await _habitActions.preview(habit.id, remove: false);
       await _habitActions.execute(checked, interaction: interaction);
-      await HealthyRemindersService.instance.refreshForCurrentUser();
+      unawaited(HealthyRemindersService.instance.refreshForCurrentUser()
+          .catchError((Object error) {
+        debugPrint('Recordatorios no actualizados: $error');
+      }));
       if (!mounted) return;
       _showMessage('“${habit.title}” se añadió a tus hábitos.');
       await _load();
