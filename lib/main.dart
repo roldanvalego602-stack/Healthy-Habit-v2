@@ -194,8 +194,26 @@ class HabitTrackerApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Healthy Habit',
-        theme: HealthyThemes.light(),
-        darkTheme: HealthyThemes.dark(),
+        theme: HealthyVisualController.instance.highContrast
+            ? HealthyThemes.light().copyWith(
+                colorScheme: const ColorScheme.highContrastLight(),
+                scaffoldBackgroundColor: Colors.white,
+                appBarTheme: const AppBarTheme(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Colors.black,
+                ),
+              )
+            : HealthyThemes.light(),
+        darkTheme: HealthyVisualController.instance.highContrast
+            ? HealthyThemes.dark().copyWith(
+                colorScheme: const ColorScheme.highContrastDark(),
+                scaffoldBackgroundColor: Colors.black,
+                appBarTheme: const AppBarTheme(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                ),
+              )
+            : HealthyThemes.dark(),
         themeMode: HealthyThemeController.instance.mode,
         // La escala de Configuración se aplica a todas las rutas,
         // respetando también la escala de accesibilidad del dispositivo.
