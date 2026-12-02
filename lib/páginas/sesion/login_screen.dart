@@ -258,7 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           await HealthyVisualController.instance.setHighContrast(
                             !HealthyVisualController.instance.highContrast);
                         } catch (_) {
-                          if (!mounted) return;
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text(
                               'No se pudo guardar el contraste.')));
