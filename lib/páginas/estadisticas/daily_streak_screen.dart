@@ -7,6 +7,7 @@ import '../../servicios/official_habit_emulator_service.dart';
 import '../../servicios/daily_streak_display.dart';
 import '../../servicios/daily_streak_reward_tiers.dart';
 import 'package:flutter/material.dart';
+import '../chatbot/nutrichat.dart';
 import '../../tema/healthy_streak_art.dart';
 import '../../tema/healthy_coin.dart';
 import '../../tema/healthy_streak_items.dart';
@@ -74,7 +75,21 @@ class _DailyStreakScreenState extends State<DailyStreakScreen> {
     ).collection('users').doc(uid);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi racha diaria 🔥')),
+      appBar: AppBar(
+        title: const Text('Mi racha diaria 🔥'),
+        actions: [
+          IconButton(
+            key: const ValueKey('streak-mr-healthy-chat'),
+            tooltip: 'Preguntar a Mr. Healthy sobre mi racha',
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NutriChatPage(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: userRef.snapshots(),
         builder: (context, userSnapshot) {
