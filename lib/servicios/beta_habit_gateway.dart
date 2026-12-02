@@ -53,9 +53,21 @@ class BetaHabitGateway {
       throw ArgumentError.value(action, 'action', 'Acción desconocida.');
     }
     final originalUser = FirebaseAuth.instance.currentUser!.uid;
-    final result = await FirebaseFunctions.instanceFor(
+    final callable = FirebaseFunctions.instanceFor(
       app: Firebase.app(), region: 'us-central1',
-    ).httpsCallable(callableName).call<Map<String, dynamic>>(payload);
+    ).httpsCallable(callableName);
+    late final HttpsCallableResult<Map<String, dynamic>> result;
+    try {
+      result = await callable.call<Map<String, dynamic>>(payload);
+    } on FirebaseFunctionsException catch (error) {
+      // Una invitación reciente puede haber actualizado los custom claims
+      // mientras el teléfono conserva un token previo. Reintentar una vez
+      // con el MISMO operationId, nunca generar otra transacción.
+      if (error.code != 'permission-denied' ||
+          FirebaseAuth.instance.currentUser?.uid != originalUser) rethrow;
+      await FirebaseAuth.instance.currentUser!.getIdToken(true);
+      result = await callable.call<Map<String, dynamic>>(payload);
+    }
     if (FirebaseAuth.instance.currentUser?.uid != originalUser) {
       throw StateError('La sesión cambió; revisa la operación pendiente.');
     }
