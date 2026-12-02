@@ -16,6 +16,10 @@ class ShopDailyRotation {
   static const int rotatingSlots = 7; // 35 %
   static const int specialSlots = 4; // 20 %
   static const int discountPercent = 20;
+  // Activar solo después del despliegue y verificación del mismo contrato
+  // de promociones en Firebase Functions.
+  static const bool threeOffersEnabled = bool.fromEnvironment(
+    'HH_SHOP_THREE_OFFERS_CLIENT', defaultValue: false);
 
   static const fixedIds = <String>[
     'cap',
@@ -93,7 +97,7 @@ class ShopDailyRotation {
       ...specials,
     ];
     final offers = [...regular, ...specials]
-        .take(3).map((item) => item.id).toList(growable: false);
+        .take(threeOffersEnabled ? 3 : 1).map((item) => item.id).toList(growable: false);
     final offer = offers.isEmpty ? null : offers.first;
     return ShopDailyRotation._(
       day,
