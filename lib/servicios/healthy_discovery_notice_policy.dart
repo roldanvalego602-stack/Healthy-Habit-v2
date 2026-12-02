@@ -22,13 +22,19 @@ class HealthyDiscoveryNotice {
 class HealthyDiscoveryNoticePolicy {
   const HealthyDiscoveryNoticePolicy._();
 
-  /// Dos momentos diurnos; temas rotativos según el día de la semana.
+  /// Tres avisos editoriales como máximo; respetan preferencias y descanso.
   static List<HealthyDiscoveryNotice> plan(
       Map<String, dynamic> settings) {
     const morning = <(String, String, String)>[
       ('¿Has probado tus rutinas?', 'Agrupa hábitos y diseña una rutina personal en Healthy Habit.', 'recordatorioExploracion'),
       ('Mr. Healthy tiene ideas', 'Pregúntale cómo empezar un hábito o cómo funciona la app.', 'recordatorioAsistente'),
       ('Prueba algo pequeño hoy', 'Explora hábitos que se ajusten a tus intereses y dificultad.', 'recordatorioExploracion'),
+    ];
+    const afternoon = <(String, String, String)>[
+      ('Una pausa también cuenta', 'Recuerda hidratarte y descansar cuando lo necesites.', 'recordatorioExploracion'),
+      ('Aprende algo en un minuto', 'Compara fichas de alimentos y bebidas dentro del catálogo.', 'recordatorioCatalogo'),
+      ('¿Cómo va tu día?', 'Consulta tus rutinas y descubre tu siguiente paso.', 'recordatorioExploracion'),
+      ('Una idea de Mr. Healthy', 'Explora consejos breves en el asistente de Healthy Habit.', 'recordatorioAsistente'),
     ];
     const evening = <(String, String, String)>[
       ('Explora nuestro catálogo', 'Descubre información y curiosidades de los alimentos.', 'recordatorioCatalogo'),
@@ -41,10 +47,12 @@ class HealthyDiscoveryNoticePolicy {
         continue;
       }
       final first = morning[(day - 1) % morning.length];
+      final middle = afternoon[(day - 1) % afternoon.length];
       final second = evening[(day - 1) % evening.length];
       for (final (slot, hour, minute, entry) in [
         (0, 11, 0, first),
-        (1, 18, 30, second),
+        (1, 15, 30, middle),
+        (2, 18, 30, second),
       ]) {
         if (settings[entry.$3] == false) continue;
         result.add(HealthyDiscoveryNotice(
