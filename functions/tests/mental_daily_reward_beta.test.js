@@ -16,6 +16,17 @@ const env = {
 };
 const sudoku = sudokuForDay(day);
 const sopa = wordSearchForDay(day);
+assert.deepEqual(sudoku.givens.slice(0, 18),
+  [0, 1, 0, 0, 0, 6, 5, 0, 0, 0, 4, 0, 9, 2, 0, 3, 0, 0]);
+assert.deepEqual(sudoku.solution.slice(0, 18),
+  [3, 1, 9, 4, 7, 6, 5, 2, 8, 6, 4, 5, 9, 2, 8, 3, 1, 7]);
+assert.deepEqual(sopa.words, [
+  "LOGICA", "IMAGINAR", "LECTURA", "RESPIRAR",
+  "ATENCION", "CREATIVIDAD", "PACIENCIA",
+]);
+assert.deepEqual(
+  [sopa.paths.CREATIVIDAD[0], sopa.paths.CREATIVIDAD.at(-1)],
+  [131, 11]);
 
 function stub() {
   const store = new Map([[
