@@ -12,6 +12,14 @@ const paths = {
   desafios: 'lib/páginas/desafios/desafios_screen.dart',
   puente: 'lib/servicios/official_habit_emulator_service.dart',
   configuracion: 'lib/servicios/shop_demo_bootstrap.dart',
+  fotoCliente: 'lib/páginas/habitos/habit_default_tool_policy.dart',
+  fotoServidor: 'functions/habit_registration_transaction.js',
+  servicioFoto: 'functions/official_beta_evidence_access.js',
+  funciones: 'functions/index.js',
+  limpiezaFoto: 'functions/habit_evidence_cleanup.js',
+  reglasFoto: 'firestore.beta.rules',
+  reglasAlmacenamientoDemo: 'storage.evidence.demo.rules',
+  firebase: 'firebase.json',
 };
 let failures = 0;
 function file(path) {
@@ -62,6 +70,38 @@ block(source.puente.includes('demo-healthy-habit') && source.puente.includes('Of
 block(source.configuracion.includes("defaultValue: false") &&
   source.configuracion.includes('HH_DEMO_OFFICIAL_HABITS'),
   'El recorrido seguro de hábitos requiere banderas experimentales');
+// Protección estática: hábitos difíciles no deben volver a registrar
+// ni acreditar XP sin una evidencia fotográfica subida previamente.
+block(!source.fotoCliente.includes("static bool requiresPhoto(") ||
+  !source.registro.includes("_fotoObligatoria") ||
+  !source.registro.includes("!_fotoObligatoria || _fotoLista"),
+  'La interfaz no exige fotografía al registrar hábitos difíciles');
+block(!source.fotoServidor.includes('catalog.difficulty === "Difícil"') ||
+  !source.fotoServidor.includes('record.status !== "uploaded"') ||
+  !source.fotoServidor.includes('habit_evidence_reservations'),
+  'El servidor oficial no impide XP sin una fotografía privada subida');
+block(!source.servicioFoto.includes('HH_BETA_EVIDENCE_ENABLED') ||
+  !source.servicioFoto.includes('HH_BETA_EVIDENCE_CLEANUP_ENABLED') ||
+  !source.funciones.includes('exports.purgeHabitEvidenceBeta') ||
+  !source.limpiezaFoto.includes('allowProduction = false'),
+  'Faltan barreras de acceso o borrado de fotografías');
+block(!source.funciones.includes('exports.reserveHabitEvidenceBeta') ||
+  !source.funciones.includes('exports.uploadReservedEvidenceBeta') ||
+  !source.funciones.includes('exports.attachHabitEvidenceBeta') ||
+  !source.funciones.includes('enforceAppCheck: true'),
+  'Faltan funciones de evidencia protegidas con App Check');
+block(!source.reglasFoto.includes('match /habit_evidence_reservations/') ||
+  !source.reglasFoto.includes('allow read, write: if false;'),
+  'Las reglas candidatas no protegen recibos privados de evidencias');
+// Un archivo de reglas de laboratorio jamás valida las reglas reales.
+// La ausencia de Storage y Firestore en firebase.json evita asumir que
+// un archivo candidato ha sido desplegado y auditado.
+block(source.firebase.includes('"firestore"') ||
+  source.firebase.includes('"storage"'),
+  'Revisar despliegue de reglas: no utilizar configuración de demo para beta');
+block(!source.reglasAlmacenamientoDemo.includes('NUNCA desplegar'),
+  'El laboratorio Storage debe seguir identificado como exclusivo de emuladores');
+
 // Estas comprobaciones demuestran solo la presencia de rutas. No prueban
 // que la rama se ejecute, ni permisos, despliegue, privacidad o Android.
 console.log(`Resultado: ${failures} bloqueo(s) estático(s).`);
