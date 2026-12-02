@@ -112,15 +112,22 @@ function validPuzzleProof(game, dayKey, proof) {
     if (!Array.isArray(proof) || proof.length !== 81 ||
         proof.some((value) => !Number.isInteger(value) ||
           value < 1 || value > 9)) return false;
-    return proof.every((value, i) =>
-      value === sudokuForDay(dayKey).solution[i]);
+    const expected = sudokuForDay(dayKey).solution;
+    return proof.every((value, i) => value === expected[i]);
   }
   if (game === "sopa") {
     const expected = wordSearchForDay(dayKey);
-    if (!Array.isArray(proof) || proof.length !== 7 ||
-        proof.some((word) => typeof word !== "string") ||
-        new Set(proof).size !== proof.length) return false;
-    return expected.words.every((word) => proof.includes(word));
+    if (!proof || typeof proof !== "object" ||
+        Array.isArray(proof) ||
+        Object.keys(proof).length !== expected.words.length) return false;
+    return expected.words.every((word) => {
+      const provided = proof[word];
+      const path = expected.paths[word];
+      if (!Array.isArray(provided) || provided.length !== path.length ||
+          provided.some((n) => !Number.isInteger(n))) return false;
+      return path.every((n, i) => n === provided[i]) ||
+        path.every((n, i) => n === provided[path.length - 1 - i]);
+    });
   }
   return false;
 }
