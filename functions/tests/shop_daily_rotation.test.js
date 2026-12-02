@@ -36,6 +36,9 @@ test("fecha comercial con corte a medianoche UTC−06:00", () => {
 });
 
 test("tres descuentos del 20 % validados por el servidor y por fecha", () => {
+  const previous = process.env.HH_SHOP_THREE_OFFERS_ENABLED;
+  process.env.HH_SHOP_THREE_OFFERS_ENABLED = "true";
+  try {
   const active = dailyShop(day);
   const offer = active.offerId;
   assert.equal(active.offerIds.length, 3);
@@ -53,6 +56,13 @@ test("tres descuentos del 20 % validados por el servidor y por fecha", () => {
   });
   assert.equal(result.price, Math.floor(SHOP_PRICES[offer] * .8));
   assert.equal(result.balanceAfter, 100000 - result.price);
+  } finally {
+    if (previous === undefined) {
+      delete process.env.HH_SHOP_THREE_OFFERS_ENABLED;
+    } else {
+      process.env.HH_SHOP_THREE_OFFERS_ENABLED = previous;
+    }
+  }
 });
 
 test("no se aceptan precios, descuentos, artículos retirados ni fechas alteradas", () => {
