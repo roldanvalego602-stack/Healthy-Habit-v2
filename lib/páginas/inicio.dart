@@ -328,7 +328,66 @@ class _HomeScreen2State extends State<HomeScreen2>
         }
         final data = profile.data!.data();
         final day = data?['serverLastStreakDay'];
-        if (day is! String || !RegExp(r'^\\d{4}-\\d{2}-\\d{2}
+        if (day is! String ||
+            !RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(day)) {
+          return const SizedBox.shrink();
+        }
+        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+          stream: userRef.collection('daily_streak_days').doc(day).snapshots(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData || snapshot.data!.metadata.isFromCache) {
+              return const SizedBox.shrink();
+            }
+            final reward = snapshot.data!.data();
+            if (reward == null || reward['claimed'] != false ||
+                reward['verifiedAt'] == null || reward['day'] != day) {
+              return const SizedBox.shrink();
+            }
+            final amount = _number(reward['rewardCoins']);
+            final streak = _number(reward['streak']);
+            if (amount < 1 || streak < 1) return const SizedBox.shrink();
+            return Material(
+              elevation: 6,
+              borderRadius: BorderRadius.circular(20),
+              color: HealthyAdaptive.surface,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      const Icon(Icons.local_fire_department_rounded,
+                        color: Color(0xFFE88D22), size: 28),
+                      const SizedBox(width: 7),
+                      Expanded(child: Text('¡Racha de $streak días!',
+                        style: const TextStyle(fontWeight: FontWeight.w900))),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text('Recompensa verificada: +$amount Habit Coins',
+                      style: const TextStyle(fontSize: 12)),
+                    if (_streakMessage != null)
+                      Text(_streakMessage!,
+                        style: TextStyle(fontSize: 11,
+                          color: Theme.of(context).colorScheme.error)),
+                    const SizedBox(height: 6),
+                    FilledButton.icon(
+                      key: const ValueKey('beta-streak-claim-floating'),
+                      onPressed: _claimingStreak
+                          ? null : () => _claimBetaStreak(day),
+                      icon: const Icon(Icons.redeem_rounded, size: 18),
+                      label: Text(_claimingStreak ? 'Verificando…' : 'Recoger premio'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // NAVEGACIÓN PRINCIPAL
   // --------------------------------------------------
 
   @override
