@@ -15,6 +15,8 @@ const SHOP_PRICES = Object.freeze({
   "ufo_lava": 480,
   "ufo_primitive": 290,
   "ufo_carrot": 260,
+  "ufo_avocado": 330,
+  "ufo_sport": 350,
   "avatar_frame": 120,
   "banner": 120,
   "streak_guard": 300,
