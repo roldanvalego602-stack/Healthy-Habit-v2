@@ -4,11 +4,12 @@ import 'shop_service.dart';
 /// En compras beta/demo el servidor recalcula fecha, selección y precio.
 /// Zona comercial fija UTC-06:00, sin depender del reloj de la zona del teléfono.
 class ShopDailyRotation {
-  const ShopDailyRotation._(this.dayKey, this.itemIds, this.offerId);
+  const ShopDailyRotation._(this.dayKey, this.itemIds, this.offerId, this.offerIds);
 
   final String dayKey;
   final List<String> itemIds;
   final String? offerId;
+  final List<String> offerIds;
 
   static const int slots = 20;
   static const int fixedSlots = 9; // 45 %
@@ -91,12 +92,14 @@ class ShopDailyRotation {
       ...regular,
       ...specials,
     ];
-    final offer = regular.isNotEmpty ? regular.first.id :
-        (specials.isNotEmpty ? specials.first.id : null);
+    final offers = [...regular, ...specials]
+        .take(3).map((item) => item.id).toList(growable: false);
+    final offer = offers.isEmpty ? null : offers.first;
     return ShopDailyRotation._(
       day,
       List.unmodifiable(selected.map((item) => item.id)),
       offer,
+      List.unmodifiable(offers),
     );
   }
 
@@ -104,7 +107,7 @@ class ShopDailyRotation {
       forDay(dayFor(now ?? DateTime.now()));
 
   bool contains(String id) => itemIds.contains(id);
-  bool isOffer(String id) => id == offerId;
+  bool isOffer(String id) => offerIds.contains(id);
   int priceFor(ShopItem item, {required bool authoritative}) {
     if (!authoritative || !isOffer(item.id)) return item.price;
     return (item.price * (100 - discountPercent)) ~/ 100;
