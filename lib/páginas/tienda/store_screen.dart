@@ -520,7 +520,8 @@ class _StoreScreenState extends State<StoreScreen> {
                       ...rotation.itemIds.take(ShopDailyRotation.fixedSlots),
                     ].map(shopItemById)
                         .whereType<ShopItem>()
-                        .where((item) => state == null || !state.owns(item.id))
+                        .where((item) => !rotation.isOffer(item.id) &&
+                            (state == null || !state.owns(item.id)))
                         .take(5).toList(),
                     shopState: state,
                     displayPriceFor: _currentPrice,
@@ -841,6 +842,33 @@ class _StoreScreenState extends State<StoreScreen> {
 
   Widget _dailyPanel(ShopState? state) {
     final daily = _rotation;
+    if (ShopDailyRotation.fourOffersEnabled) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+        child: Material(
+          color: HealthyAdaptive.surface,
+          borderRadius: BorderRadius.circular(15),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12, vertical: 7),
+            child: Row(children: [
+              Icon(Icons.autorenew_rounded, color: _green, size: 20),
+              const SizedBox(width: 7),
+              Expanded(child: Text(
+                '20 recompensas · Rotación diaria',
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: _muted, fontSize: 11,
+                  fontWeight: FontWeight.w700))),
+              TextButton(
+                key: const Key('tienda-coleccion-completa'),
+                onPressed: () => _showCollection(state),
+                child: const Text('Ver todas'),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
     final offers = daily.offerIds.map(shopItemById).whereType<ShopItem>().toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 7, 18, 12),
