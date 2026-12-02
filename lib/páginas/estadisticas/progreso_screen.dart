@@ -7,6 +7,7 @@ import '../../servicios/daily_streak_display.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_motion.dart';
 import '../../tema/healthy_visual_mode.dart';
+import '../../tema/healthy_magic_guide.dart';
 
 /// Estadísticas basadas en registros reales de cada intento (attempts/logs).
 /// Un registro equivale a una actividad; completar un intento es distinto.
@@ -285,7 +286,15 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
       backgroundColor: bg,
       appBar: AppBar(title: const Text('Mi progreso', style: TextStyle(fontWeight: FontWeight.w800)),
         backgroundColor: bg, foregroundColor: ink,
-        actions: [IconButton(onPressed: loading ? null : _load, icon: const Icon(Icons.refresh_rounded), tooltip: 'Actualizar')]),
+        actions: [
+          IconButton(
+            tooltip: 'Ayuda del UFO para estadísticas',
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => HealthyMagicGuide.open(context, 'progreso'),
+          ),
+          IconButton(onPressed: loading ? null : _load,
+            icon: const Icon(Icons.refresh_rounded), tooltip: 'Actualizar'),
+        ]),
       body: loading ? const Center(child: CircularProgressIndicator(color: mint))
         : error != null ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(
           mainAxisSize: MainAxisSize.min, children: [Text(error!, textAlign: TextAlign.center),
