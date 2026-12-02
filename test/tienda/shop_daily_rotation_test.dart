@@ -18,6 +18,8 @@ void main() {
     expect(current.itemIds.every((id) =>
       isShopItemVisible(id) && shopItemById(id)!.price > 0), isTrue);
     expect(current.offerId, isNotNull);
+    expect(current.offerIds.length, 3);
+    expect(current.offerIds.toSet().length, 3);
   });
 
   test('fecha de corte UTC−06:00 y cotización limitada a backend', () {
@@ -27,8 +29,11 @@ void main() {
         '2026-11-28');
     final daily = ShopDailyRotation.forDay('2026-11-27');
     final offer = shopItemById(daily.offerId!)!;
-    expect(daily.priceFor(offer, authoritative: true),
-        (offer.price * 80) ~/ 100);
+    for (final id in daily.offerIds) {
+      final discounted = shopItemById(id)!;
+      expect(daily.priceFor(discounted, authoritative: true),
+          (discounted.price * 80) ~/ 100);
+    }
     expect(daily.priceFor(offer, authoritative: false), offer.price);
   });
 
