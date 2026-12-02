@@ -15,6 +15,8 @@ class HealthyGuideTargets {
   static final GlobalKey homeHeader = GlobalKey(debugLabel: 'guide-home-header');
   static final GlobalKey homeCoins = GlobalKey(debugLabel: 'guide-home-coins');
   static final GlobalKey homeLevel = GlobalKey(debugLabel: 'guide-home-level');
+  static final GlobalKey homeStats = GlobalKey(debugLabel: 'guide-home-stats');
+  static final GlobalKey homeMission = GlobalKey(debugLabel: 'guide-home-mission');
   static final GlobalKey mainNavigation = GlobalKey(debugLabel: 'guide-main-navigation');
 
   static final GlobalKey shopHeader = GlobalKey(debugLabel: 'guide-shop-header');
