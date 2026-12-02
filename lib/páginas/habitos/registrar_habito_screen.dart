@@ -92,8 +92,15 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   }
 
   bool get _metaCompletada => _meta > 0 && _progreso >= _meta;
+  bool get _fotoObligatoria =>
+      HabitDefaultToolPolicy.requiresPhoto(widget.habitId);
+  bool get _servicioFotoDisponible =>
+      BetaHabitGateway.enabled && BetaEvidenceService.enabled;
+  bool get _fotoLista =>
+      _bytesImagen != null && _servicioFotoDisponible;
   bool get _puedeGuardar =>
       !_guardando && !_cargando && !_metaCompletada &&
+      (!_fotoObligatoria || _fotoLista) &&
       _interactionComplete && (!_mentalHabit ||
           (_mentalReady && !_mentalRegisteredToday));
   @override
@@ -368,6 +375,13 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   }
 
   Future<void> _guardarRegistro() async {
+    if (_fotoObligatoria && !_fotoLista) {
+      _mostrarMensaje(_servicioFotoDisponible
+          ? 'Este hábito difícil necesita una fotografía antes de guardar.'
+          : 'El registro de hábitos difíciles requiere evidencias privadas '
+            'del servidor. Esta función todavía no está habilitada.');
+      return;
+    }
     if (!_puedeGuardar) return;
     final usuario = FirebaseAuth.instance.currentUser;
     if (usuario == null) {
@@ -976,7 +990,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                       const SizedBox(width: 10),
                       Expanded(child: Text(_extrasOpen
                           ? 'Ocultar opciones adicionales'
-                          : 'Foto y nota (opcionales)',
+                          : _fotoObligatoria
+                              ? 'Fotografía obligatoria y nota'
+                              : 'Foto y nota (opcionales)',
                         style: TextStyle(color: HealthyAdaptive.text,
                           fontWeight: FontWeight.w800))),
                       Icon(_extrasOpen ? Icons.expand_less_rounded
@@ -1017,20 +1033,31 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               ),
               const SizedBox(height: 24),
             ],
-            if (_modoPasos || _extrasOpen) ...[
-            _buildTituloSeccion('Fotografía', 'Opcional'),
+            if (_modoPasos || _extrasOpen || _fotoObligatoria) ...[
+            _buildTituloSeccion('Fotografía',
+                _fotoObligatoria ? 'Obligatoria' : 'Opcional'),
             const SizedBox(height: 12),
             _buildFotografia(),
             const SizedBox(height: 8),
             Text(
-              BetaHabitGateway.enabled && !BetaEvidenceService.enabled
-                  ? 'El reconocimiento de la fotografía se realiza en '
-                    'este dispositivo. La imagen no se adjunta al registro '
-                    'de beta y no concede XP adicional.'
-                  : 'La fotografía es opcional. Su análisis visual no '
-                    'demuestra por sí solo el cumplimiento de la actividad. '
-                    'Si se adjunta como evidencia, su eliminación depende '
-                    'de la limpieza programada del servidor.',
+              _fotoObligatoria
+                  ? _servicioFotoDisponible
+                      ? 'Fotografía obligatoria para este hábito difícil. '
+                        'Se analizará localmente y debe asociarse a este '
+                        'registro en el servidor. No verifica consumo ni '
+                        'concede XP extra.'
+                      : 'Este hábito difícil requiere una fotografía. '
+                        'Puedes analizarla en el dispositivo, pero aún no '
+                        'se permite guardar el registro hasta habilitar '
+                        'el servicio privado de evidencias.'
+                  : BetaHabitGateway.enabled && !BetaEvidenceService.enabled
+                      ? 'El reconocimiento de la fotografía se realiza en '
+                        'este dispositivo. La imagen no se adjunta al registro '
+                        'de beta y no concede XP adicional.'
+                      : 'La fotografía es opcional. Su análisis visual no '
+                        'demuestra por sí solo el cumplimiento de la actividad. '
+                        'Si se adjunta como evidencia, su eliminación depende '
+                        'de la limpieza programada del servidor.',
               style: TextStyle(fontSize: 12, color: HealthyAdaptive.muted),
             ),
             const SizedBox(height: 16),
@@ -1165,6 +1192,19 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               ),
               const SizedBox(height: 16),
             ],
+            if (_fotoObligatoria && !_fotoLista)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  _servicioFotoDisponible
+                      ? 'Selecciona una fotografía para continuar.'
+                      : 'Evidencias privadas no habilitadas. No se puede '
+                        'registrar este hábito difícil por ahora.',
+                  key: const ValueKey('habit-foto-obligatoria-aviso'),
+                  style: TextStyle(fontSize: 12,
+                      color: HealthyAdaptive.muted),
+                ),
+              ),
             SizedBox(
               width: double.infinity,
               height: 52,
