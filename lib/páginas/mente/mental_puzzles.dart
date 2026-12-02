@@ -1,4 +1,27 @@
-import 'dart:math';
+import 'dart:math' show max;
+
+/// Generador reproducible con las Cloud Functions de la beta.
+/// No es un generador criptográfico ni otorga premios localmente.
+class _MentalDailyRandom {
+  _MentalDailyRandom(int seed)
+      : _state = (seed ^ 0x9E3779B9) & 0xffffffff;
+
+  int _state;
+
+  int nextInt(int maxValue) {
+    _state = (_state * 1664525 + 1013904223) & 0xffffffff;
+    return _state % maxValue;
+  }
+
+  void shuffle<T>(List<T> values) {
+    for (var i = values.length - 1; i > 0; i--) {
+      final j = nextInt(i + 1);
+      final old = values[i];
+      values[i] = values[j];
+      values[j] = old;
+    }
+  }
+}
 
 /// Partidas locales diarias. No conceden XP ni validan identidad o
 /// realización fuera del dispositivo.
@@ -41,18 +64,18 @@ class SudokuPuzzle {
   ];
 
   factory SudokuPuzzle.forDate(DateTime date) {
-    final random = Random(MentalDailyKey.seed(date, salt: 27381));
+    final random = _MentalDailyRandom(MentalDailyKey.seed(date, salt: 27381));
     List<int> order() {
-      final bands = [0, 1, 2]..shuffle(random);
+      final bands = [0, 1, 2]..shuffle(random.shuffle);
       return [
         for (final band in bands)
-          ...([0, 1, 2]..shuffle(random)).map((i) => band * 3 + i),
+          ...([0, 1, 2]..shuffle(random.shuffle)).map((i) => band * 3 + i),
       ];
     }
 
     final rows = order();
     final columns = order();
-    final digits = [1, 2, 3, 4, 5, 6, 7, 8, 9]..shuffle(random);
+    final digits = [1, 2, 3, 4, 5, 6, 7, 8, 9]..shuffle(random.shuffle);
     int digit(String raw) {
       final original = int.parse(raw);
       return original == 0 ? 0 : digits[original - 1];
@@ -129,9 +152,9 @@ class MentalWordSearchPuzzle {
   final Map<String, List<int>> wordPaths;
 
   factory MentalWordSearchPuzzle.forDate(DateTime date) {
-    final random = Random(MentalDailyKey.seed(date, salt: 41973));
+    final random = _MentalDailyRandom(MentalDailyKey.seed(date, salt: 41973));
     final board = List.filled(side * side, '');
-    final candidates = [..._dictionary]..shuffle(random);
+    final candidates = [..._dictionary]..shuffle(random.shuffle);
     final words = candidates.take(7).toList();
     final positions = <String, List<int>>{};
     const directions = [
