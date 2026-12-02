@@ -10,7 +10,7 @@ class _MentalDailyRandom {
 
   int nextInt(int maxValue) {
     _state = (_state * 1664525 + 1013904223) & 0xffffffff;
-    return _state % maxValue;
+    return (_state >> 8) % maxValue;
   }
 
   void shuffle<T>(List<T> values) {
