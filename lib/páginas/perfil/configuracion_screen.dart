@@ -872,9 +872,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
                     }
                   } catch (_) {
-                    if (mounted) _message(
+                    if (mounted) {
+                      _message(
                       'No se pudo activar la lectura. '
                       'Comprueba las voces TTS del teléfono.');
+                    }
                   }
                 },
               ),
@@ -889,8 +891,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     preview: true,
                   );
                 } catch (_) {
-                  if (mounted) _message(
+                  if (mounted) {
+                    _message(
                     'Este dispositivo no dispone de síntesis de voz compatible.');
+                  }
                 }
               },
               subtitle: 'Prueba la voz sin cambiar la configuración.',
@@ -915,8 +919,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     await HealthyVisualController.instance
                         .setHighContrast(value);
                   } catch (_) {
-                    if (mounted) _message(
+                    if (mounted) {
+                      _message(
                       'No fue posible guardar el alto contraste.');
+                    }
                   }
                 },
               ),
@@ -985,7 +991,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   try {
                     await HealthyUfoVisibility.setEnabled(value);
                   } catch (_) {
-                    if (mounted) _message('No se pudo guardar la preferencia del UFO.');
+                    if (mounted) {
+                      _message('No se pudo guardar la preferencia del UFO.');
+                    }
                   }
                 },
               ),
