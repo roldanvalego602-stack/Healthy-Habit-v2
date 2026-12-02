@@ -202,3 +202,34 @@ Prueba manual en dispositivos Android:
 **Decisión a la fecha de esta revisión: NO DISTRIBUIR.** La revisión estática no demuestra aprobación de CI del commit actual, cierre de pruebas en dos dispositivos, estado remoto de inscripción/App Check ni un APK firmado y probado. No usar permisos abiertos para sortear `permission-denied`.
 
 **Operación local:** conservar los cambios del propietario; trabajar únicamente en `main` y en la carpeta existente. No usar `git reset --hard`, `git clean`, worktrees ni duplicaciones de proyecto.
+
+
+## Registro de hábitos difíciles y reconocimiento visual — 1 diciembre 2026
+
+- **12 hábitos difíciles** del catálogo oficial (sufijos `_007`, `_008` y
+  `_009` en las cuatro categorías) requieren una fotografía en cada registro.
+  Los dos retos mentales siguen sujetos a sus juegos, no a una fotografía.
+- En Flutter, el formulario muestra la fotografía de forma obligatoria e
+  inicia el reconocimiento local tras seleccionarla. No permite registrar
+  hasta que el detector devuelva etiquetas; no se fía de una nota de texto.
+- En Functions, el registro oficial exige una **reserva subida y vigente**,
+  vinculada al mismo UID, ID de hábito, intento y operación. La comparación
+  es transaccional y ocurre antes de acreditar XP; una petición sin reserva
+  recibe `failed-precondition`.
+- El análisis local y la fotografía **no prueban consumo, autoría ni
+  cumplimiento físico**. La asociación definitiva al log se realiza
+  mediante el servicio existente de evidencia tras el registro. No conceder
+  premios extra por clasificación visual.
+- La beta real **sigue bloqueada** hasta comprobar las reglas efectivas de
+  Firestore (`default`) y Storage, App Check, Functions y su tarea de borrado.
+  **No activar aún** `HH_BETA_EVIDENCE_ENABLED`,
+  `HH_BETA_EVIDENCE_CLEANUP_ENABLED`, `HH_BETA_EVIDENCE_CLIENT` ni
+  `HH_BETA_VISION_CLIENT` en un proyecto real.
+- El usuario verá el motivo de bloqueo si el servicio de subida privada no
+  está disponible. Los hábitos sencillos y moderados mantienen su registro
+  sin fotografía. No se sustituye el requisito por un registro falso.
+- Pruebas recomendadas: `flutter analyze --no-fatal-infos lib`,
+  `flutter test test/habit_default_tool_policy_test.dart`,
+  `flutter test test/healthy_local_vision_stability_test.dart`,
+  `npm --prefix functions test`, y los emuladores Auth, Functions,
+  Firestore y Storage con un caso positivo y otro sin fotografía.
