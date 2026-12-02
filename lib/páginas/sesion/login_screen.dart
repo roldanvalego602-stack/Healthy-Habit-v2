@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_visual_mode.dart';
 import 'package:flutter/gestures.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:healthy_habit/p%C3%A1ginas/inicio.dart';
@@ -238,6 +239,61 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 12),
+
+              AnimatedBuilder(
+                animation: HealthyVisualController.instance,
+                builder: (context, _) => Semantics(
+                  label: 'Preferencia de accesibilidad: alto contraste',
+                  toggled: HealthyVisualController.instance.highContrast,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      key: const ValueKey('login-alto-contraste'),
+                      icon: const Icon(Icons.contrast_rounded),
+                      label: Text(HealthyVisualController.instance.highContrast
+                          ? 'Contraste normal'
+                          : 'Alto contraste'),
+                      onPressed: () async {
+                        try {
+                          await HealthyVisualController.instance.setHighContrast(
+                            !HealthyVisualController.instance.highContrast);
+                        } catch (_) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text(
+                              'No se pudo guardar el contraste.')));
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              Semantics(
+                button: true,
+                label: 'Información para usar TalkBack, lector de pantalla',
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.record_voice_over_rounded),
+                    label: const Text('Ayuda TalkBack'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const Text('Accesibilidad'),
+                        content: const Text(
+                          'TalkBack es el lector de pantalla de Android. '
+                          'Actívalo desde Ajustes de Android, Accesibilidad, '
+                          'TalkBack. Puedes usar los campos y botones '
+                          'mediante gestos del lector.'),
+                        actions: [TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text('Entendido'),
+                        )],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
 
               // Logo real de Healthy Habit
               Center(
