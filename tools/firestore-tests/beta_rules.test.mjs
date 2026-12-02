@@ -190,6 +190,42 @@ test('beta: registros, logros y constancias requieren Admin SDK', async () => {
     'system/challenge_attestations/users/alice/challenges/bonus')));
 });
 
+test('beta: recibos de fotografías no son legibles ni editables por clientes', async () => {
+  await seed('alice');
+  await seed('bob');
+  const op = 'foto_privada_operacion_123456';
+  const reservation = `users/alice/habit_evidence_reservations/${op}`;
+  const assessment = `users/alice/habit_evidence_assessments/${op}`;
+  const daily = 'users/alice/habit_evidence_daily_limits/2026-12-01';
+  const vision = 'users/alice/habit_evidence_vision_limits/2026-12-01';
+  const receipt = `users/alice/registration_operations/${op}`;
+  const paths = [reservation, assessment, daily, vision, receipt];
+  await env.withSecurityRulesDisabled(async (admin) => {
+    for (const path of paths) {
+      await setDoc(ref(admin.firestore(), path), {
+        status: 'uploaded', verified: false, count: 1,
+        operationId: op, storagePath: 'habit-evidence/alice/intento/' + op,
+      });
+    }
+  });
+  for (const path of paths) {
+    // Ni el propietario puede fabricar una foto, su veredicto o su cuota.
+    for (const uid of ['alice', 'bob']) {
+      const db = as(uid);
+      await assertFails(getDoc(ref(db, path)));
+      await assertFails(setDoc(ref(db, path), {
+        status: 'attached', verified: true, count: 0,
+      }));
+      await assertFails(updateDoc(ref(db, path), {
+        verified: true, count: 0, status: 'attached',
+      }));
+      await assertFails(deleteDoc(ref(db, path)));
+    }
+    await assertFails(getDoc(ref(
+      env.unauthenticatedContext().firestore(), path)));
+  }
+});
+
 test('beta: colección system es privada salvo el catálogo público explícito', async () => {
   await env.withSecurityRulesDisabled(async (admin) => {
     await setDoc(ref(admin.firestore(), 'system/catalog'), {version: 1});
