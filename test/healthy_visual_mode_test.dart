@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthy_habit/tema/healthy_visual_mode.dart';
 import 'package:healthy_habit/páginas/perfil/social_action_button.dart';
@@ -40,6 +41,17 @@ void main() {
     expect(controller.mode, HealthyVisualMode.lite);
     controller.removeListener(onChange);
     await controller.select(HealthyVisualMode.normal);
+  });
+
+  test('GIF curioso está empaquetado y contiene encabezado GIF válido',
+      () async {
+    final bytes = await rootBundle.load('Mr. Healthy curioso.gif');
+    expect(bytes.lengthInBytes, greaterThan(5000000));
+    final signature = String.fromCharCodes(
+      List<int>.generate(6, (i) => bytes.getUint8(i)));
+    expect(signature, 'GIF89a');
+    expect(bytes.getUint16(6, Endian.little), 1920);
+    expect(bytes.getUint16(8, Endian.little), 1080);
   });
 
   test('alto contraste se conserva de forma local antes del login',
