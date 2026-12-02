@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../servicios/shop_demo_bootstrap.dart';
 import 'package:flutter/material.dart';
+import '../tema/healthy_visual_mode.dart';
 
 import 'inicio.dart';
 import 'sesion/login_screen.dart';
@@ -114,17 +115,36 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset(
-                        'assets/logo/logo.png',
-                        width: 152,
-                        height: 152,
-                        fit: BoxFit.contain,
-                        errorBuilder:
-                            (context, error, stackTrace) => const Icon(
-                              Icons.eco_rounded,
-                              color: Color(0xFFB4ED63),
-                              size: 120,
-                            ),
+                      Semantics(
+                        label: 'Mr. Healthy te da la bienvenida',
+                        image: true,
+                        child: (MediaQuery.disableAnimationsOf(context) ||
+                                HealthyVisualController.instance.isLite)
+                            ? Image.asset(
+                                'assets/logo/logo.png',
+                                width: 152,
+                                height: 152,
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                              )
+                            : Image.asset(
+                                'Mr. Healthy curioso.gif',
+                                key: const ValueKey('splash-mr-healthy-curioso'),
+                                width: 310,
+                                height: 175,
+                                cacheWidth: 620,
+                                filterQuality: FilterQuality.low,
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Image.asset(
+                                  'assets/logo/logo.png',
+                                  width: 152,
+                                  height: 152,
+                                  fit: BoxFit.contain,
+                                  excludeFromSemantics: true,
+                                ),
+                              ),
                       ),
                       const SizedBox(height: 35),
                       const Text(
