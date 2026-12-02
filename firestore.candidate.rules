@@ -105,6 +105,8 @@ service cloud.firestore {
         'ufo_lava': 480,
         'ufo_primitive': 290,
         'ufo_carrot': 260,
+        'ufo_avocado': 330,
+        'ufo_sport': 350,
         'avatar_frame': 120,
         'banner': 120,
         'streak_guard': 300,
@@ -259,7 +261,7 @@ service cloud.firestore {
         && validEquippedSlot(look, inventory, 'brazos', ['green_gloves'])
         && validEquippedSlot(look, inventory, 'skin', ['skin_christmas_cartoon'])
         && validEquippedSlot(look, inventory, 'app_theme', ['theme_cosmos'])
-        && validEquippedSlot(look, inventory, 'ufo_skin', ['ufo_cosmos', 'ufo_neon', 'ufo_gold', 'ufo_shadow', 'ufo_botanical', 'ufo_glitch', 'ufo_lava', 'ufo_primitive', 'ufo_carrot']);
+        && validEquippedSlot(look, inventory, 'ufo_skin', ['ufo_cosmos', 'ufo_neon', 'ufo_gold', 'ufo_shadow', 'ufo_botanical', 'ufo_glitch', 'ufo_lava', 'ufo_primitive', 'ufo_carrot', 'ufo_avocado', 'ufo_sport']);
     }
 
     // Descuento por abandono: requiere que los DOS documentos del hábito
