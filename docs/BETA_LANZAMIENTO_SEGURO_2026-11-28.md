@@ -433,3 +433,83 @@ el secreto en el QR, APK, documentos públicos, repositorio ni enlace.
 distribución del archivo no demuestra que la versión instalada pueda
 registrarse en el backend. La funcionalidad de fotografías reales
 continúa cerrada, independiente del acceso por invitación.
+
+
+## Accesibilidad, guía UFO, tienda y premios mentales (diciembre 2026)
+
+Código actualizado exclusivamente en `main`; **no se ha desplegado** la
+nueva Function ni se ha generado un APK con estos cambios desde este
+entorno. Mantener el circuito de acceso por invitación ya aprobado.
+
+- **Accesibilidad:** nuevo control local de alto contraste persistente
+  desde Login y Configuración, aplicado al esquema de los controles
+  Material; etiquetas del login y ayuda para activar TalkBack desde los
+  ajustes del dispositivo. El sistema activa TalkBack, no Flutter.
+  Revisar también las pantallas personalizadas y contrastes no Material
+  en un teléfono con lector de pantalla.
+- **UFO:** explicaciones nuevas para Configuración, Destreza mental,
+  Desafíos, Progreso y Ranking; botones para consultar ayuda en
+  Configuración, Entrenamiento mental, Desafíos y Mi progreso. Requiere
+  QA de cobertura por pantalla y elementos que utilizan dibujos.
+- **Tienda:** insignias `OFERTA −20 %` visibles solo cuando la
+  rotación y el precio autorizado aplican el descuento. El backend
+  conserva el cálculo del precio y la compra; se añade etiqueta
+  semántica con precio anterior/actual, no descuentos arbitrarios.
+- **Mental:** Sudoku y Sopa de letras siguen siendo uno por día y
+  cuenta en el progreso local. La Function nueva
+  `claimMentalDailyRewardBeta` recibe una solución reproducible del
+  día de beta (UTC-06:00), valida los datos enviados y dentro de una
+  transacción suma **100 Habit Coins por juego**, como máximo una vez
+  por UID, fecha y juego. Recibos
+  `users/{uid}/mental_daily_rewards/{date}_{game}` son privados y
+  solo Admin SDK escribe; un reintento retorna 0 monedas adicionales.
+  No modifica XP. La solución pública no demuestra autoría humana ni
+  impide que un cliente modificado automatice la resolución; mantener
+  App Check, cupo beta, control de abuso y monitoreo. En ausencia de
+  Function, la interfaz solo conserva el progreso local y ofrece
+  reintentar cuando esté disponible.
+- **Puzzles:** generación determinista idéntica en Flutter y JS,
+  con una nueva semilla si alguna cuadrícula no admite las siete
+  palabras. Comprobación de diez años de fechas en el motor JS, sin
+  errores de generación, y pruebas de tablero fijo para ambos
+  lenguajes. Esto no sustituye pruebas de integración en Android.
+- **Espera entre hábitos:** el servidor conserva su contador
+  transaccional `registration_periods` para los límites del catálogo
+  (diarios y semanales), y comprueba `availableAgainAt` antes de
+  reactivar intentos. `ment_001` y `ment_002` tienen
+  `registrationsPerPeriod=1` por día y pruebas explícitas;
+  las monedas del minijuego siguen un recibo independiente, también
+  diario. No imponer 24 horas arbitrarias a hábitos definidos por
+  calendario sin modificar la política del catálogo.
+
+### Puerta de publicación adicional
+
+Desde el `main` actualizado y la misma carpeta local:
+
+```bash
+git fetch origin main
+git merge --ff-only origin/main
+npm --prefix functions test
+flutter analyze --no-fatal-infos lib
+flutter test test/mental_daily_puzzles_test.dart
+flutter test test/mental_training_widget_test.dart
+flutter test
+```
+
+**No cambiar todavía los precios del catálogo ni las reglas publicadas**:
+las reglas beta actuales prohíben que Flutter escriba los recibos de
+premios, y la nueva Function usa Admin SDK. Después de validar JS,
+Flutter y un entorno de pruebas con App Check, desplegar exclusivamente:
+
+```bash
+firebase deploy --only functions:claimMentalDailyRewardBeta --project cloud-firestore-d8c61
+```
+
+Una vez validada la callable con una cuenta de beta real, recompilar un
+APK release **nuevo**, con la misma clave de firma y
+`--dart-define=HH_BETA_HABITS_CLIENT=true`. Un APK ya creado no contiene
+estas modificaciones. Probar dos juegos el mismo día (+200 en total),
+un segundo cobro (0), solución incorrecta (0), UID no autorizado (0),
+cambio de día, modo offline y regreso a conexión, además de TalkBack
+y descuentos en pantalla pequeña. No activar fotografías por estos
+cambios: su despliegue, privacidad y limpieza siguen separados.
