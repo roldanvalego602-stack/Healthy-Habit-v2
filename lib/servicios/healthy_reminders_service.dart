@@ -66,8 +66,8 @@ class HealthyRemindersService {
     await _plugin.cancel(_streakReminderId);
     await _plugin.cancel(_streakWarningId);
     for (var day = 1; day <= 7; day++) {
-      for (var slot = 0; slot < 2; slot++) {
-        await _plugin.cancel(_discoveryBaseId + day * 2 + slot);
+      for (var slot = 0; slot < 3; slot++) {
+        await _plugin.cancel(_discoveryBaseId + day * 3 + slot);
       }
     }
     for (var kind = 0; kind < 3; kind++) {
@@ -310,7 +310,7 @@ class HealthyRemindersService {
           next.day + 7, notice.hour, notice.minute);
       }
       await _plugin.zonedSchedule(
-        _discoveryBaseId + notice.weekday * 2 + notice.slot,
+        _discoveryBaseId + notice.weekday * 3 + notice.slot,
         notice.title, notice.body, next, details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
