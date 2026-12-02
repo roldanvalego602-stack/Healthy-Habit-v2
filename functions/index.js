@@ -655,6 +655,27 @@ exports.enrollBetaTester = onCall(
   }
 );
 
+// Recompensa de entrenamiento mental: a lo sumo 100 monedas por juego y día.
+// Requiere App Check, UID beta autorizado y solución verificada por servidor.
+const {claimMentalDailyReward} = require("./mental_daily_reward_beta");
+exports.claimMentalDailyRewardBeta = onCall(
+  {region: "us-central1", enforceAppCheck: true, maxInstances: 3},
+  async (request) => {
+    try {
+      return await claimMentalDailyReward({request, db});
+    } catch (error) {
+      if (error instanceof RegistrationPolicyError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      console.error("[mental-daily-reward] Fallo:", {
+        code: error?.code || "internal",
+      });
+      throw new HttpsError("internal",
+        "No se pudo confirmar la recompensa mental.");
+    }
+  }
+);
+
 exports.activateOfficialHabitBeta = officialHabitBetaAction("activate");
 exports.cancelOfficialHabitBeta = officialHabitBetaAction("cancel");
 // Retiro de hábitos anteriores al catálogo oficial, sin borrar historial
