@@ -25,6 +25,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('hábito difícil indica que debe realizarse el análisis',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(
+        child: HealthyLocalVisionPanel(
+          image: Uint8List.fromList([1, 2, 3]),
+          requiredForRegistration: true,
+          habitTitle: 'Menú semanal saludable',
+          category: 'Alimentación',
+        ),
+      )),
+    ));
+    await tester.pump();
+    expect(find.textContaining('requiere ejecutar el reconocimiento'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('registro habilita análisis local sin exigir subir evidencia',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
