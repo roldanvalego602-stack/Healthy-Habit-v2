@@ -65,6 +65,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   Uint8List? _bytesImagen;
   bool _guardando = false;
   bool _cloudVisionConsent = false;
+  bool _analisisFotoRealizado = false;
   bool _modoPasos = false;
   bool _extrasOpen = false;
   int _pasoRegistro = 0;
@@ -97,7 +98,8 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   bool get _servicioFotoDisponible =>
       BetaHabitGateway.enabled && BetaEvidenceService.enabled;
   bool get _fotoLista =>
-      _bytesImagen != null && _servicioFotoDisponible;
+      _bytesImagen != null && _analisisFotoRealizado &&
+      _servicioFotoDisponible;
   bool get _puedeGuardar =>
       !_guardando && !_cargando && !_metaCompletada &&
       (!_fotoObligatoria || _fotoLista) &&
@@ -338,6 +340,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       setState(() {
         _imagenSeleccionada = imagen;
         _bytesImagen = prepared;
+        _analisisFotoRealizado = false;
         _cloudVisionConsent = false;
         _error = null;
       });
@@ -356,6 +359,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
     setState(() {
       _imagenSeleccionada = null;
       _bytesImagen = null;
+      _analisisFotoRealizado = false;
     });
   }
 
@@ -1042,10 +1046,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             Text(
               _fotoObligatoria
                   ? _servicioFotoDisponible
-                      ? 'Fotografía obligatoria para este hábito difícil. '
-                        'Se analizará localmente y debe asociarse a este '
-                        'registro en el servidor. No verifica consumo ni '
-                        'concede XP extra.'
+                      ? 'Fotografía y reconocimiento local obligatorios '
+                        'para este hábito difícil. Se adjuntará al registro '
+                        'en el servidor. Una coincidencia visual no prueba '
+                        'consumo ni concede XP extra.'
                       : 'Este hábito difícil requiere una fotografía. '
                         'Puedes analizarla en el dispositivo, pero aún no '
                         'se permite guardar el registro hasta habilitar '
@@ -1197,7 +1201,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
                   _servicioFotoDisponible
-                      ? 'Selecciona una fotografía para continuar.'
+                      ? _bytesImagen == null
+                          ? 'Selecciona una fotografía para continuar.'
+                          : 'Analiza la fotografía y espera a que el sistema '
+                            'identifique elementos antes de guardar.'
                       : 'Evidencias privadas no habilitadas. No se puede '
                         'registrar este hábito difícil por ahora.',
                   key: const ValueKey('habit-foto-obligatoria-aviso'),
@@ -1529,6 +1536,11 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               image: _bytesImagen!,
               saving: _guardando,
               analyzeOnSelection: true,
+              requiredForRegistration: _fotoObligatoria,
+              onAnalysisFinished: (recognized) {
+                if (!mounted || _analisisFotoRealizado == recognized) return;
+                setState(() => _analisisFotoRealizado = recognized);
+              },
               habitTitle: _nombreHabito,
               category: _categoria,
             ),
