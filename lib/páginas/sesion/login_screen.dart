@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_visual_mode.dart';
+import '../../servicios/healthy_voice_guide.dart';
 import 'package:flutter/gestures.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:healthy_habit/p%C3%A1ginas/inicio.dart';
@@ -268,32 +269,56 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              Semantics(
-                button: true,
-                label: 'Información para usar TalkBack, lector de pantalla',
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    icon: const Icon(Icons.record_voice_over_rounded),
-                    label: const Text('Ayuda TalkBack'),
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: const Text('Accesibilidad'),
-                        content: const Text(
-                          'TalkBack es el lector de pantalla de Android. '
-                          'Actívalo desde Ajustes de Android, Accesibilidad, '
-                          'TalkBack. Puedes usar los campos y botones '
-                          'mediante gestos del lector.'),
-                        actions: [TextButton(
-                          onPressed: () => Navigator.pop(dialogContext),
-                          child: const Text('Entendido'),
-                        )],
-                      ),
-                    ),
+              ValueListenableBuilder<bool>(
+                valueListenable: HealthyVoiceGuide.instance.enabled,
+                builder: (context, active, _) => Semantics(
+                  toggled: active,
+                  label: 'Lector de voz propio de Healthy Habit',
+                  child: SwitchListTile.adaptive(
+                    key: const ValueKey('login-lector-healthy-habit'),
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.record_voice_over_rounded),
+                    title: const Text('Lectura por voz'),
+                    subtitle: const Text(
+                      'Actívala antes de iniciar sesión. '
+                      'La voz puede leer instrucciones de Healthy Habit.'),
+                    value: active,
+                    onChanged: (value) async {
+                      try {
+                        await HealthyVoiceGuide.instance.setEnabled(value);
+                        if (value) {
+                          await HealthyVoiceGuide.instance.speak(
+                            'Lectura por voz activada. '
+                            'Introduce tu correo y contraseña para iniciar sesión.');
+                        }
+                      } catch (_) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text(
+                            'No se pudo guardar la lectura por voz.')),
+                        );
+                      }
+                    },
                   ),
                 ),
               ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  key: const ValueKey('login-escuchar-ayuda'),
+                  icon: const Icon(Icons.volume_up_rounded),
+                  label: const Text('Escuchar instrucciones'),
+                  onPressed: () => HealthyVoiceGuide.instance.speak(
+                    'Bienvenido a Healthy Habit. '
+                    'Ingresa tu correo electrónico y tu contraseña. '
+                    'También puedes recuperar tu contraseña o crear una cuenta. '
+                    'La lectura por voz se puede activar o desactivar aquí '
+                    'y se conserva para futuras sesiones.',
+                    preview: true,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
 
               // Logo real de Healthy Habit
               Center(
