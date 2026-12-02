@@ -269,3 +269,36 @@ productivas ni imágenes de usuarios.
 **No confundir una prueba verde de reglas candidatas con una auditoría
 del proyecto Firebase real.** No activar las banderas de evidencia ni
 desplegar reglas desde el pipeline de emuladores.
+
+
+## Auditoría efectiva de reglas publicadas — solo lectura
+
+Para evitar habilitar evidencias con reglas locales distintas a las reales,
+existe `tools/auditar_reglas_firebase_reales.mjs`. El programa:
+
+1. Usa una sesión existente de `gcloud auth login` y consulta la Firebase
+   Rules REST API con operaciones **GET** exclusivamente.
+2. Exige el proyecto fijo `cloud-firestore-d8c61`, la base Firestore
+   `(default)` y el bucket `cloud-firestore-d8c61.firebasestorage.app`.
+3. Compara el texto publicado con `firestore.beta.rules` y
+   `storage.beta.rules`, tolerando solamente CRLF y saltos finales.
+4. Muestra SHA-256 y resultado coincidente/diferente, **nunca** el token ni
+   el contenido privado. Falla con código distinto de cero ante ausencia
+   de permisos, reglas o coincidencia.
+
+Desde la raíz del repositorio, con `gcloud` instalado y la cuenta del
+proyecto autenticada:
+
+```bash
+gcloud auth login
+node tools/auditar_reglas_firebase_reales.mjs
+```
+
+**No usar `firebase deploy` ni `gcloud ... update` como alternativa
+ante una discrepancia.** Solicitar primero revisión de seguridad y
+coordinar cualquier despliegue con el resto de escrituras de economía.
+
+Una coincidencia exacta es condición necesaria, no suficiente: además
+debe comprobarse App Check real, cuenta beta autorizada, Functions
+desplegadas, ejecución de Scheduler y retención/limpieza de imágenes.
+El programa no sustituye ninguna de estas verificaciones y no activa flags.
