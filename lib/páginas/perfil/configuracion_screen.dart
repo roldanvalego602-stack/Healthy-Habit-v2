@@ -850,6 +850,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ]),
           _section('ACCESIBILIDAD', Icons.accessibility_new_rounded, [
+            _action(
+              'Guía del UFO para Configuración',
+              () => HealthyMagicGuide.open(context, 'configuracion'),
+              subtitle: 'Explica accesibilidad, privacidad y controles.',
+            ),
             AnimatedBuilder(
               animation: HealthyVisualController.instance,
               builder: (context, _) => SwitchListTile(
