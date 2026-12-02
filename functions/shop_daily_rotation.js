@@ -7,6 +7,7 @@ const RETIRED_SHOP_IDS = new Set([
   "crown", "mint_aura", "elite_avatar", "banner", "avatar_frame",
   "streak_guard", "mint_scarf", "bandana", "cape", "pixel_glasses",
   "cat_ears", "skin_titan_secret", "leaf_hoodie",
+  "ufo_cosmos", "ufo_neon", "ufo_gold", "ufo_shadow", "ufo_botanical", "ufo_glitch", "ufo_lava", "ufo_primitive", "ufo_carrot",
 ]);
 const FIXED = Object.freeze([
   "cap",
