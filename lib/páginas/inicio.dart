@@ -151,6 +151,10 @@ class _HomeScreen2State extends State<HomeScreen2>
   ) async {
     if (_showingDailyStreak || !mounted) return;
     final status = StreakNoticePolicy.status(profile);
+    // En la beta el premio pendiente ya tiene una tarjeta flotante:
+    // evitar superponer el aviso de bienvenida y el botón de canje.
+    if (BetaHabitGateway.enabled &&
+        status == StreakNoticeStatus.completedToday) return;
     if (status == StreakNoticeStatus.unknown) return;
     final today = StreakNoticePolicy.todayKey(profile);
     if (today == null) return;
