@@ -8,6 +8,7 @@ on:
       - 'storage.beta.rules'
       - 'firebase.beta.emulator.json'
       - 'tools/firestore-tests/**'
+      - 'tools/auditar_reglas_firebase_reales.mjs'
       - 'functions/**'
       - '.github/workflows/beta_security_emulator.yml'
   workflow_dispatch:
@@ -41,6 +42,8 @@ jobs:
         run: |
           npm ci --prefix functions
           npm install --prefix tools/firestore-tests --ignore-scripts --no-audit --no-fund
+      - name: Verificar sintaxis de auditoría de solo lectura
+        run: node --check tools/auditar_reglas_firebase_reales.mjs
       - name: Validar reglas estrictas y flujos de cliente con emuladores
         run: |
           npx --yes firebase-tools@15.34.1 emulators:exec \
