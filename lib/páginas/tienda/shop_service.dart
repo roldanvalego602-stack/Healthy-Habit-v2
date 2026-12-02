@@ -57,6 +57,10 @@ const shopCatalog = <ShopItem>[
       'Nave cavernícola con adorno de hueso.', 290, emoji: '🦴', slot: 'ufo_skin'),
   ShopItem('ufo_carrot', 'OVNI Zanahoria', 'OVNI',
       'Nave cómica con hojas de zanahoria.', 260, emoji: '🥕', slot: 'ufo_skin'),
+  ShopItem('ufo_avocado', 'OVNI Aguacate', 'OVNI',
+      'Aspecto de aguacate para el OVNI.', 330, emoji: '🥑', slot: 'ufo_skin'),
+  ShopItem('ufo_sport', 'OVNI Deportivo', 'OVNI',
+      'Aspecto deportivo para el OVNI.', 350, emoji: '🏅', slot: 'ufo_skin'),
   ShopItem(
     'avatar_frame',
     'Marco de avatar',
@@ -335,6 +339,7 @@ const retiredShopItemIds = <String>{
   'crown', 'mint_aura', 'elite_avatar', 'banner', 'avatar_frame',
   'streak_guard', 'mint_scarf', 'bandana', 'cape', 'pixel_glasses', 'cat_ears',
   'skin_titan_secret', 'leaf_hoodie',
+  'ufo_cosmos', 'ufo_neon', 'ufo_gold', 'ufo_shadow', 'ufo_botanical', 'ufo_glitch', 'ufo_lava', 'ufo_primitive', 'ufo_carrot',
 };
 
 bool isShopItemVisible(String id) => !retiredShopItemIds.contains(id);
