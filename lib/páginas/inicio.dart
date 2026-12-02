@@ -154,7 +154,9 @@ class _HomeScreen2State extends State<HomeScreen2>
     // En la beta el premio pendiente ya tiene una tarjeta flotante:
     // evitar superponer el aviso de bienvenida y el botón de canje.
     if (BetaHabitGateway.enabled &&
-        status == StreakNoticeStatus.completedToday) return;
+        status == StreakNoticeStatus.completedToday) {
+      return;
+    }
     if (status == StreakNoticeStatus.unknown) return;
     final today = StreakNoticePolicy.todayKey(profile);
     if (today == null) return;
@@ -305,11 +307,15 @@ class _HomeScreen2State extends State<HomeScreen2>
           ? 'La recompensa del día ya estaba reclamada.'
           : 'Has recibido $amount Habit Coins por tu racha.'));
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) setState(() => _streakMessage =
-          error.message ?? 'No se pudo verificar el premio.');
+      if (mounted) {
+        setState(() => _streakMessage =
+            error.message ?? 'No se pudo verificar el premio.');
+      }
     } catch (_) {
-      if (mounted) setState(() => _streakMessage =
-          'No se confirmó el premio. Comprueba tu conexión.');
+      if (mounted) {
+        setState(() => _streakMessage =
+            'No se confirmó el premio. Comprueba tu conexión.');
+      }
     } finally {
       if (mounted) setState(() => _claimingStreak = false);
     }
