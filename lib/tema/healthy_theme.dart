@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'healthy_motion.dart';
+import 'healthy_visual_mode.dart';
 
 enum HealthyThemeStyle { original, emeraldChristmas }
 
@@ -331,7 +332,8 @@ class HealthyThemes {
 /// Tokens compartidos para migrar pantallas que antes tenían colores fijos.
 /// La instancia global reconstruye MaterialApp al cambiar la preferencia.
 class HealthyAdaptive {
-  static bool get isCosmos => HealthyThemeController.instance.cosmosActive;
+  static bool get highContrast => HealthyVisualController.instance.highContrast;
+  static bool get isCosmos => !highContrast && HealthyThemeController.instance.cosmosActive;
   static bool get isChristmas =>
       HealthyThemeController.instance.style ==
       HealthyThemeStyle.emeraldChristmas;
@@ -345,42 +347,54 @@ class HealthyAdaptive {
   }
 
   static Color get background =>
+      highContrast ? (isDark ? Colors.black : Colors.white) :
       isCosmos ? const Color(0xB8060816) :
       isChristmas ? (isDark ? const Color(0xFF101E1C) : const Color(0xFFF7FAF6)) : (isDark ? const Color(0xFF101923) : const Color(0xFFF7F9F8));
   static Color get surface =>
+      highContrast ? (isDark ? const Color(0xFF101010) : Colors.white) :
       isCosmos ? const Color(0xE6141E3A) :
       isChristmas ? (isDark ? const Color(0xFF1C302B) : Colors.white) : (isDark ? const Color(0xFF1B2935) : Colors.white);
   static Color get surfaceAlt =>
+      highContrast ? (isDark ? const Color(0xFF202020) : const Color(0xFFF0F0F0)) :
       isCosmos ? const Color(0xE61C2850) :
       isChristmas ? (isDark ? const Color(0xFF294B3E) : const Color(0xFFE8F4EC)) : (isDark ? const Color(0xFF263947) : const Color(0xFFEAF3EF));
   static Color get text =>
+      highContrast ? (isDark ? Colors.white : Colors.black) :
       isCosmos ? const Color(0xFFF4F7FF) :
       isChristmas ? (isDark ? const Color(0xFFF2F8F3) : const Color(0xFF12372F)) : (isDark ? const Color(0xFFF1F5F6) : const Color(0xFF193344));
   static Color get muted =>
+      highContrast ? (isDark ? const Color(0xFFE8E8E8) : const Color(0xFF303030)) :
       isCosmos ? const Color(0xFFB6C8E3) :
       isChristmas ? (isDark ? const Color(0xFFB8D0C3) : const Color(0xFF627E70)) : (isDark ? const Color(0xFFB4C1CB) : const Color(0xFF71879A));
   static Color get border =>
+      highContrast ? (isDark ? Colors.white : Colors.black) :
       isCosmos ? const Color(0xFF647BB9) :
       isChristmas ? (isDark ? const Color(0xFF36574D) : const Color(0xFFD8E8DF)) : (isDark ? const Color(0xFF344A57) : const Color(0xFFE0EAE6));
   static Color get accent =>
+      highContrast ? (isDark ? const Color(0xFF86FFCB) : const Color(0xFF00583A)) :
       isCosmos ? const Color(0xFF85CCFF) :
       isChristmas ? (isDark ? const Color(0xFF75D9AE) : const Color(0xFF087B58)) : (isDark ? const Color(0xFF6CD3A1) : const Color(0xFF078765));
 
   /// Tarjetas de categorías conservan su identidad cromática, sin
   /// dejar texto oscuro sobre un panel oscuro.
   static Color get water =>
+      highContrast ? (isDark ? const Color(0xFF103245) : const Color(0xFFE6F6FF)) :
       isCosmos ? const Color(0xFF183A65) :
       isDark ? const Color(0xFF183E4F) : const Color(0xFFE8F6FC);
   static Color get waterInk =>
+      highContrast ? (isDark ? const Color(0xFFC8EFFF) : const Color(0xFF005080)) :
       isCosmos ? const Color(0xFF9EEBFF) :
       isDark ? const Color(0xFF8FC9FF) : const Color(0xFF2B7FD1);
   static Color get lavender =>
+      highContrast ? (isDark ? const Color(0xFF29203D) : const Color(0xFFF1EAFF)) :
       isCosmos ? const Color(0xFF392858) :
       isDark ? const Color(0xFF35294A) : const Color(0xFFF0EBFC);
   static Color get mint =>
+      highContrast ? (isDark ? const Color(0xFF123729) : const Color(0xFFE7FFF0)) :
       isCosmos ? const Color(0xFF143C53) :
       isDark ? const Color(0xFF1D463A) : const Color(0xFFE2F7ED);
   static Color get yellow =>
+      highContrast ? (isDark ? const Color(0xFF403000) : const Color(0xFFFFF3BC)) :
       isCosmos ? const Color(0xFF47405E) :
       isDark ? const Color(0xFF4B3A20) : const Color(0xFFFDE89D);
 }
