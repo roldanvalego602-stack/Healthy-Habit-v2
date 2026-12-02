@@ -71,8 +71,9 @@ function dailyShop(day) {
     !special(id) && !FIXED.includes(id)), day, "rotating").slice(0, 7);
   const specials = ordered(eligible.filter(special), day, "special").slice(0, 4);
   const itemIds = [...fixed, ...regular, ...specials];
-  const offerId = regular[0] || specials[0] || null;
-  return Object.freeze({dayKey: day, itemIds: Object.freeze(itemIds), offerId,
+  const offerIds = Object.freeze([...regular, ...specials].slice(0, 3));
+  const offerId = offerIds[0] || null;
+  return Object.freeze({dayKey: day, itemIds: Object.freeze(itemIds), offerId, offerIds,
     fixedCount: fixed.length, rotatingCount: regular.length,
     specialCount: specials.length});
 }
@@ -90,7 +91,7 @@ function dailyPrice(itemId, day, {now = new Date(), enforceAvailability = false}
     throw new RangeError("El artículo no está en la selección del día.");
   }
   const base = SHOP_PRICES[itemId];
-  return today.offerId === itemId ? Math.floor(base * 80 / 100) : base;
+  return today.offerIds.includes(itemId) ? Math.floor(base * 80 / 100) : base;
 }
 
 module.exports = {RETIRED_SHOP_IDS, shopDayFor, dailyShop, dailyPrice};
