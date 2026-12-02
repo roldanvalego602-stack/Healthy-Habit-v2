@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:healthy_habit/páginas/mente/mental_puzzles.dart';
+import 'package:healthy_habit/páginas/mente/mental_daily_reward_service.dart';
 import 'package:healthy_habit/páginas/mente/mental_training_screen.dart';
 import 'package:healthy_habit/páginas/mente/mental_sudoku_screen.dart';
 import 'package:healthy_habit/páginas/mente/mental_word_search_screen.dart';
@@ -35,7 +36,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: MentalSudokuScreen()));
     await tester.pumpAndSettle();
-    final puzzle = SudokuPuzzle.forDate(DateTime.now());
+    final puzzle = SudokuPuzzle.forDate(MentalDailyRewardService.betaDay());
     final blankIndex = puzzle.givens.indexOf(0);
     expect(blankIndex, isNonNegative);
     final cell = find.byKey(ValueKey('mental-sudoku-cell-$blankIndex'));
@@ -49,7 +50,7 @@ void main() {
     await tester.tap(digit);
     await tester.pumpAndSettle();
     final saved = await const MentalProgressService()
-        .sudokuCells(DateTime.now());
+        .sudokuCells(MentalDailyRewardService.betaDay());
     expect(saved![blankIndex], puzzle.solution[blankIndex]);
   });
 
@@ -60,7 +61,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: MentalSudokuScreen()));
     await tester.pumpAndSettle();
-    final puzzle = SudokuPuzzle.forDate(DateTime.now());
+    final puzzle = SudokuPuzzle.forDate(MentalDailyRewardService.betaDay());
     final index = puzzle.givens.indexOf(0);
     final incorrect = puzzle.solution[index] == 9
         ? 1 : puzzle.solution[index] + 1;
@@ -75,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Esa cifra todavía no encaja'), findsOneWidget);
     final cells = await const MentalProgressService()
-        .sudokuCells(DateTime.now());
+        .sudokuCells(MentalDailyRewardService.betaDay());
     expect(cells == null || cells[index] == 0, isTrue);
   });
 
@@ -90,7 +91,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: MentalWordSearchScreen()));
     await tester.pumpAndSettle();
-    final puzzle = MentalWordSearchPuzzle.forDate(DateTime.now());
+    final puzzle = MentalWordSearchPuzzle.forDate(MentalDailyRewardService.betaDay());
     final word = puzzle.words.first;
     final path = puzzle.wordPaths[word]!;
     final start = find.byKey(
@@ -105,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('1/7'), findsWidgets);
     final found = await const MentalProgressService()
-        .foundWords(DateTime.now());
+        .foundWords(MentalDailyRewardService.betaDay());
     expect(found, contains(word));
   });
 }
