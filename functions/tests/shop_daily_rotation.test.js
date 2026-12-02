@@ -35,13 +35,16 @@ test("fecha comercial con corte a medianoche UTC−06:00", () => {
   assert.equal(shopDayFor(new Date("2026-11-28T06:00:00Z")), "2026-11-28");
 });
 
-test("descuento real del 20 % solo para el artículo seleccionado y ese día", () => {
+test("tres descuentos del 20 % validados por el servidor y por fecha", () => {
   const active = dailyShop(day);
   const offer = active.offerId;
-  assert.ok(offer);
-  assert.equal(dailyPrice(offer, day, {now, enforceAvailability: true}),
-    Math.floor(SHOP_PRICES[offer] * 80 / 100));
-  const regular = active.itemIds.find((id) => id !== offer);
+  assert.equal(active.offerIds.length, 3);
+  assert.equal(active.offerIds[0], offer);
+  for (const id of active.offerIds) {
+    assert.equal(dailyPrice(id, day, {now, enforceAvailability: true}),
+      Math.floor(SHOP_PRICES[id] * 80 / 100));
+  }
+  const regular = active.itemIds.find((id) => !active.offerIds.includes(id));
   assert.equal(dailyPrice(regular, day, {now, enforceAvailability: true}),
     SHOP_PRICES[regular]);
   const result = calculatePurchase({
