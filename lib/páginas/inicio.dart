@@ -330,7 +330,8 @@ class _HomeScreen2State extends State<HomeScreen2>
         final data = profile.data!.data();
         final day = data?['serverLastStreakDay'];
         if (day is! String || _hiddenStreakDay == day ||
-            !RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}
+            (day.length != 10 ||
+             !RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}').hasMatch(day))) {
           return const SizedBox.shrink();
         }
         return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
