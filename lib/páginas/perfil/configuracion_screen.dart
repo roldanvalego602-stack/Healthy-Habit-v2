@@ -900,6 +900,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: 'Prueba la voz sin cambiar la configuración.',
             ),
             _action(
+              'Detener lectura',
+              () => HealthyVoiceGuide.instance.stop(),
+              subtitle: 'Interrumpe la voz inmediatamente.',
+            ),
+            _action(
               'Guía del UFO para Configuración',
               () => HealthyMagicGuide.open(context, 'configuracion'),
               subtitle: 'Explica accesibilidad, privacidad y controles.',
