@@ -16,6 +16,7 @@ class HealthyUfoSkinArt extends StatelessWidget {
     'ufo_cosmos', 'ufo_neon', 'ufo_gold', 'ufo_shadow',
     'ufo_botanical', 'ufo_glitch', 'ufo_lava',
     'ufo_primitive', 'ufo_carrot',
+    'ufo_avocado', 'ufo_sport',
   };
 
   static const names = <String, String>{
@@ -28,6 +29,13 @@ class HealthyUfoSkinArt extends StatelessWidget {
     'ufo_lava': 'Lava',
     'ufo_primitive': 'Prehistórico',
     'ufo_carrot': 'Zanahoria',
+    'ufo_avocado': 'Aguacate',
+    'ufo_sport': 'Deportivo',
+  };
+
+  static const imageAssets = <String, String>{
+    'ufo_avocado': 'assets/UFO/ovni aguacate.png',
+    'ufo_sport': 'assets/UFO/ovni deportivo.png',
   };
 
   @override
@@ -37,7 +45,10 @@ class HealthyUfoSkinArt extends StatelessWidget {
     child: SizedBox.square(
       dimension: size,
       child: RepaintBoundary(
-        child: CustomPaint(painter: _UfoSkinPainter(id, phase)),
+        child: imageAssets.containsKey(id)
+            ? Image.asset(imageAssets[id]!, fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Icon(Icons.rocket_launch_rounded))
+            : CustomPaint(painter: _UfoSkinPainter(id, phase)),
       ),
     ),
   );
