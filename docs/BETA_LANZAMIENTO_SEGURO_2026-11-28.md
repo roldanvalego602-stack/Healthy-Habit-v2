@@ -233,3 +233,39 @@ Prueba manual en dispositivos Android:
   `flutter test test/healthy_local_vision_stability_test.dart`,
   `npm --prefix functions test`, y los emuladores Auth, Functions,
   Firestore y Storage con un caso positivo y otro sin fotografía.
+
+
+## Auditoría adicional del flujo fotográfico — diciembre de 2026
+
+Se reforzó la suite de `firestore.beta.rules` para intentar leer,
+crear, editar y eliminar, como propietario, como otro UID y sin sesión:
+`habit_evidence_reservations`,
+`habit_evidence_assessments`,
+`habit_evidence_daily_limits`,
+`habit_evidence_vision_limits` y `registration_operations`.
+**Todos estos recibos deben ser exclusivamente administrados por Functions.**
+
+El workflow de evidencias ahora ejecuta tanto
+`habit_evidence_flow.integration.js` (incluido el hábito difícil
+`bien_007`) como `habit_evidence_cleanup.integration.js` en el
+proyecto ficticio `demo-healthy-habit`. Ambos deben aprobar con
+Auth, Firestore, Functions y Storage Emulator, sin credenciales
+productivas ni imágenes de usuarios.
+
+**Para declarar lista la beta real falta evidencia externa al repositorio:**
+- Exportación o comprobación independiente de reglas **efectivamente
+  publicadas** en Firestore `default` y Storage, comparadas con
+  `firestore.beta.rules` y `storage.beta.rules`.
+- Confirmar App Check en Android físico para Functions y protección
+  correcta de UID e inscripción en la beta.
+- Comprobar el despliegue y la ejecución efectiva del Scheduler de
+  borrado, sin fotografías retenidas fuera del plazo establecido.
+- Validar en Android una imagen con coincidencia, otra no relacionada,
+  una foto corrupta, una operación repetida y la recuperación tras fallo.
+- Verificar que el usuario recibe una explicación clara del procesamiento
+  y retención de fotografías. El análisis local clasifica objetos y **no
+  certifica la realización del hábito**.
+
+**No confundir una prueba verde de reglas candidatas con una auditoría
+del proyecto Firebase real.** No activar las banderas de evidencia ni
+desplegar reglas desde el pipeline de emuladores.
