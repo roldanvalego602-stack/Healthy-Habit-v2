@@ -157,12 +157,15 @@ class MentalWordSearchPuzzle {
   final Map<String, List<int>> wordPaths;
 
   factory MentalWordSearchPuzzle.forDate(DateTime date) {
-    final random = _MentalDailyRandom(MentalDailyKey.seed(date, salt: 41973));
+    for (var generation = 0; generation < 16; generation++) {
+    final random = _MentalDailyRandom(
+      MentalDailyKey.seed(date, salt: 41973 + generation * 7919));
     final board = List.filled(side * side, '');
     final candidates = [..._dictionary];
     random.shuffle(candidates);
     final words = candidates.take(7).toList();
     final positions = <String, List<int>>{};
+    var possible = true;
     const directions = [
       [-1, -1], [-1, 0], [-1, 1],
       [0, -1], [0, 1],
@@ -196,9 +199,11 @@ class MentalWordSearchPuzzle {
         inserted = true;
       }
       if (!inserted) {
-        throw StateError('No se pudo construir la sopa de letras.');
+        possible = false;
+        break;
       }
     }
+    if (!possible) continue;
     const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
     for (var i = 0; i < board.length; i++) {
       if (board[i].isEmpty) {
@@ -212,6 +217,8 @@ class MentalWordSearchPuzzle {
       size: side,
       wordPaths: Map.unmodifiable(positions),
     );
+    }
+    throw StateError('No se pudo construir la sopa de letras.');
   }
 
   List<int> pathBetween(int first, int last) {
