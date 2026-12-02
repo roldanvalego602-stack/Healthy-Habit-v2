@@ -24,7 +24,8 @@ function normalized(value) {
 }
 function selectRelease(releases, service) {
   const suffixes = service === 'firestore'
-    ? ['/releases/cloud.firestore', '/releases/cloud.firestore/(default)']
+    ? ['/releases/cloud.firestore', '/releases/cloud.firestore/(default)',
+      '/releases/cloud.firestore/default']
     : ['/releases/firebase.storage/' + BUCKET];
   const matches = releases.filter((r) =>
     suffixes.some((ending) => r.name?.endsWith(ending)));
