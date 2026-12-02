@@ -471,19 +471,19 @@ class _HabitsScreenState extends State<HabitsScreen> {
                 subtitle: Text(item.conEvidencia
                     ? 'Foto privada pendiente · intento: ${item.attemptId}'
                     : 'Intento: ${item.attemptId}'),
-                trailing: Column(
+                trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    IconButton(
+                      tooltip: 'Descartar solo esta solicitud local',
+                      onPressed: _recuperando || saving
+                          ? null : () => _descartarBetaPendiente(item),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
                     TextButton(
                       onPressed: _recuperando || saving
                           ? null : () => _recuperarBetaPendiente(item),
                       child: const Text('Recuperar'),
-                    ),
-                    TextButton(
-                      onPressed: _recuperando || saving
-                          ? null : () => _descartarBetaPendiente(item),
-                      child: const Text('Descartar',
-                        style: TextStyle(fontSize: 11)),
                     ),
                   ],
                 ),
