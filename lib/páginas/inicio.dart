@@ -1585,9 +1585,11 @@ class _BetaInvitationDialogState extends State<_BetaInvitationDialog> {
       return;
     }
     setState(() { _sending = true; _error = null; });
+    var completed = false;
     try {
       await const BetaInvitationClient().inscribir(code);
       if (!mounted) return;
+      completed = true;
       Navigator.of(context).pop(true);
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
@@ -1601,7 +1603,7 @@ class _BetaInvitationDialogState extends State<_BetaInvitationDialog> {
       setState(() => _error =
           'No se pudo confirmar el acceso. Comprueba tu conexión.');
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted && !completed) setState(() => _sending = false);
     }
   }
 
