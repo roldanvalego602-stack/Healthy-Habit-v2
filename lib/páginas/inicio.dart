@@ -1656,3 +1656,4 @@ class _BetaInvitationDialogState extends State<_BetaInvitationDialog> {
       ],
     ),
   );
+}
