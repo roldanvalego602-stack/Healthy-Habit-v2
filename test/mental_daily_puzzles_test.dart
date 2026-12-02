@@ -5,6 +5,21 @@ import 'package:healthy_habit/páginas/mente/mental_puzzles.dart';
 import 'package:healthy_habit/páginas/mente/mental_progress_service.dart';
 
 void main() {
+  test('puzzles fijos coinciden con la política del servidor en 2026-12-01', () {
+    final sudoku = SudokuPuzzle.forDate(DateTime(2026, 12, 1));
+    expect(sudoku.givens.take(18).toList(),
+      [0, 1, 0, 0, 0, 6, 5, 0, 0, 0, 4, 0, 9, 2, 0, 3, 0, 0]);
+    expect(sudoku.solution.take(18).toList(),
+      [3, 1, 9, 4, 7, 6, 5, 2, 8, 6, 4, 5, 9, 2, 8, 3, 1, 7]);
+    final sopa = MentalWordSearchPuzzle.forDate(DateTime(2026, 12, 1));
+    expect(sopa.words, [
+      'LOGICA', 'IMAGINAR', 'LECTURA', 'RESPIRAR',
+      'ATENCION', 'CREATIVIDAD', 'PACIENCIA',
+    ]);
+    expect(sopa.wordPaths['CREATIVIDAD']!.first, 131);
+    expect(sopa.wordPaths['CREATIVIDAD']!.last, 11);
+  });
+
   test('sudoku cambia a diario y siempre respeta filas, columnas y cuadros',
       () {
     final seeds = <String>{};
