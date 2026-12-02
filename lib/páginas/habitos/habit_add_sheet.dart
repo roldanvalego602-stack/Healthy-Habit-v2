@@ -143,6 +143,11 @@ class _HabitAddSheetState extends State<HabitAddSheet> {
                     ],
                     if (difficult) ...[
                       const SizedBox(height: 8),
+                      _noticeLine(Icons.photo_camera_outlined,
+                          'Cada registro requiere una fotografía privada. '
+                          'El reconocimiento visual no prueba por sí solo '
+                          'que la actividad se haya realizado.'),
+                      const SizedBox(height: 6),
                       _noticeLine(Icons.warning_amber_rounded,
                           'Abandonarlo puede costar hasta 25 Habit Coins.'),
                     ],
