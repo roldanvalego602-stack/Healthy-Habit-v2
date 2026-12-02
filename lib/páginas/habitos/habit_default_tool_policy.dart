@@ -1,9 +1,18 @@
 import 'mental_habit_policy.dart';
+import 'catalogo.dart';
 
 /// Asignación estable de herramientas según el identificador oficial.
 /// No altera el objetivo ni el XP fijados por el catálogo del servidor.
 class HabitDefaultToolPolicy {
   const HabitDefaultToolPolicy._();
+
+  /// Regla de presentación. El backend repite la comprobación usando
+  /// su propio catálogo y el estado privado de la evidencia.
+  static bool requiresPhoto(String? habitId) {
+    if (habitId == null) return false;
+    final definition = findHabitById(habitId);
+    return definition?['difficulty'] == 'Difícil';
+  }
 
   static Map<String, dynamic> forId(String habitId) {
     if (MentalHabitPolicy.isMental(habitId)) {
