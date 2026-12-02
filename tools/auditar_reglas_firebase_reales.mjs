@@ -54,7 +54,8 @@ async function main() {
     const url = API + resource;
     const response = await fetch(url, {
       method: 'GET',
-      headers: {Authorization: 'Bearer ' + token},
+      headers: {Authorization: 'Bearer ' + token,
+        'X-Goog-User-Project': PROJECT},
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) {
@@ -73,14 +74,16 @@ async function main() {
       }
       let guidance = '';
       if (response.status === 403) {
-        guidance = reason === 'SERVICE_DISABLED' ||
-            reason === 'API_DISABLED'
-          ? 'Firebase Rules API deshabilitada en el proyecto consultado. '
-            + 'Solicita una revisión antes de habilitarla.'
-          : 'Comprueba que tu cuenta tenga acceso al proyecto fijo '
-            + PROJECT + ' y el rol roles/firebaserules.viewer; '
-            + 'también comprueba que Firebase Rules API esté habilitada. '
-            + 'El proyecto activo de gcloud no cambia el objetivo del script.';
+        guidance = reason === 'USER_PROJECT_DENIED'
+          ? 'Se requiere serviceusage.services.use en ' + PROJECT
+            + ' (roles/serviceusage.serviceUsageConsumer).'
+          : reason === 'SERVICE_DISABLED' || reason === 'API_DISABLED'
+          ? 'La API puede estar deshabilitada en el proyecto de cuota '
+            + 'al que Google atribuye la petición. Se especificó '
+            + PROJECT + ' mediante X-Goog-User-Project.'
+          : 'Comprueba los permisos firebaserules.releases.list y '
+            + 'firebaserules.rulesets.get en ' + PROJECT
+            + ' (roles/firebaserules.viewer).';
       } else if (response.status === 401) {
         guidance = 'La sesión de gcloud caducó o no fue aceptada.';
       }
