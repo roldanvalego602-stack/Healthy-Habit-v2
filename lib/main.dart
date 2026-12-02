@@ -17,6 +17,7 @@ import 'tema/healthy_visual_mode.dart';
 import 'tema/healthy_motion.dart';
 import 'tema/healthy_float.dart';
 import 'servicios/preferencias_app.dart';
+import 'servicios/healthy_voice_guide.dart';
 import 'servicios/healthy_reminders_service.dart';
 import 'servicios/healthy_public_profile_service.dart';
 import 'servicios/shop_demo_bootstrap.dart';
@@ -53,6 +54,7 @@ Future<void> main() async {
     await HealthyThemeController.instance.load();
     await HealthyVisualController.instance.load();
   await HealthyUfoVisibility.load();
+  await HealthyVoiceGuide.instance.load();
     runApp(const HealthyOfflineCompanionApp());
     return;
   }
@@ -68,6 +70,7 @@ Future<void> main() async {
   await HealthyThemeController.instance.load();
   await HealthyVisualController.instance.load();
   await HealthyUfoVisibility.load();
+  await HealthyVoiceGuide.instance.load();
 
   // Modo demo aislado: el arranque falla si los flags no coinciden.
   // Nunca se inicializa la app real cuando las compras demo están habilitadas.
