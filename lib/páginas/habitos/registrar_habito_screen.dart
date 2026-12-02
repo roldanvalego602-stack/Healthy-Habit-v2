@@ -3,6 +3,7 @@ import '../estadisticas/daily_streak_screen.dart';
 import '../estadisticas/daily_streak_reward_dialog.dart';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -590,7 +591,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           if (coins > 0) 'coins_gain',
         ], eventId: response['operationId']?.toString()));
         // Registro oficial confirmado: cancelar avisos obsoletos.
-        await HealthyRemindersService.instance.refreshForCurrentUser();
+        unawaited(HealthyRemindersService.instance.refreshForCurrentUser()
+          .catchError((Object error) {
+        debugPrint('Recordatorios no actualizados: $error');
+      }));
         if (!mounted) return;
         Navigator.pop(context, true);
         return;
@@ -825,7 +829,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
         if (resultado.nuevaRacha > resultado.rachaAnterior) 'streak_reward',
       ]));
       // Registro habitual confirmado en Firestore: reconstruir la agenda.
-      await HealthyRemindersService.instance.refreshForCurrentUser();
+      unawaited(HealthyRemindersService.instance.refreshForCurrentUser()
+          .catchError((Object error) {
+        debugPrint('Recordatorios no actualizados: $error');
+      }));
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
@@ -841,15 +848,27 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               item.habitId == habitoRef.id &&
               item.attemptId == attemptRef.id);
           if (mounted && held) {
+            final rejected = e is FirebaseFunctionsException &&
+                (e.code == 'failed-precondition' ||
+                 e.code == 'invalid-argument' ||
+                 e.code == 'already-exists' ||
+                 e.code == 'permission-denied');
+            final reason = e is FirebaseFunctionsException
+                ? (e.message ?? e.code) : '';
             setState(() {
-              _error = 'Registro conservado solo como solicitud pendiente. '
-                  'No se ha confirmado el hábito ni se acreditaron XP '
-                  'o Habit Coins. Cuando vuelvas a tener conexión, '
-                  'abre Hábitos y pulsa Recuperar. Si adjuntaste una foto, '
-                  'podrías tener que seleccionarla nuevamente.';
+              _error = rejected
+                  ? 'Firebase rechazó este registro: $reason '
+                    'No se concedieron nuevas recompensas. '
+                    'La solicitud local sigue guardada para revisar su '
+                    'estado o descartarla en Hábitos si ya no corresponde.'
+                  : 'No se pudo confirmar el registro. La solicitud quedó '
+                    'guardada con su identificador original. Revisa la '
+                    'conexión y recupérala desde Hábitos, sin repetirla.';
             });
-            _mostrarMensaje('Solicitud local sin confirmar. '
-                'Recupérala en Hábitos cuando tengas conexión.');
+            _mostrarMensaje(rejected
+                ? 'Registro rechazado: $reason'
+                : 'No se confirmó el registro. Comprueba la conexión '
+                  'y recupera la solicitud original desde Hábitos.');
             return;
           }
         } catch (_) {
