@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import '../../servicios/beta_habit_gateway.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import '../../servicios/official_habit_emulator_service.dart';
@@ -24,11 +26,23 @@ class _DailyStreakScreenState extends State<DailyStreakScreen> {
   int _number(dynamic value) => value is num ? value.toInt() : 0;
 
   Future<void> _claim(String day) async {
-    if (_claiming != null || !OfficialHabitEmulatorService.enabled) return;
+    if (_claiming != null ||
+        (!OfficialHabitEmulatorService.enabled && !BetaHabitGateway.enabled)) {
+      return;
+    }
     setState(() => _claiming = day);
     try {
-      const service = OfficialHabitEmulatorService();
-      final result = await service.claimDailyStreakReward(day: day);
+      final Map<String, dynamic> result;
+      if (BetaHabitGateway.enabled) {
+        final response = await FirebaseFunctions.instanceFor(
+          app: Firebase.app(), region: 'us-central1',
+        ).httpsCallable('claimDailyStreakRewardBeta')
+            .call<Map<String, dynamic>>({'day': day});
+        result = response.data;
+      } else {
+        result = await const OfficialHabitEmulatorService()
+            .claimDailyStreakReward(day: day);
+      }
       if (!mounted) return;
       final amount = _number(result['coinsAwarded']);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
