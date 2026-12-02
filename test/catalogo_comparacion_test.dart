@@ -25,6 +25,27 @@ void main() {
     expect(find.text('Sin dato'), findsWidgets);
   });
 
+  testWidgets('filtro de diferencias permite alternar campos sin perder fichas',
+      (tester) async {
+    final avena = alimentosCatalogo.firstWhere((i) => i.id == 'avena');
+    final manzana = alimentosCatalogo.firstWhere((i) => i.id == 'manzana');
+    await tester.pumpWidget(MaterialApp(home: Scaffold(
+      body: CatalogoComparacion(
+        items: [avena, manzana],
+        onAbrir: (_) {},
+        onQuitar: (_) {},
+        onLimpiar: () {},
+      ),
+    )));
+    expect(find.byKey(
+        const ValueKey('comparacion-solo-diferencias')), findsOneWidget);
+    await tester.tap(find.byKey(
+        const ValueKey('comparacion-solo-diferencias')));
+    await tester.pump();
+    expect(find.text('Comparar elementos'), findsOneWidget);
+    expect(find.text('Ver ficha'), findsNWidgets(2));
+  });
+
   testWidgets('las acciones de comparación notifican la ficha elegida',
       (tester) async {
     final sentadillas = ejerciciosCatalogo.firstWhere(
