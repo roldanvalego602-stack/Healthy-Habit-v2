@@ -12,6 +12,7 @@ import '../tema/cosmos_theme_sync.dart';
 import '../tema/cosmos_theme.dart';
 import '../tema/healthy_magic_guide.dart';
 import '../guia/guide_target.dart';
+import '../guia/guide_screen_routes.dart';
 import '../servicios/healthy_retro_sound_service.dart';
 import '../servicios/healthy_voice_guide.dart';
 import '../tema/healthy_coin.dart';
@@ -759,7 +760,18 @@ class _HomeContent extends StatelessWidget {
 
     return HomeSectionPreferences(
       userId: userRef.id,
-      builder: (context, visible, configure) => SingleChildScrollView(
+      builder: (context, visible, configure) {
+        HealthyGuideScreenRoutes.updateHome(
+          visible: visible,
+          level: level,
+          xp: xp,
+          coins: coins,
+          streak: streak,
+          completed: completed,
+          total: total,
+          hasMission: mission != null,
+        );
+        return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
@@ -893,7 +905,9 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 16),
 
           // ESTADÍSTICAS RÁPIDAS
-          if (visible.contains('stats')) Row(
+          if (visible.contains('stats')) KeyedSubtree(
+            key: HealthyGuideTargets.homeStats,
+            child: Row(
             children: [
               Expanded(
                 child: InkWell(
@@ -923,6 +937,7 @@ class _HomeContent extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
 
           const SizedBox(height: 14),
@@ -983,7 +998,9 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 24),
 
           // MISIÓN DEL DÍA
-          if (visible.contains('mission')) Row(
+          if (visible.contains('mission')) KeyedSubtree(
+            key: HealthyGuideTargets.homeMission,
+            child: Row(
             children: [
               Expanded(
                 child: Text(
@@ -997,6 +1014,7 @@ class _HomeContent extends StatelessWidget {
               ),
               TextButton(onPressed: onHabits, child: const Text('Ver hábitos')),
             ],
+          ),
           ),
 
           const SizedBox(height: 10),
@@ -1012,7 +1030,8 @@ class _HomeContent extends StatelessWidget {
           if (visible.contains('mascot')) _mascot(context),
         ],
       ),
-    ),
+    );
+      },
     );
   }
 
