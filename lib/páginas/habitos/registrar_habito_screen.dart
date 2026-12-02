@@ -101,8 +101,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   bool get _fotoLista =>
       _bytesImagen != null && _analisisFotoRealizado &&
       _servicioFotoDisponible;
+  bool _registroRechazadoHoy = false;
   bool get _puedeGuardar =>
       !_guardando && !_cargando && !_metaCompletada &&
+      !_registroRechazadoHoy &&
       (!_fotoObligatoria || _fotoLista) &&
       _interactionComplete && (!_mentalHabit ||
           (_mentalReady && !_mentalRegisteredToday));
@@ -856,6 +858,11 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
             final reason = e is FirebaseFunctionsException
                 ? (e.message ?? e.code) : '';
             setState(() {
+              if (e is FirebaseFunctionsException &&
+                  e.code == 'failed-precondition' &&
+                  reason.contains('Ya registraste este hábito hoy')) {
+                _registroRechazadoHoy = true;
+              }
               _error = rejected
                   ? 'Firebase rechazó este registro: $reason '
                     'No se concedieron nuevas recompensas. '
