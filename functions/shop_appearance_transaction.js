@@ -15,6 +15,8 @@ const SHOP_SLOTS = Object.freeze({
   "ufo_lava": "ufo_skin",
   "ufo_primitive": "ufo_skin",
   "ufo_carrot": "ufo_skin",
+  "ufo_avocado": "ufo_skin",
+  "ufo_sport": "ufo_skin",
   "avatar_frame": "perfil_marco",
   "banner": "perfil_banner",
   "achievement_display": "perfil_expositor",
