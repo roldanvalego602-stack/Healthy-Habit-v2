@@ -624,7 +624,9 @@ class _StoreScreenState extends State<StoreScreen> {
                               for (final item in items)
                                 SizedBox(
                                   width: width,
-                                  child: _catalogTile(item, state),
+                                  child: constraints.maxWidth > 1100
+                                      ? _offerCard(item, state)
+                                      : _catalogTile(item, state),
                                 ),
                             ],
                           );
