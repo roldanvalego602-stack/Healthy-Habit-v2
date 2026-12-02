@@ -15,7 +15,10 @@ class ShopDailyRotation {
   static const int fixedSlots = 9; // 45 %
   static const int rotatingSlots = 7; // 35 %
   static const int specialSlots = 4; // 20 %
-  static const int discountPercent = 20;
+  static const int discountPercent = 20; // Compatibilidad legado
+  static const discountLadder = <int>[10, 15, 20, 30];
+  static const fourOffersEnabled = bool.fromEnvironment(
+    'HH_SHOP_FOUR_OFFERS_CLIENT', defaultValue: false);
   // Activar solo después del despliegue y verificación del mismo contrato
   // de promociones en Firebase Functions.
   static const bool threeOffersEnabled = bool.fromEnvironment(
@@ -97,7 +100,8 @@ class ShopDailyRotation {
       ...specials,
     ];
     final offers = [...regular, ...specials]
-        .take(threeOffersEnabled ? 3 : 1).map((item) => item.id).toList(growable: false);
+        .take(fourOffersEnabled ? 4 : threeOffersEnabled ? 3 : 1)
+        .map((item) => item.id).toList(growable: false);
     final offer = offers.isEmpty ? null : offers.first;
     return ShopDailyRotation._(
       day,
@@ -112,8 +116,14 @@ class ShopDailyRotation {
 
   bool contains(String id) => itemIds.contains(id);
   bool isOffer(String id) => offerIds.contains(id);
+  int discountFor(String id) {
+    final index = offerIds.indexOf(id);
+    if (index < 0) return 0;
+    return fourOffersEnabled ? discountLadder[index] : discountPercent;
+  }
   int priceFor(ShopItem item, {required bool authoritative}) {
-    if (!authoritative || !isOffer(item.id)) return item.price;
-    return (item.price * (100 - discountPercent)) ~/ 100;
+    final percent = authoritative ? discountFor(item.id) : 0;
+    if (percent == 0) return item.price;
+    return (item.price * (100 - percent)) ~/ 100;
   }
 }
