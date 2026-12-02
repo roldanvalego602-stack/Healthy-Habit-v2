@@ -171,7 +171,17 @@ class _CatalogoScreenState extends State<CatalogoScreen>
         if (marcado) {
           _comparar.remove(item.id);
         } else if (_comparar.length < 3) {
-          _comparar.add(item.id);
+          final selected = _actuales.where(
+            (candidate) => _comparar.contains(candidate.id));
+          if (selected.isNotEmpty &&
+              selected.first.categoria != item.categoria) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text(
+                'Solo se comparan elementos de la misma categoría.')),
+            );
+          } else {
+            _comparar.add(item.id);
+          }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('Puedes comparar hasta tres elementos.'),
