@@ -2,7 +2,10 @@
 // Auditoría de SOLO LECTURA de las reglas desplegadas de Firebase.
 // Requiere gcloud autenticado con permiso para consultar Firebase Rules.
 // No crea reglas, no despliega, no modifica el proyecto ni lee fotografías.
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -22,6 +25,39 @@ function normalized(value) {
   // Solo tolerar salto final y CRLF: no ocultar modificaciones en permisos.
   return value.replace(/\r\n/g, '\n').replace(/\n+$/, '');
 }
+// --diff es optativo: compara localmente los textos, sin cambiar reglas.
+function showDiff(service, active, candidate) {
+  const temp = mkdtempSync(join(tmpdir(), 'healthy-rules-audit-'));
+  try {
+    const a = join(temp, service + '-publicadas.rules');
+    const b = join(temp, service + '-candidatas.rules');
+    writeFileSync(a, active + '\n', {mode: 0o600});
+    writeFileSync(b, candidate + '\n', {mode: 0o600});
+    const result = spawnSync('git', [
+      '--no-pager', 'diff', '--no-index', '--no-ext-diff',
+      '--no-color', '--unified=3', '--', a, b,
+    ], {encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
+      timeout: 15000, env: {...process.env, GIT_CONFIG_NOSYSTEM: '1'}});
+    if (result.error || ![0, 1].includes(result.status)) {
+      throw Error('No pudo ejecutarse git diff localmente.');
+    }
+    const lines = (result.stdout ?? '').split('\n');
+    const limit = 100;
+    console.log('Diferencias locales de ' + service + ' (publicadas -> candidatas):');
+    for (const line of lines.slice(0, limit)) {
+      // Evitar exponer rutas temporales; git muestra a/ y b/ en cabecera.
+      if (/^(diff --git|--- |\+\+\+ )/.test(line)) continue;
+      console.log(line);
+    }
+    if (lines.length > limit) {
+      console.log('... Diferencia truncada a ' + limit +
+        ' líneas. No copiar reglas sin revisar su contenido.');
+    }
+  } finally {
+    rmSync(temp, {recursive: true, force: true});
+  }
+}
+
 function selectRelease(releases, service) {
   const suffixes = service === 'firestore'
     ? ['/releases/cloud.firestore', '/releases/cloud.firestore/(default)',
@@ -56,9 +92,11 @@ function selectRelease(releases, service) {
   return matches[0];
 }
 async function main() {
-  if (process.argv.length !== 2) {
-    throw Error('No se aceptan argumentos ni cambios de proyecto. ' +
-      'Ejecutar desde la raíz: node tools/auditar_reglas_firebase_reales.mjs');
+  const diffRequested = process.argv.length === 3 &&
+    process.argv[2] === '--diff';
+  if (process.argv.length !== 2 && !diffRequested) {
+    throw Error('Solo se admite --diff para imprimir diferencias locales. ' +
+      'No se aceptan cambios de proyecto ni despliegues.');
   }
   const token = execFileSync('gcloud', ['auth', 'print-access-token'],
     {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
@@ -136,6 +174,7 @@ async function main() {
     console.log('  release: ' + release.name);
     console.log('  SHA-256 publicado: ' + digest(active));
     console.log('  SHA-256 candidato: ' + digest(candidate));
+    if (!matches && diffRequested) showDiff(service, active, candidate);
     if (matches) verified++;
   }
   if (verified !== 2) {
