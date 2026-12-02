@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_magic_guide.dart';
 import 'mental_progress_service.dart';
 import 'mental_puzzles.dart';
 import 'mental_sudoku_screen.dart';
@@ -15,21 +16,38 @@ class MentalTrainingScreen extends StatefulWidget {
   State<MentalTrainingScreen> createState() => _MentalTrainingScreenState();
 }
 
-class _MentalTrainingScreenState extends State<MentalTrainingScreen> {
+class _MentalTrainingScreenState extends State<MentalTrainingScreen>
+    with WidgetsBindingObserver {
   final _service = const MentalProgressService();
-  late final DateTime _day;
+  late DateTime _day;
   MentalDailyProgress? _progress;
 
   @override
   void initState() {
     super.initState();
     _day = DateTime.now();
+    WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
   Future<void> _load() async {
-    final progress = await _service.progress(_day);
-    if (mounted) setState(() => _progress = progress);
+    final today = DateTime.now();
+    final progress = await _service.progress(today);
+    if (mounted) setState(() {
+      _day = today;
+      _progress = progress;
+    });
   }
 
   Future<void> _open(Widget page) async {
@@ -110,7 +128,14 @@ class _MentalTrainingScreenState extends State<MentalTrainingScreen> {
     final progress = _progress;
     return Scaffold(
       backgroundColor: HealthyAdaptive.background,
-      appBar: AppBar(title: const Text('Entrena tu mente')),
+      appBar: AppBar(
+        title: const Text('Entrena tu mente'),
+        actions: [IconButton(
+          tooltip: 'Guía accesible de destreza mental',
+          onPressed: () => HealthyMagicGuide.open(context, 'mente'),
+          icon: const Icon(Icons.help_outline_rounded),
+        )],
+      ),
       body: progress == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
