@@ -64,7 +64,9 @@ class BetaHabitGateway {
       // mientras el teléfono conserva un token previo. Reintentar una vez
       // con el MISMO operationId, nunca generar otra transacción.
       if (error.code != 'permission-denied' ||
-          FirebaseAuth.instance.currentUser?.uid != originalUser) rethrow;
+          FirebaseAuth.instance.currentUser?.uid != originalUser) {
+        rethrow;
+      }
       await FirebaseAuth.instance.currentUser!.getIdToken(true);
       result = await callable.call<Map<String, dynamic>>(payload);
     }
