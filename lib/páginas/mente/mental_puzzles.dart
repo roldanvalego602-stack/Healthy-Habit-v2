@@ -66,16 +66,21 @@ class SudokuPuzzle {
   factory SudokuPuzzle.forDate(DateTime date) {
     final random = _MentalDailyRandom(MentalDailyKey.seed(date, salt: 27381));
     List<int> order() {
-      final bands = [0, 1, 2]..shuffle(random.shuffle);
-      return [
-        for (final band in bands)
-          ...([0, 1, 2]..shuffle(random.shuffle)).map((i) => band * 3 + i),
-      ];
+      final bands = [0, 1, 2];
+      random.shuffle(bands);
+      final result = <int>[];
+      for (final band in bands) {
+        final positions = [0, 1, 2];
+        random.shuffle(positions);
+        result.addAll(positions.map((i) => band * 3 + i));
+      }
+      return result;
     }
 
     final rows = order();
     final columns = order();
-    final digits = [1, 2, 3, 4, 5, 6, 7, 8, 9]..shuffle(random.shuffle);
+    final digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    random.shuffle(digits);
     int digit(String raw) {
       final original = int.parse(raw);
       return original == 0 ? 0 : digits[original - 1];
@@ -154,7 +159,8 @@ class MentalWordSearchPuzzle {
   factory MentalWordSearchPuzzle.forDate(DateTime date) {
     final random = _MentalDailyRandom(MentalDailyKey.seed(date, salt: 41973));
     final board = List.filled(side * side, '');
-    final candidates = [..._dictionary]..shuffle(random.shuffle);
+    final candidates = [..._dictionary];
+    random.shuffle(candidates);
     final words = candidates.take(7).toList();
     final positions = <String, List<int>>{};
     const directions = [
