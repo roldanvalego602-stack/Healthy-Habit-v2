@@ -14,6 +14,8 @@ class HealthyLocalVisionPanel extends StatefulWidget {
     required this.image,
     this.saving = false,
     this.analyzeOnSelection = false,
+    this.requiredForRegistration = false,
+    this.onAnalysisFinished,
     this.habitTitle = '',
     this.category = '',
     this.initialProfile,
@@ -22,6 +24,8 @@ class HealthyLocalVisionPanel extends StatefulWidget {
   final Uint8List image;
   final bool saving;
   final bool analyzeOnSelection;
+  final bool requiredForRegistration;
+  final ValueChanged<bool>? onAnalysisFinished;
   final String habitTitle;
   final String category;
   final String? initialProfile;
@@ -77,6 +81,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       _error = null;
       _labels = null;
       _specializedLabels = null;
+      widget.onAnalysisFinished?.call(false);
       _showDetails = false;
       _showTechnicalLabels = false;
       _showSpecializedLabels = false;
@@ -134,6 +139,7 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       return;
     }
     final current = ++_request;
+    widget.onAnalysisFinished?.call(false);
     setState(() {
       _busy = true;
       _error = null;
@@ -156,6 +162,9 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       if (!mounted || current != _request) return;
       if (!mounted || current != _request) return;
       setState(() => _labels = result);
+      // Notifica únicamente que el detector consiguió etiquetas.
+      // No certifica la actividad ni la identidad del usuario.
+      widget.onAnalysisFinished?.call(result.isNotEmpty);
     } catch (error) {
       if (!mounted || current != _request) return;
       debugPrint('ML Kit image labeling failed: $error');
@@ -347,8 +356,11 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
               HealthyLocalImageRecognition.supported)
             const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text('La fotografía está lista. Pulsa Analizar cuando '
-                'quieras; puedes registrar el hábito sin analizarla.'),
+              child: Text(widget.requiredForRegistration
+                  ? 'Este hábito requiere ejecutar el reconocimiento '
+                    'de la fotografía antes de registrar.'
+                  : 'La fotografía está lista. Pulsa Analizar cuando '
+                    'quieras; puedes registrar el hábito sin analizarla.'),
             ),
           if (!HealthyLocalImageRecognition.supported)
             const Padding(
