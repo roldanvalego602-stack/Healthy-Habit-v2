@@ -25,6 +25,43 @@ void main() {
     expect(HealthyGuideScreenRoutes.forSection('inexistente'), isEmpty);
   });
 
+  test('Inicio adaptativo describe solo bloques visibles y sus datos', () {
+    HealthyGuideScreenRoutes.updateHome(
+      visible: {'coins', 'mission', 'stats'},
+      level: 7,
+      xp: 1250,
+      coins: 180,
+      streak: 4,
+      completed: 2,
+      total: 3,
+      hasMission: true,
+    );
+    final first = HealthyGuideScreenRoutes.forSection('inicio');
+    expect(first.any((step) => step.title == 'Habit Coins' &&
+        step.description.contains('180')), isTrue);
+    expect(first.any((step) => step.title == 'Nivel y experiencia'), isFalse);
+    expect(first.any((step) => step.title == 'Estadísticas rápidas' &&
+        step.description.contains('4 días')), isTrue);
+    expect(first.any((step) => step.title == 'Tu misión del día'), isTrue);
+
+    HealthyGuideScreenRoutes.updateHome(
+      visible: {'level', 'ranking'},
+      level: 8,
+      xp: 2000,
+      coins: 100,
+      streak: 0,
+      completed: 0,
+      total: 1,
+      hasMission: false,
+    );
+    final updated = HealthyGuideScreenRoutes.forSection('inicio');
+    expect(updated.any((step) => step.title == 'Habit Coins'), isFalse);
+    expect(updated.any((step) => step.title == 'Nivel y experiencia' &&
+        step.description.contains('nivel 8')), isTrue);
+    expect(updated.any((step) => step.title == 'Ranking'), isTrue);
+    expect(updated.any((step) => step.title == 'Tu misión del día'), isFalse);
+  });
+
   test('no se capturan datos privados ni elementos de compra', () {
     final profile = HealthyGuideScreenRoutes.forSection('perfil');
     expect(profile.every((step) => !step.extract), isTrue);
