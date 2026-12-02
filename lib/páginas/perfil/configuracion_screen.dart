@@ -943,6 +943,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
             ),
+            _action(
+              'Ver animación de Mr. Healthy',
+              () => showDialog<void>(
+                context: context,
+                builder: (dialogContext) {
+                  final reduceMotion =
+                      MediaQuery.disableAnimationsOf(dialogContext) ||
+                      HealthyVisualController.instance.isLite;
+                  return AlertDialog(
+                    title: const Text('Mr. Healthy curioso'),
+                    content: Semantics(
+                      image: true,
+                      label: reduceMotion
+                          ? 'Mr. Healthy, ilustración estática'
+                          : 'Animación de Mr. Healthy curioso',
+                      child: SizedBox(
+                        width: 320,
+                        height: 184,
+                        child: reduceMotion
+                            ? Image.asset(
+                                'assets/logo/MrHealty.png',
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                              )
+                            : Image.asset(
+                                'Mr. Healthy curioso.gif',
+                                key: const ValueKey('ajustes-mr-healthy-curioso'),
+                                cacheWidth: 640,
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.low,
+                                excludeFromSemantics: true,
+                                errorBuilder: (_, __, ___) => Image.asset(
+                                  'assets/logo/MrHealty.png',
+                                  fit: BoxFit.contain,
+                                  excludeFromSemantics: true,
+                                ),
+                              ),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: const Text('Cerrar'),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              subtitle: 'Reproduce la nueva animación; respeta el movimiento reducido.',
+            ),
             _toggle('sonidosApp', 'Sonidos de la app'),
             _action(
               'Escuchar sonidos originales',
