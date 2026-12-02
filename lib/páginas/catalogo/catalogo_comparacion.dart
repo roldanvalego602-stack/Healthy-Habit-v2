@@ -144,10 +144,13 @@ class _CatalogoComparacionState extends State<CatalogoComparacion> {
                           child: Column(
                             children: [
                               Expanded(
-                                child: ListView(
-                                  padding: const EdgeInsets.fromLTRB(
-                                      12, 12, 12, 4),
-                                  children: [
+                                child: SingleChildScrollView(
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        12, 12, 12, 4),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
                                     CatalogoMedia(item: item, altura: 110),
                                     const SizedBox(height: 10),
                                     Text(item.titulo,
@@ -180,7 +183,9 @@ class _CatalogoComparacionState extends State<CatalogoComparacion> {
                                       ),
                                       const SizedBox(height: 9),
                                     ],
-                                  ],
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                               const Divider(height: 1),
