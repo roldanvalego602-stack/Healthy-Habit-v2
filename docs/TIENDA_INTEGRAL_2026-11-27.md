@@ -75,3 +75,28 @@ Si se dispone del laboratorio Firebase Emulator de la app, correr las pruebas de
 - **Animaciones y accesibilidad en Android físico:** pendientes de certificación visual.
 
 **No habilitar monetización real, pagos en MXN ni prometer recompensas de hábitos hasta completar la auditoría de economía y evidencias.**
+
+
+## Promociones múltiples seguras — diciembre 2026
+
+La selección diaria mantiene 20 artículos (9 fijos, 7 rotativos, 4
+especiales), con fecha comercial UTC−06:00 y cálculo definitivo en
+`functions/shop_daily_rotation.js`.
+
+Se prepararon **tres ofertas diarias del 20 %**, visibles al inicio de
+Tienda. Por seguridad, siguen en modo de **una sola oferta** hasta
+coordinar explícitamente dos banderas:
+
+- Backend: `HH_SHOP_THREE_OFFERS_ENABLED=true`, únicamente tras desplegar
+  y verificar la versión nueva de Functions.
+- APK: `--dart-define=HH_SHOP_THREE_OFFERS_CLIENT=true`, únicamente
+  después de comprobar que el backend devuelve los tres precios correctos.
+
+No activar solo el cliente: mostraría un descuento que el servidor
+antiguo podría no reconocer. No escribir precios en Flutter, ni conceder
+monedas o inventario desde el cliente. La beta real aún depende de
+la autorización efectiva del usuario, App Check y el despliegue auditado.
+
+Pruebas relevantes:
+`node --test functions/tests/shop_daily_rotation.test.js`
+y `flutter test test/tienda/shop_daily_rotation_test.dart`.
