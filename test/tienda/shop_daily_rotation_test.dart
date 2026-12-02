@@ -18,8 +18,9 @@ void main() {
     expect(current.itemIds.every((id) =>
       isShopItemVisible(id) && shopItemById(id)!.price > 0), isTrue);
     expect(current.offerId, isNotNull);
-    expect(current.offerIds.length, 3);
-    expect(current.offerIds.toSet().length, 3);
+    expect(current.offerIds.length,
+        ShopDailyRotation.threeOffersEnabled ? 3 : 1);
+    expect(current.offerIds.toSet().length, current.offerIds.length);
   });
 
   test('fecha de corte UTC−06:00 y cotización limitada a backend', () {
