@@ -10,9 +10,114 @@ class HealthyGuideScreenRoutes {
 
   static const supported = <String>{'inicio', 'tienda', 'catalogo', 'perfil'};
 
+  // Instantánea del Inicio real: se actualiza cuando cambian las tarjetas
+  // elegidas por el usuario o sus datos de progreso. No es persistente.
+  static List<HealthySpotlightStep>? _visibleHomeSteps;
+
+  static void updateHome({
+    required Set<String> visible,
+    required int level,
+    required int xp,
+    required int coins,
+    required int streak,
+    required int completed,
+    required int total,
+    required bool hasMission,
+  }) {
+    const details = <String, (String, String, IconData)>{
+      'level_path': ('Camino de niveles',
+          'Abre el recorrido de niveles y revisa tus próximas metas.',
+          Icons.route_rounded),
+      'progress': ('Estadísticas y progreso',
+          'Abre las gráficas e historial de actividades registradas.',
+          Icons.insights_rounded),
+      'ranking': ('Ranking',
+          'Consulta posiciones públicas de la comunidad. '
+          'No se conceden premios simplemente por aparecer.',
+          Icons.leaderboard_rounded),
+      'shortcuts': ('Accesos rápidos',
+          'Desde aquí puedes entrar a hábitos, estadísticas y logros.',
+          Icons.dashboard_customize_rounded),
+      'achievements': ('Próximo logro',
+          'Consulta tus logros y los requisitos que faltan para desbloquearlos.',
+          Icons.emoji_events_outlined),
+      'mascot': ('Mr. Healthy y asistente',
+          'El acceso a Mr. Healthy permite pedir orientación sobre la app. '
+          'Las tarjetas pueden ocultarse desde Personalizar Inicio.',
+          Icons.smart_toy_outlined),
+    };
+    _visibleHomeSteps = <HealthySpotlightStep>[
+      HealthySpotlightStep(
+        title: 'Tu Inicio personalizado',
+        description: 'Este Inicio se adapta a las tarjetas que elegiste. '
+            'Puedes mostrarlas u ocultarlas mediante Personalizar Inicio. '
+            'El guía solo explicará las secciones habilitadas.',
+        icon: Icons.home_rounded,
+        targetKey: HealthyGuideTargets.homeHeader,
+      ),
+      if (visible.contains('coins'))
+        HealthySpotlightStep(
+          title: 'Habit Coins',
+          description: 'Tu saldo actual es de $coins Habit Coins. '
+              'Toca el saldo para abrir la Tienda. '
+              'Estas monedas no equivalen a dinero real.',
+          icon: Icons.toll_rounded,
+          targetKey: HealthyGuideTargets.homeCoins,
+        ),
+      if (visible.contains('level'))
+        HealthySpotlightStep(
+          title: 'Nivel y experiencia',
+          description: 'Estás en el nivel $level, con $xp puntos '
+              'de experiencia acumulados. Esta tarjeta indica '
+              'tu avance hacia el siguiente nivel.',
+          icon: Icons.insights_rounded,
+          targetKey: HealthyGuideTargets.homeLevel,
+        ),
+      if (visible.contains('stats'))
+        HealthySpotlightStep(
+          title: 'Estadísticas rápidas',
+          description: 'Racha actual: $streak días. '
+              'Hábitos completados: $completed de $total. '
+              'Toca la racha para consultar su historial.',
+          icon: Icons.local_fire_department_rounded,
+          targetKey: HealthyGuideTargets.homeStats,
+        ),
+      if (visible.contains('mission'))
+        HealthySpotlightStep(
+          title: 'Tu misión del día',
+          description: hasMission
+              ? 'Hay una actividad activa seleccionada como misión. '
+                'Ábrela para consultar su progreso y registrarla.'
+              : 'Aún no hay una misión activa. Puedes elegir un hábito '
+                'desde la sección Hábitos.',
+          icon: Icons.flag_rounded,
+          targetKey: HealthyGuideTargets.homeMission,
+        ),
+      for (final entry in details.entries)
+        if (visible.contains(entry.key))
+          HealthySpotlightStep(
+            title: entry.value.$1,
+            description: entry.value.$2,
+            icon: entry.value.$3,
+            targetKey: null,
+          ),
+      HealthySpotlightStep(
+        title: 'Explora otras secciones',
+        description: 'Usa la barra inferior para visitar Hábitos, Tienda, '
+            'Catálogo o Perfil. También puedes abrir el chatbot de '
+            'Mr. Healthy desde su acceso rápido.',
+        icon: Icons.touch_app_rounded,
+        targetKey: HealthyGuideTargets.mainNavigation,
+      ),
+    ];
+  }
+
+
+
   static List<HealthySpotlightStep> forSection(String section) {
     switch (section) {
       case 'inicio':
+        if (_visibleHomeSteps != null) return _visibleHomeSteps!;
         return [
           HealthySpotlightStep(
             title: 'Tu punto de partida',
