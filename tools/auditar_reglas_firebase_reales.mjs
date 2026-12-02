@@ -58,8 +58,36 @@ async function main() {
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) {
+      // Mostrar únicamente el código estructurado del error: la respuesta
+      // remota puede contener detalles sensibles de la infraestructura.
+      let reason = '';
+      try {
+        const detail = await response.json();
+        const candidates = detail?.error?.details;
+        const entry = Array.isArray(candidates)
+          ? candidates.find((item) => typeof item?.reason === 'string')
+          : null;
+        reason = entry?.reason ?? detail?.error?.status ?? '';
+      } catch (_) {
+        // El cuerpo puede ser HTML o estar vacío.
+      }
+      let guidance = '';
+      if (response.status === 403) {
+        guidance = reason === 'SERVICE_DISABLED' ||
+            reason === 'API_DISABLED'
+          ? 'Firebase Rules API deshabilitada en el proyecto consultado. '
+            + 'Solicita una revisión antes de habilitarla.'
+          : 'Comprueba que tu cuenta tenga acceso al proyecto fijo '
+            + PROJECT + ' y el rol roles/firebaserules.viewer; '
+            + 'también comprueba que Firebase Rules API esté habilitada. '
+            + 'El proyecto activo de gcloud no cambia el objetivo del script.';
+      } else if (response.status === 401) {
+        guidance = 'La sesión de gcloud caducó o no fue aceptada.';
+      }
       throw Error('Firebase Rules API respondió HTTP ' + response.status +
-        ' al consultar ' + resource.split('?')[0]);
+        (reason ? ' (' + String(reason).slice(0, 60) + ')' : '') +
+        ' al consultar ' + resource.split('?')[0] +
+        (guidance ? '. ' + guidance : ''));
     }
     return response.json();
   }
