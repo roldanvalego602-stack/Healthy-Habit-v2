@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// Auditoría de SOLO LECTURA de las reglas desplegadas de Firebase.
+// Requiere gcloud autenticado con permiso para consultar Firebase Rules.
+// No crea reglas, no despliega, no modifica el proyecto ni lee fotografías.
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+
+const PROJECT = 'cloud-firestore-d8c61';
+const BUCKET = PROJECT + '.firebasestorage.app';
+const API = 'https://firebaserules.googleapis.com/v1/';
+const expected = {
+  firestore: readFileSync(resolve('firestore.beta.rules'), 'utf8'),
+  storage: readFileSync(resolve('storage.beta.rules'), 'utf8'),
+};
+
+function digest(value) {
+  return createHash('sha256').update(value).digest('hex');
+}
+function normalized(value) {
+  // Solo tolerar salto final y CRLF: no ocultar modificaciones en permisos.
+  return value.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+}
+function selectRelease(releases, service) {
+  const suffixes = service === 'firestore'
+    ? ['/releases/cloud.firestore', '/releases/cloud.firestore/(default)']
+    : ['/releases/firebase.storage/' + BUCKET];
+  const matches = releases.filter((r) =>
+    suffixes.some((ending) => r.name?.endsWith(ending)));
+  if (matches.length !== 1) {
+    throw Error('Se esperaban exactamente una versión activa de ' +
+      service + '; se encontraron ' + matches.length +
+      '. Verificar selección de base/bucket.');
+  }
+  const name = matches[0].rulesetName;
+  if (typeof name !== 'string' ||
+      !new RegExp('^projects/' + PROJECT + '/rulesets/[A-Za-z0-9_-]+$')
+        .test(name)) {
+    throw Error('Identificador de ruleset inesperado en ' + service);
+  }
+  return matches[0];
+}
+async function main() {
+  if (process.argv.length !== 2) {
+    throw Error('No se aceptan argumentos ni cambios de proyecto. ' +
+      'Ejecutar desde la raíz: node tools/auditar_reglas_firebase_reales.mjs');
+  }
+  const token = execFileSync('gcloud', ['auth', 'print-access-token'],
+    {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 15000, maxBuffer: 32 * 1024}).trim();
+  if (!token) throw Error('No hay sesión gcloud válida.');
+  async function get(resource) {
+    const url = API + resource;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {Authorization: 'Bearer ' + token},
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      throw Error('Firebase Rules API respondió HTTP ' + response.status +
+        ' al consultar ' + resource.split('?')[0]);
+    }
+    return response.json();
+  }
+  let next = '';
+  const releases = [];
+  for (let page = 0; page < 20; page++) {
+    const url = 'projects/' + PROJECT + '/releases?pageSize=100' +
+      (next ? '&pageToken=' + encodeURIComponent(next) : '');
+    const result = await get(url);
+    releases.push(...(result.releases ?? []));
+    next = result.nextPageToken ?? '';
+    if (!next) break;
+    if (page === 19) throw Error('Paginación de releases incompleta.');
+  }
+  let verified = 0;
+  for (const service of ['firestore', 'storage']) {
+    const release = selectRelease(releases, service);
+    const ruleset = await get(release.rulesetName);
+    const files = ruleset.source?.files;
+    if (!Array.isArray(files) || files.length !== 1 ||
+        typeof files[0].content !== 'string') {
+      throw Error(service + ': el ruleset publicado utiliza múltiples ' +
+        'archivos o no incluye contenido. Revisar manualmente.');
+    }
+    const active = normalized(files[0].content);
+    const candidate = normalized(expected[service]);
+    const matches = active === candidate;
+    console.log(service + ': ' + (matches ? 'COINCIDE' : 'DIFERENTE'));
+    console.log('  release: ' + release.name);
+    console.log('  SHA-256 publicado: ' + digest(active));
+    console.log('  SHA-256 candidato: ' + digest(candidate));
+    if (matches) verified++;
+  }
+  if (verified !== 2) {
+    throw Error('AUDITORÍA NO APROBADA: las reglas activas no coinciden. ' +
+      'No activar HH_BETA_RULES_VERIFIED ni la subida de evidencias.');
+  }
+  console.log('Coincidencia exacta en Firestore default y Storage. ' +
+    'Esto NO verifica App Check, Scheduler, IAM ni Functions desplegadas.');
+}
+main().catch((error) => {
+  console.error('NO HABILITAR BETA: ' + error.message);
+  process.exitCode = 1;
+});
