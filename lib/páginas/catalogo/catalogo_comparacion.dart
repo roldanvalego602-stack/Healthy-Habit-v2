@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../servicios/healthy_voice_guide.dart';
 import 'catalogo_explorador.dart';
 import 'catalogo_media.dart';
 import 'modelos/catalogo_item.dart';
@@ -83,6 +84,21 @@ class _CatalogoComparacionState extends State<CatalogoComparacion> {
                       style: theme.textTheme.bodySmall),
                   ],
                 )),
+                IconButton(
+                  tooltip: 'Escuchar la comparación',
+                  onPressed: () {
+                    final lines = <String>['Comparación de elementos.'];
+                    for (final item in items) {
+                      lines.add(item.titulo);
+                      for (final campo in _campos) {
+                        lines.add('$campo: ${_valor(item, campo)}.');
+                      }
+                    }
+                    HealthyVoiceGuide.instance.speak(
+                      lines.join(' '), preview: true);
+                  },
+                  icon: const Icon(Icons.record_voice_over_rounded),
+                ),
                 TextButton(
                   onPressed: widget.onLimpiar,
                   child: const Text('Limpiar'),
