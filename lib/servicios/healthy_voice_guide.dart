@@ -33,7 +33,7 @@ class HealthyVoiceGuide {
 
   Future<void> speak(String text, {bool preview = false}) async {
     if (!preview && !enabled.value) return;
-    final clean = text.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    final clean = text.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (clean.isEmpty) return;
     try {
       await _tts.stop();
