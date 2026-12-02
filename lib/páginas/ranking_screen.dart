@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../tema/healthy_theme.dart';
+import '../tema/healthy_magic_guide.dart';
 import '../tema/healthy_motion.dart';
 import '../tema/healthy_visual_mode.dart';
 import '../tema/healthy_profile_presentation.dart';
@@ -76,6 +77,8 @@ class RankingScreen extends StatelessWidget {
     );
 
     return Scaffold(
+      floatingActionButton: const HealthyMagicGuideButton(section: 'ranking'),
+      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       backgroundColor: background,
       appBar: AppBar(
         title: Text(
