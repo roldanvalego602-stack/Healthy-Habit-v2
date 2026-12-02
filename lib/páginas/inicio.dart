@@ -96,7 +96,6 @@ class _HomeScreen2State extends State<HomeScreen2>
   int _selectedIndex = 0;
   bool? _betaAutorizado;
   String? _betaAccesoError;
-  bool _inscribiendoBeta = false;
 
   Future<void> _consultarAccesoBeta() async {
     if (!BetaHabitGateway.enabled) { return; }
@@ -122,86 +121,18 @@ class _HomeScreen2State extends State<HomeScreen2>
   }
 
   Future<void> _mostrarInvitacionBeta() async {
-    final controller = TextEditingController();
-    String? error;
-    try {
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: !_inscribiendoBeta,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, update) => AlertDialog(
-            title: const Text('Acceso a la beta'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Introduce el código que recibiste del equipo '
-                    'Healthy Habit. Hay un máximo de 20 plazas.'),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: controller,
-                  maxLength: 32,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textCapitalization: TextCapitalization.none,
-                  decoration: const InputDecoration(
-                    labelText: 'Código de invitación',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                if (error != null)
-                  Text(error!, style: const TextStyle(color: Colors.red)),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: _inscribiendoBeta ? null
-                    : () => Navigator.pop(dialogContext),
-                child: const Text('Cancelar'),
-              ),
-              FilledButton(
-                onPressed: _inscribiendoBeta ? null : () async {
-                  update(() { _inscribiendoBeta = true; error = null; });
-                  try {
-                    await const BetaInvitationClient().inscribir(controller.text);
-                    if (!mounted) return;
-                    setState(() {
-                       _betaAutorizado = true;
-                       _betaAccesoError = null;
-                     });
-                    if (dialogContext.mounted) Navigator.pop(dialogContext);
-                    HealthyNotice.show(context, 'Acceso beta activado.');
-                  } on FirebaseFunctionsException catch (e) {
-                    if (dialogContext.mounted) {
-                      update(() => error = e.code == 'not-found'
-                          ? 'El servicio de invitaciones aún no está desplegado. '
-                            'No es un código incorrecto.'
-                          : (e.message ?? 'No se pudo validar la invitación.'));
-                    }
-                  } catch (_) {
-                    if (dialogContext.mounted) {
-                      update(() => error =
-                          'No se pudo inscribir. Revisa tu conexión.');
-                    }
-                  } finally {
-                    _inscribiendoBeta = false;
-                    if (dialogContext.mounted) update(() {});
-                  }
-                },
-                child: _inscribiendoBeta
-                    ? const SizedBox(width: 16, height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Activar'),
-              ),
-            ],
-          ),
-        ),
-      );
-    } finally {
-      controller.dispose();
-    }
+    // El diálogo posee y libera su controlador. No desechar el TextField
+    // desde Home mientras Navigator aún termina su transición de salida.
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _BetaInvitationDialog(),
+    );
+    if (!mounted || accepted != true) return;
+    await _consultarAccesoBeta();
+    if (!mounted) return;
+    HealthyNotice.show(context, 'Acceso beta verificado.');
   }
-
 
   late final FirebaseFirestore _db;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _reactionSubscription;
@@ -1624,3 +1555,102 @@ class _HomeContent extends StatelessWidget {
     );
   }
 }
+
+
+/// Diálogo autocontenido: evita actualizar Home mientras la ruta se desmonta.
+/// El controlador de texto vive exactamente lo mismo que el campo.
+class _BetaInvitationDialog extends StatefulWidget {
+  const _BetaInvitationDialog();
+
+  @override
+  State<_BetaInvitationDialog> createState() => _BetaInvitationDialogState();
+}
+
+class _BetaInvitationDialogState extends State<_BetaInvitationDialog> {
+  final _controller = TextEditingController();
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_sending) return;
+    final code = _controller.text.trim();
+    if (!RegExp(r'^[a-fA-F0-9]{32}$').hasMatch(code)) {
+      setState(() => _error = 'Introduce los 32 caracteres de tu invitación.');
+      return;
+    }
+    setState(() { _sending = true; _error = null; });
+    try {
+      await const BetaInvitationClient().inscribir(code);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } on FirebaseFunctionsException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.code == 'not-found'
+            ? 'El servicio de invitación no está disponible.'
+            : (error.message ?? 'No se pudo validar la invitación.');
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error =
+          'No se pudo confirmar el acceso. Comprueba tu conexión.');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_sending,
+    child: AlertDialog(
+      title: const Text('Acceso a la beta'),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Introduce el código privado de Healthy Habit. '
+                'Hay un máximo de 20 plazas.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _controller,
+              maxLength: 32,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.none,
+              keyboardType: TextInputType.visiblePassword,
+              decoration: const InputDecoration(
+                labelText: 'Código de invitación',
+                border: OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _sending ? null : () => Navigator.pop(context, false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _sending ? null : _submit,
+          child: _sending
+              ? const SizedBox(width: 18, height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('Activar'),
+        ),
+      ],
+    ),
+  );
