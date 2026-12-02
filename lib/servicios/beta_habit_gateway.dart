@@ -271,6 +271,34 @@ class PendingBetaHabitOperations {
     return result;
   }
 
+  /// Descarta únicamente la copia local después de confirmación explícita.
+  /// No altera transacciones ni recompensas que ya estén en el servidor.
+  Future<void> descartarLocal(BetaHabitPendingEntry item) async {
+    final uid = _currentUserId();
+    final key = keyFor(uid: uid, action: item.action,
+      habitId: item.habitId, attemptId: item.attemptId);
+    if (_inFlight.contains(key)) {
+      throw StateError('La operación aún se está procesando.');
+    }
+    final prefs = SharedPreferencesAsync();
+    final raw = await prefs.getString(key);
+    if (raw == null) return;
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic>) {
+      throw StateError('Solicitud dañada; no se descartará automáticamente.');
+    }
+    final original = _decode(key: key, uid: uid, data: decoded);
+    if (original.operationId != item.operationId ||
+        original.attemptId != item.attemptId ||
+        original.action != item.action) {
+      throw StateError('La solicitud cambió. Actualiza tus hábitos.');
+    }
+    if (_currentUserId() != uid) {
+      throw StateError('La sesión cambió.');
+    }
+    await prefs.remove(key);
+  }
+
   /// Reutiliza los identificadores originales de una solicitud ya guardada.
   Future<Map<String, dynamic>> recuperar(BetaHabitPendingEntry item,
       {Uint8List? evidenceBytes}) async {
