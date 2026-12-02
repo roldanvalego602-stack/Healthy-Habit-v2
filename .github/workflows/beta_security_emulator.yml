@@ -42,8 +42,11 @@ jobs:
         run: |
           npm ci --prefix functions
           npm install --prefix tools/firestore-tests --ignore-scripts --no-audit --no-fund
-      - name: Verificar sintaxis de auditoría de solo lectura
-        run: node --check tools/auditar_reglas_firebase_reales.mjs
+      - name: Verificar sintaxis de herramientas beta
+        run: |
+          node --check tools/auditar_reglas_firebase_reales.mjs
+          node --check tools/generar_codigo_invitacion_beta.mjs
+          node --check tools/activar_inscripcion_beta_local.mjs
       - name: Validar reglas estrictas y flujos de cliente con emuladores
         run: |
           npx --yes firebase-tools@15.34.1 emulators:exec \
