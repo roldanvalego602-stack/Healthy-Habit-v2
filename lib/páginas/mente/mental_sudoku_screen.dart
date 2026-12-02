@@ -150,7 +150,9 @@ class _MentalSudokuScreenState extends State<MentalSudokuScreen> {
 
   Future<void> _claimReward() async {
     if (_claimingReward || _rewardConfirmed ||
-        !MentalDailyRewardService.enabled) return;
+        !MentalDailyRewardService.enabled) {
+      return;
+    }
     setState(() => _claimingReward = true);
     try {
       final outcome = await const MentalDailyRewardService().claim(
