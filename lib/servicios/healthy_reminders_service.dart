@@ -66,6 +66,10 @@ class HealthyRemindersService {
     await _plugin.cancel(_streakReminderId);
     await _plugin.cancel(_streakWarningId);
     for (var day = 1; day <= 7; day++) {
+      // Cancelar también los IDs del calendario anterior de dos avisos.
+      for (var legacySlot = 0; legacySlot < 2; legacySlot++) {
+        await _plugin.cancel(_discoveryBaseId + day * 2 + legacySlot);
+      }
       for (var slot = 0; slot < 3; slot++) {
         await _plugin.cancel(_discoveryBaseId + day * 3 + slot);
       }
