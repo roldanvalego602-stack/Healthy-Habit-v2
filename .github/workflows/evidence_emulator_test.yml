@@ -7,8 +7,11 @@ on:
     paths:
       - 'functions/habit_evidence_*.js'
       - 'functions/tests-emulator/habit_evidence_flow.integration.js'
+      - 'functions/tests-emulator/habit_evidence_cleanup.integration.js'
       - 'functions/habit_registration_transaction.js'
       - 'functions/official_habit_catalog.js'
+      - 'functions/official_beta_evidence_access.js'
+      - 'functions/beta_evidence_schedule_policy.js'
       - 'firebase.evidence-demo.emulator.json'
       - 'storage.evidence.demo.rules'
       - '.github/workflows/evidence_emulator_test.yml'
@@ -39,10 +42,10 @@ jobs:
           java-version: '21'
       - name: Instalar dependencias de Functions
         run: npm ci --prefix functions
-      - name: Ejecutar emuladores y comprobar una fotografía completa
+      - name: Ejecutar dos flujos de fotografías y comprobar su limpieza
         run: |
           npx --yes firebase-tools@15.34.1 emulators:exec \
             --config firebase.evidence-demo.emulator.json \
             --only auth,firestore,functions,storage \
             --project demo-healthy-habit \
-            "node --test functions/tests-emulator/habit_evidence_flow.integration.js"
+            "node --test --test-concurrency=1 functions/tests-emulator/habit_evidence_flow.integration.js functions/tests-emulator/habit_evidence_cleanup.integration.js"
