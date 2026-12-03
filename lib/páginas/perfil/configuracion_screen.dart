@@ -117,6 +117,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         loading = false;
       });
       HealthyRetroSoundService.setEnabled(settings['sonidosApp'] != false);
+      // Recupera el ajuste real de la cuenta sin prometer que Android
+      // disponga físicamente de un motor háptico habilitado.
+      try {
+        await HealthyHaptics.setEnabled(settings['vibracionHaptica'] != false);
+      } catch (_) {
+        // Si no puede guardarse localmente, el ajuste remoto sigue visible.
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
