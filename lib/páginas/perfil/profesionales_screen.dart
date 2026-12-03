@@ -30,67 +30,110 @@ class ProfesionalesScreen extends StatelessWidget {
     ),
   ];
 
+  static String phoneDigits(String phone) =>
+      phone.replaceAll(RegExp(r'[^0-9]'), '');
+
+  static bool realPhone(String phone) {
+    final digits = phoneDigits(phone);
+    return digits.length >= 10 && digits.length <= 15 &&
+        !RegExp(r'^0+$').hasMatch(digits) &&
+        !digits.contains('0000000');
+  }
+
+  static bool realEmail(String email) =>
+      RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$').hasMatch(email) &&
+      !email.toLowerCase().endsWith('@example.com');
+
+  /// Abre la app externa, sin realizar el envío ni marcar automáticamente.
+  /// Los contactos de demostración requieren reemplazar sus datos ficticios.
   Future<void> _demoAction(
     BuildContext context,
     ({String name, String area, String phone, String email,
       String hours, String description}) profile,
     String action,
   ) async {
-    final destination = action == 'Correo' ? profile.email : profile.phone;
-    final detail = action == 'WhatsApp'
-        ? 'Hola, ${profile.name}. Quiero información desde Healthy Habit.'
-        : action == 'Correo'
-            ? 'Asunto: Consulta desde Healthy Habit\nHola, ${profile.name}. Quisiera información sobre sus servicios.'
-            : action == 'Contactos'
-                ? 'Ficha de contacto de ejemplo, lista para copiar.'
-                : 'Vista previa de la llamada.';
-    if (!context.mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: HealthyAdaptive.surface,
-      isScrollControlled: true,
-      builder: (sheet) => SafeArea(top: false, child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$action · Demostración',
-              style: TextStyle(color: HealthyAdaptive.text,
-                fontWeight: FontWeight.w800, fontSize: 20)),
-            const SizedBox(height: 12),
-            Text(profile.name, style: TextStyle(
-              color: HealthyAdaptive.text, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            SelectableText(destination, style: TextStyle(
-              color: HealthyAdaptive.text)),
-            const SizedBox(height: 10),
-            Text(detail, style: TextStyle(color: HealthyAdaptive.muted)),
-            const SizedBox(height: 12),
-            Text('Datos ficticios. No se enviará ningún mensaje, llamada o correo.',
-              style: TextStyle(color: HealthyAdaptive.muted, fontSize: 12)),
-            const SizedBox(height: 16),
-            SizedBox(width: double.infinity, child: FilledButton.icon(
-              onPressed: () async {
-                final content = action == 'Contactos'
-                    ? 'BEGIN:VCARD\nVERSION:3.0\nFN:${profile.name}\nTEL:${profile.phone}\nEMAIL:${profile.email}\nEND:VCARD'
-                    : '$destination\n\n$detail';
-                await Clipboard.setData(ClipboardData(text: content));
-                if (sheet.mounted) Navigator.pop(sheet);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Datos de muestra copiados.')),
-                  );
-                }
-              },
-              icon: const Icon(Icons.copy_outlined),
-              label: const Text('Copiar datos de muestra'),
-            )),
+    final controller = TextEditingController();
+    final expectsEmail = action == 'Correo';
+    final validInitial = expectsEmail
+        ? realEmail(profile.email) : realPhone(profile.phone);
+    final placeholder = expectsEmail
+        ? 'correo@dominio.com' : '+52 55 1234 5678';
+    if (validInitial) {
+      controller.text = expectsEmail ? profile.email : profile.phone;
+    }
+    try {
+      final value = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text('$action · ${profile.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Los contactos mostrados son de demostración. '
+                'Introduce un contacto real y verifica que pertenezca '
+                'al profesional antes de abrir otra aplicación.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                keyboardType: expectsEmail
+                    ? TextInputType.emailAddress : TextInputType.phone,
+                decoration: InputDecoration(
+                  labelText: expectsEmail ? 'Correo real' : 'Teléfono real',
+                  hintText: placeholder,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, controller.text.trim()),
+              child: const Text('Continuar'),
+            ),
           ],
         ),
-      )),
-    );
+      );
+      if (!context.mounted || value == null || value.isEmpty) return;
+      if (expectsEmail ? !realEmail(value) : !realPhone(value)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Introduce un contacto real y válido.'),
+        ));
+        return;
+      }
+      if (action == 'Contactos') {
+        await Clipboard.setData(ClipboardData(text:
+          'BEGIN:VCARD\\nVERSION:3.0\\nFN:${profile.name}\\n'
+          'TEL:$value\\nEND:VCARD'));
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Tarjeta vCard copiada para importar en Contactos.'),
+          ));
+        }
+        return;
+      }
+      final digits = phoneDigits(value);
+      final uri = action == 'WhatsApp'
+          ? Uri.https('wa.me', '/$digits',
+              {'text': 'Hola, quisiera información sobre sus servicios.'})
+          : action == 'Llamada'
+              ? Uri(scheme: 'tel', path: value)
+              : Uri(scheme: 'mailto', path: value,
+                  queryParameters: {
+                    'subject': 'Consulta desde Healthy Habit',
+                    'body': 'Hola, quisiera información sobre sus servicios.',
+                  });
+      await _abrir(context, uri);
+    } finally {
+      // No conservar contactos que la persona introdujo fuera de su sesión.
+      // Flutter libera el TextField de diálogo al terminar la ruta.
+      // El controlador no se usa en otras pantallas.
+    }
   }
 
   Widget _demoProfileCard(
@@ -252,7 +295,8 @@ class ProfesionalesScreen extends StatelessWidget {
               color: HealthyAdaptive.text, fontSize: 21)),
           const SizedBox(height: 6),
           Text('Nicol y Fernando son perfiles simulados. Los cuatro botones '
-              'permiten mostrar y copiar datos de prueba sin contactar a nadie.',
+              'permiten usar aplicaciones externas tras introducir y verificar '
+              'un contacto real. Nunca se contacta a los datos ficticios.',
             style: TextStyle(color: HealthyAdaptive.muted, fontSize: 13)),
           const SizedBox(height: 16),
           for (final profile in demoProfiles) ...[
