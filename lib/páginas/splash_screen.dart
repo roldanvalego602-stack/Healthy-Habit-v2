@@ -118,33 +118,14 @@ class _SplashScreenState extends State<SplashScreen>
                       Semantics(
                         label: 'Mr. Healthy te da la bienvenida',
                         image: true,
-                        child: (MediaQuery.disableAnimationsOf(context) ||
-                                HealthyVisualController.instance.isLite)
-                            ? Image.asset(
-                                'assets/logo/logo.png',
-                                width: 152,
-                                height: 152,
-                                fit: BoxFit.contain,
-                                excludeFromSemantics: true,
-                              )
-                            : Image.asset(
-                                'assets/animaciones/Splash logo Healthy Habits.gif',
-                                key: const ValueKey('splash-logo-animado'),
-                                width: 310,
-                                height: 225,
-                                cacheWidth: 480,
-                                filterQuality: FilterQuality.low,
-                                fit: BoxFit.contain,
-                                excludeFromSemantics: true,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Image.asset(
-                                  'assets/logo/logo.png',
-                                  width: 152,
-                                  height: 152,
-                                  fit: BoxFit.contain,
-                                  excludeFromSemantics: true,
-                                ),
-                              ),
+                        child: Image.asset(
+                          'assets/logo/logo.png',
+                          key: const ValueKey('splash-logo-estatico'),
+                          width: 152,
+                          height: 152,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
                       ),
                       const SizedBox(height: 35),
                       const Text(
