@@ -9,6 +9,7 @@ import '../páginas/catalogo/catalogo_screen.dart';
 import '../páginas/chatbot/nutrichat.dart';
 import '../páginas/tienda/store_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import '../guia/healthy_ufo_visual.dart';
 import '../servicios/healthy_retro_sound_service.dart';
@@ -347,6 +348,7 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
   late final AnimationController _hover;
   bool _dragging = false;
   bool _expanded = false;
+  bool _editMode = false;
   bool _guideOpen = false;
   double _tilt = 0;
   HealthyUfoNudge? _tip;
@@ -377,6 +379,7 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
       _hideTipTimer?.cancel();
       _tip = null;
       _expanded = false;
+      _editMode = false;
       _dragging = false;
     }
   }
@@ -398,7 +401,7 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
 
   Future<void> _maybeSuggest() async {
     if (!mounted || !HealthyUfoVisibility.enabled.value ||
-        _guideOpen || _dragging || _expanded ||
+        _guideOpen || _dragging || _expanded || _editMode ||
         ModalRoute.of(context)?.isCurrent != true ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
@@ -524,14 +527,21 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
                 _tilt = 0;
               }),
               onTap: () {
-                if (_expanded) {
+                if (_editMode) {
+                  setState(() => _editMode = false);
+                } else if (_expanded) {
                   _openGuide();
                 } else {
                   setState(() => _expanded = true);
                 }
               },
               onLongPress: () {
-                if (_expanded) setState(() => _expanded = false);
+                setState(() {
+                  _editMode = true;
+                  _tip = null;
+                  _expanded = false;
+                });
+                unawaited(HapticFeedback.mediumImpact());
               },
               child: Tooltip(
                 message: _expanded
@@ -614,6 +624,26 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
             ),
           ),
         ),
+        if (_editMode)
+          Positioned(
+            left: (x + 30).clamp(8.0, math.max(8.0, screen.width - 51)),
+            top: (y - 15).clamp(minY, maxY),
+            child: Material(
+              elevation: 5,
+              color: Theme.of(overlayContext).colorScheme.errorContainer,
+              shape: const CircleBorder(),
+              child: IconButton(
+                key: const ValueKey('healthy-ufo-hide-button'),
+                tooltip: 'Ocultar UFO. Puedes reactivarlo en Configuración.',
+                icon: Icon(Icons.close_rounded,
+                  color: Theme.of(overlayContext).colorScheme.onErrorContainer),
+                onPressed: () async {
+                  setState(() => _editMode = false);
+                  await HealthyUfoVisibility.setEnabled(false);
+                },
+              ),
+            ),
+          ),
         if (tip != null && !_guideOpen)
           Positioned(
             left: bubbleLeft.toDouble(),
