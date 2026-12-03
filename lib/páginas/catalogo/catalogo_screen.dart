@@ -554,12 +554,11 @@ class _CatalogoScreenState extends State<CatalogoScreen>
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 6, 18, 10),
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 7),
           child: HealthyContextHelpCard(
-            title: '¿Tienes dudas? Pregúntale a Mr. Healthy',
-            message: 'Explora alimentos, ejercicios y recomendaciones '
-                'con ayuda del asistente.',
-            actionLabel: 'Abrir el chatbot',
+            compact: true,
+            title: '¿Dudas? Pregúntale a Mr. Healthy',
+            message: 'Consultar el asistente',
             onOpen: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const NutriChatPage(),
