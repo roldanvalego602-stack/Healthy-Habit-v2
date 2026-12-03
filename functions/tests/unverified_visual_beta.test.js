@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {SERVER_CATALOG} = require("../official_habit_catalog");
 const {registerUnverifiedVisual} = require("../unverified_visual_beta");
+const {periodKeyForZone} = require("../habit_calendar_policy");
 
 class Ref {
   constructor(db, path) { this.db = db; this.path = path; }
@@ -36,9 +37,11 @@ const now = new Date("2026-12-02T14:00:00Z");
 function setup({status = "inProgress", count = 0} = {}) {
   const base = "users/usuario/user_habits/" + habitId +
     "/attempts/" + attemptId;
+  const period = periodKeyForZone(now,
+    SERVER_CATALOG[habitId].frequencyType, "UTC");
   return new FakeDb({
     [base]: {status, calendarTimeZone: "UTC"},
-    [base + "/registration_periods/day_2026-12-02"]: {count},
+    [base + "/registration_periods/" + period]: {count},
   });
 }
 const data = {habitId, attemptId};
