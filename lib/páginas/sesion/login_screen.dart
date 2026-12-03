@@ -302,6 +302,29 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
+              ValueListenableBuilder<bool>(
+                valueListenable: HealthyVoiceGuide.instance.easyNavigation,
+                builder: (context, active, _) => SwitchListTile.adaptive(
+                  key: const ValueKey('login-navegacion-asistida'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.accessibility_new_rounded),
+                  title: const Text('Navegación asistida'),
+                  subtitle: const Text(
+                    'Al entrar, muestra un menú con botones grandes '
+                    'para las principales funciones.'),
+                  value: active,
+                  onChanged: (value) async {
+                    try {
+                      await HealthyVoiceGuide.instance.setEasyNavigation(value);
+                    } catch (_) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text(
+                          'No se pudo guardar la navegación asistida.')));
+                    }
+                  },
+                ),
+              ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
