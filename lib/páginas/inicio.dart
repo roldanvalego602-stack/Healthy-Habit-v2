@@ -13,6 +13,8 @@ import '../tema/cosmos_theme_sync.dart';
 import '../tema/cosmos_theme.dart';
 import '../tema/healthy_magic_guide.dart';
 import '../tema/healthy_context_help_card.dart';
+import '../tema/healthy_command_palette.dart';
+import '../servicios/healthy_haptics.dart';
 import '../guia/guide_target.dart';
 import '../guia/guide_screen_routes.dart';
 import '../servicios/healthy_retro_sound_service.dart';
@@ -405,6 +407,36 @@ class _HomeScreen2State extends State<HomeScreen2>
     );
   }
 
+  Future<void> _openCommandPalette() async {
+    final id = await HealthyCommandPalette.open(context);
+    if (!mounted || id == null) return;
+    await HealthyHaptics.selection();
+    if (!mounted) return;
+    const sections = <String, int>{
+      'inicio': 0, 'habitos': 1, 'tienda': 2,
+      'catalogo': 3, 'perfil': 4,
+    };
+    final tab = sections[id];
+    if (tab != null) {
+      setState(() => _selectedIndex = tab);
+      unawaited(HealthyVoiceGuide.instance.readSection(id));
+      return;
+    }
+    final Widget destination;
+    switch (id) {
+      case 'chatbot':
+        destination = const NutriChatPage();
+      case 'notificaciones':
+        destination = const NotificationsScreen();
+      case 'racha':
+        destination = const DailyStreakScreen();
+      default:
+        return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => destination));
+  }
+
   Future<void> _openEasyNavigation() async {
     const labels = ['Inicio', 'Hábitos', 'Tienda', 'Catálogo', 'Perfil'];
     const icons = [
@@ -602,7 +634,14 @@ class _HomeScreen2State extends State<HomeScreen2>
       ]),
       bottomNavigationBar: KeyedSubtree(
         key: HealthyGuideTargets.mainNavigation,
-        child: SafeArea(
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onVerticalDragEnd: (details) {
+            if ((details.primaryVelocity ?? 0) < -250) {
+              _openCommandPalette();
+            }
+          },
+          child: SafeArea(
         top: false,
         child: Container(
           decoration: BoxDecoration(
@@ -619,12 +658,11 @@ class _HomeScreen2State extends State<HomeScreen2>
                 label: labels[i],
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
+                  onLongPress: _openCommandPalette,
                   onTap: () {
                     if (_selectedIndex != i) {
                       HealthyRetroSoundService.play('tap');
-                      if (HealthyVoiceGuide.instance.easyNavigation.value) {
-                        unawaited(HapticFeedback.selectionClick());
-                      }
+                      unawaited(HealthyHaptics.selection());
                       setState(() => _selectedIndex = i);
                       unawaited(HealthyVoiceGuide.instance.readSection(
                         const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][i],
