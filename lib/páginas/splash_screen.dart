@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../servicios/shop_demo_bootstrap.dart';
 import 'package:flutter/material.dart';
-import '../tema/healthy_visual_mode.dart';
 
 import 'inicio.dart';
 import 'sesion/login_screen.dart';
