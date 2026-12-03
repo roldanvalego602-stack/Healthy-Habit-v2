@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'interaction_service.dart';
 import '../tienda/shop_service.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
+import '../../servicios/healthy_haptics.dart';
 import '../../tema/healthy_cosmetics.dart';
 
 class ReactionPickerDialog extends StatefulWidget {
@@ -9,6 +10,7 @@ class ReactionPickerDialog extends StatefulWidget {
   final String toUid;
   final String friendName;
   final String? eventId;
+  final ValueChanged<String>? onSent;
 
   const ReactionPickerDialog({
     super.key,
@@ -16,6 +18,7 @@ class ReactionPickerDialog extends StatefulWidget {
     required this.toUid,
     required this.friendName,
     this.eventId,
+    this.onSent,
   });
 
   @override
@@ -56,7 +59,9 @@ class _ReactionPickerDialogState extends State<ReactionPickerDialog> {
 
       // Reproducir solo tras confirmar la escritura en Firestore.
       await HealthyRetroSoundService.play('friend');
+      await HealthyHaptics.success();
       if (!mounted) return;
+      widget.onSent?.call(emoji);
 
       setState(() {
         _enviando = false;
