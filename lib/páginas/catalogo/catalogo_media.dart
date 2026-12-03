@@ -107,6 +107,8 @@ class CatalogoMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isExercise = item.categoria == 'Ejercicios';
+    final fit = isExercise ? BoxFit.contain : BoxFit.cover;
     Widget media;
     if (item.imagen.isEmpty) {
       media = _alternativa();
@@ -115,7 +117,7 @@ class CatalogoMedia extends StatelessWidget {
         item.imagen,
         width: double.infinity,
         height: altura,
-        fit: BoxFit.cover,
+        fit: fit,
         semanticsLabel: 'Ilustración de ${item.titulo}',
         errorBuilder: (_, __, ___) => _alternativa(),
       );
@@ -124,7 +126,7 @@ class CatalogoMedia extends StatelessWidget {
         item.imagen,
         width: double.infinity,
         height: altura,
-        fit: BoxFit.cover,
+        fit: fit,
         filterQuality: FilterQuality.medium,
         semanticLabel: 'Imagen de ${item.titulo}',
         errorBuilder: (_, __, ___) => _alternativa(),
@@ -136,7 +138,12 @@ class CatalogoMedia extends StatelessWidget {
       child: SizedBox(
         height: altura,
         width: double.infinity,
-        child: media,
+        child: ColoredBox(
+          color: isExercise
+              ? Theme.of(context).colorScheme.surfaceContainerLow
+              : Colors.transparent,
+          child: media,
+        ),
       ),
     );
     return usarHero
