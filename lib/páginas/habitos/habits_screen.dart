@@ -834,7 +834,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
           nextAvailableAt.isAfter(DateTime.now());
       if (count >= limit || legacy?.exists == true || nextByCooldown) {
         final nextSession = nextByCooldown
-            ? nextAvailableAt!
+            ? nextAvailableAt
             : calendar.next;
         await showDialog<void>(
           context: context,
@@ -882,13 +882,17 @@ class _HabitsScreenState extends State<HabitsScreen> {
       // Nunca afirmar que el plazo terminó sin haber leído el servidor.
       debugPrint('No se pudo verificar el periodo: ${error.code}');
       // Sin conexión, no afirmar erróneamente que ya puede registrar.
-      if (mounted) _showMessage(
+      if (mounted) {
+        _showMessage(
           'No se pudo consultar tu próxima sesión. Comprueba la conexión.');
+      }
       return false;
     } catch (error) {
       debugPrint('Calendario del intento no disponible: $error');
-      if (mounted) _showMessage(
+      if (mounted) {
+        _showMessage(
           'No se pudo comprobar el horario del hábito. Inténtalo de nuevo.');
+      }
       return false;
     } finally {
       if (mounted) setState(() => _checkingNextSession = false);
