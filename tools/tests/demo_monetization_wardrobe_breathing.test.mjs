@@ -44,7 +44,7 @@ test('vestimenta guardada se aplica a perfil y chat con animación de atención'
   assert.match(mascot, /ShopService\.instance\.watch\(\)/);
   assert.match(mascot, /hh_wardrobe_layout_v1_/);
   assert.match(mascot, /HealthyMascotIdle\(/);
-  assert.match(chatbot, /Mr\. Healthy sigue tu mensaje/);
+  assert.match(chatbot, /Mr\. Healthy (está escuchando|espera tu mensaje)/);
   assert.match(chatbot, /MrHealthyChatAvatar\(/);
   assert.match(chatAvatar, /HealthyMascotLive\(/);
   assert.match(chatAvatar, /Transform\.rotate\(/);
