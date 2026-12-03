@@ -20,6 +20,7 @@ class HealthyUfoVisual extends StatelessWidget {
   final double tilt;
 
   static const asset = 'assets/UFO/Mascota de Hábitos Saludables en Ovni.png';
+  static const animatedAsset = 'assets/animaciones/2.gif';
 
   @override
   Widget build(BuildContext context) {
@@ -77,12 +78,20 @@ class HealthyUfoVisual extends StatelessWidget {
                   angle: reduceMotion ? 0 : tilt,
                   child: skinId == null
                       ? Image.asset(
-                          asset,
+                          reduceMotion ? asset : animatedAsset,
+                          key: ValueKey(reduceMotion
+                              ? 'healthy-ufo-estatico'
+                              : 'healthy-ufo-animacion-2'),
                           fit: BoxFit.contain,
-                          filterQuality: FilterQuality.medium,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.auto_awesome_rounded,
-                            color: Color(0xFF23BAAD),
+                          cacheWidth: 320,
+                          filterQuality: FilterQuality.low,
+                          errorBuilder: (_, __, ___) => Image.asset(
+                            asset,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.auto_awesome_rounded,
+                              color: Color(0xFF23BAAD),
+                            ),
                           ),
                         )
                       : FittedBox(
