@@ -22,6 +22,7 @@ import '../../servicios/official_habit_emulator_service.dart';
 import '../../servicios/beta_habit_gateway.dart';
 import '../../servicios/beta_evidence_service.dart';
 import '../../servicios/beta_evidence_vision_service.dart';
+import '../../servicios/unverified_visual_beta_service.dart';
 import '../../servicios/habit_evidence_image_preparer.dart';
 import '../../servicios/operaciones_habitos_pendientes.dart';
 import '../../servicios/healthy_reminders_service.dart';
@@ -101,11 +102,15 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   bool get _fotoLista =>
       _bytesImagen != null && _analisisFotoRealizado &&
       _servicioFotoDisponible;
+  bool get _visualProvisionalReady =>
+      _fotoObligatoria && BetaHabitGateway.enabled &&
+      !BetaEvidenceService.enabled &&
+      _bytesImagen != null && _analisisFotoRealizado;
   bool _registroRechazadoHoy = false;
   bool get _puedeGuardar =>
       !_guardando && !_cargando && !_metaCompletada &&
       !_registroRechazadoHoy &&
-      (!_fotoObligatoria || _fotoLista) &&
+      (!_fotoObligatoria || _fotoLista || _visualProvisionalReady) &&
       _interactionComplete && (!_mentalHabit ||
           (_mentalReady && !_mentalRegisteredToday));
   @override
@@ -396,8 +401,50 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
     return diaB.difference(diaA).inDays;
   }
 
+  Future<void> _guardarVisualProvisional() async {
+    if (!_visualProvisionalReady || _guardando) return;
+    setState(() => _guardando = true);
+    try {
+      final data = await const UnverifiedVisualBetaService().register(
+        habitId: widget.habitId!,
+        attemptId: widget.attemptId!,
+      );
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Observación guardada para la beta'),
+          content: Text(data['alreadyRecorded'] == true
+              ? 'Esta observación provisional ya se había registrado '
+                'en el periodo actual. No se duplicó.'
+              : 'La fotografía mostró elementos compatibles con el hábito. '
+                'Se guardó una declaración provisional en Firebase. '
+                'No se subió la foto, ni se verificó que hayas realizado '
+                'la actividad. No se otorgaron XP, Habit Coins ni progreso '
+                'oficial por esta observación.'),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Entendido')),
+          ],
+        ),
+      );
+      if (mounted) Navigator.pop(context);
+    } on FirebaseFunctionsException catch (error) {
+      if (mounted) _mostrarMensaje(
+        'No se pudo guardar la observación: '
+        '${error.message ?? error.code}');
+    } catch (_) {
+      if (mounted) _mostrarMensaje(
+        'La declaración no se confirmó en Firebase. '
+        'Comprueba la conexión e inténtalo nuevamente.');
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
+  }
+
   Future<void> _guardarRegistro() async {
-    if (_fotoObligatoria && !_fotoLista) {
+    if (_fotoObligatoria && !_fotoLista && !_visualProvisionalReady) {
       _mostrarMensaje(_servicioFotoDisponible
           ? 'Este hábito difícil necesita una fotografía antes de guardar.'
           : 'El registro de hábitos difíciles requiere evidencias privadas '
@@ -405,6 +452,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       return;
     }
     if (!_puedeGuardar) return;
+    if (_visualProvisionalReady) {
+      await _guardarVisualProvisional();
+      return;
+    }
     final usuario = FirebaseAuth.instance.currentUser;
     if (usuario == null) {
       _mostrarMensaje('Debes iniciar sesión para guardar el registro.');
@@ -1247,7 +1298,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                     fontWeight: FontWeight.w700, fontSize: 12),
                 ),
               ),
-            if (_fotoObligatoria && !_fotoLista)
+            if (_fotoObligatoria && !_fotoLista && !_visualProvisionalReady)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
@@ -1256,8 +1307,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                           ? 'Selecciona una fotografía para continuar.'
                           : 'Analiza la fotografía y espera a que el sistema '
                             'identifique elementos antes de guardar.'
-                      : 'Evidencias privadas no habilitadas. No se puede '
-                        'registrar este hábito difícil por ahora.',
+                      : 'Puedes analizar la foto localmente. '
+                        'Si hay una coincidencia visual compatible, podrás '
+                        'guardar una observación provisional de beta sin '
+                        'XP ni progreso oficial.',
                   key: const ValueKey('habit-foto-obligatoria-aviso'),
                   style: TextStyle(fontSize: 12,
                       color: HealthyAdaptive.muted),
@@ -1286,7 +1339,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                           : 'Guardando...')
                       : _metaCompletada
                       ? 'Meta completada'
-                      : 'Guardar registro',
+                      : _visualProvisionalReady
+                          ? 'Guardar observación sin XP'
+                          : 'Guardar registro',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
