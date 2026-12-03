@@ -441,13 +441,17 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       );
       if (mounted) Navigator.pop(context);
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) _mostrarMensaje(
-        'No se pudo guardar la observación: '
-        '${error.message ?? error.code}');
+      if (mounted) {
+        _mostrarMensaje(
+          'No se pudo guardar la observación: '
+          '${error.message ?? error.code}');
+      }
     } catch (_) {
-      if (mounted) _mostrarMensaje(
-        'La declaración no se confirmó en Firebase. '
-        'Comprueba la conexión e inténtalo nuevamente.');
+      if (mounted) {
+        _mostrarMensaje(
+          'La declaración no se confirmó en Firebase. '
+          'Comprueba la conexión e inténtalo nuevamente.');
+      }
     } finally {
       if (mounted) setState(() => _guardando = false);
     }
