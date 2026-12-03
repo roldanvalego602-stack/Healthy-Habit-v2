@@ -30,7 +30,8 @@ class HabitNextSession {
         next: tz.TZDateTime(location, date.year, date.month, date.day + 1));
     }
     if (frequency == 'weekly') {
-      final monday = date.subtract(Duration(days: date.weekday - 1));
+      final monday = tz.TZDateTime(location,
+          date.year, date.month, date.day - (date.weekday - 1));
       final mondayKey = '${monday.year.toString().padLeft(4, '0')}-'
           '${monday.month.toString().padLeft(2, '0')}-'
           '${monday.day.toString().padLeft(2, '0')}';
