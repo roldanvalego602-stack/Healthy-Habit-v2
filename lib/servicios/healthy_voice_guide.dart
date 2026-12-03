@@ -10,15 +10,34 @@ class HealthyVoiceGuide {
   static final HealthyVoiceGuide instance = HealthyVoiceGuide._();
 
   static const String _settingKey = 'hh_voice_guide_enabled';
+  static const String _easyNavKey = 'hh_accessible_navigation_enabled';
+  final ValueNotifier<bool> easyNavigation = ValueNotifier<bool>(false);
+
+  Future<void> setEasyNavigation(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setBool(_easyNavKey, value)) {
+      throw StateError('No se pudo conservar el modo de navegación.');
+    }
+    easyNavigation.value = value;
+    if (enabled.value) {
+      await speak(value
+          ? 'Navegación asistida activada. Usa el botón Accesos '
+            'para abrir opciones grandes de navegación.'
+          : 'Navegación asistida desactivada.');
+    }
+  }
+
   final ValueNotifier<bool> enabled = ValueNotifier<bool>(false);
   final FlutterTts _tts = FlutterTts();
 
   Future<void> load() async {
     try {
-      enabled.value =
-          (await SharedPreferences.getInstance()).getBool(_settingKey) ?? false;
+      final prefs = await SharedPreferences.getInstance();
+      enabled.value = prefs.getBool(_settingKey) ?? false;
+      easyNavigation.value = prefs.getBool(_easyNavKey) ?? false;
     } catch (_) {
       enabled.value = false;
+      easyNavigation.value = false;
     }
   }
 
