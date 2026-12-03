@@ -120,7 +120,7 @@ class _CatalogoScreenState extends State<CatalogoScreen>
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _imagen(item, 108),
+                    _imagen(item, item.categoria == 'Ejercicios' ? 158 : 108),
                     const SizedBox(height: 10),
                     Text(item.titulo,
                         maxLines: 2,
@@ -436,7 +436,7 @@ class _CatalogoScreenState extends State<CatalogoScreen>
                           : MediaQuery.sizeOf(context).width < 720 ? 2 : 3,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      mainAxisExtent: 256,
+                      mainAxisExtent: _tabs.index == 1 ? 310 : 256,
                     ),
                     itemCount: resultados.length,
                     itemBuilder: (_, i) => _tarjeta(resultados[i]),
