@@ -8,6 +8,7 @@ import 'informacion_app_screen.dart';
 import '../sesion/sobre_nosotros_screen.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_visual_mode.dart';
+import '../../tema/healthy_celebration.dart';
 import '../../servicios/healthy_reminders_service.dart';
 import 'healthy_feedback_screen.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
@@ -253,7 +254,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _str(String key) => (settings[key] ?? defaults[key] ?? '').toString();
   void _message(String text) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    HealthyNotice.show(context, text,
+      error: text.startsWith('No se pudo') ||
+          text.startsWith('No se aplicó'));
+  }
+
+  void _betaUnavailable(String feature, {String? detail}) {
+    HealthyNotice.beta(context, feature: feature, detail: detail);
   }
 
   void _page(String tipo) => Navigator.push(
@@ -813,7 +820,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             _action(
               'Frecuencia de hábitos',
-              () => _choose('frecuencia', 'Frecuencia', ['Diaria', 'Semanal']),
+              () => _betaUnavailable('Frecuencia general',
+                detail: 'Las metas individuales siguen funcionando.'),
               value: _str('frecuencia'),
               subtitle: 'Aún no reprograma tus hábitos activos.',
             ),
@@ -826,9 +834,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             _action(
               'Recalcular mis recomendaciones',
-              () => _message(
-                'Se actualizan las sugerencias al volver a entrar en Hábitos.',
-              ),
+              () => _betaUnavailable('Recalcular recomendaciones',
+                detail: 'Las sugerencias se actualizan al consultar Hábitos.'),
               subtitle: 'La selección utiliza intereses, dificultad y progreso',
             ),
           ]),
@@ -1079,7 +1086,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
               () => _openSoundLibrary(),
               subtitle: 'Prueba quince efectos propios de Healthy Habit',
             ),
-            _toggle('vibracionHaptica', 'Vibración háptica'),
+            _toggle('vibracionHaptica', 'Vibración háptica',
+              subtitle: 'Respeta las preferencias de vibración de Android.'),
+            _action(
+              'Probar vibración',
+              () async {
+                if (!HealthyHaptics.enabled.value) {
+                  HealthyNotice.show(context,
+                    'Activa primero Vibración háptica en estos ajustes.');
+                  return;
+                }
+                await HealthyHaptics.success();
+                if (!mounted) return;
+                HealthyNotice.show(context,
+                  'Se solicitó vibración al dispositivo. '
+                  'Si no se percibe, revisa los ajustes hápticos de Android.');
+              },
+              subtitle: 'Prueba la respuesta sin modificar tu cuenta.',
+            ),
             _toggle('animacionesDivertidas', 'Animaciones divertidas',
               subtitle: 'Reduce animaciones compatibles con HealthyVisualEffects en toda la app.'),
             _action(
@@ -1110,11 +1134,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             _action(
               'Quién puede enviarme desafíos',
-              () => _choose('desafiosDe', 'Invitaciones a desafíos', [
-                'Todos',
-                'Solo amigos',
-                'Nadie',
-              ]),
+              () => _betaUnavailable('Permisos de invitación a desafíos',
+                detail: 'Aún no se aplican las restricciones en el servidor.'),
               value: _str('desafiosDe'),
               subtitle: 'Aún no restringe invitaciones a desafíos.',
             ),
@@ -1123,9 +1144,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: 'Pendiente de conectarse con los módulos sociales.'),
             _action(
               'Administrar usuarios bloqueados',
-              () => _message(
-                'La lista de bloqueos necesita integración con AmigosServicio. No se han aplicado bloqueos.',
-              ),
+              () => _betaUnavailable('Administrar usuarios bloqueados',
+                detail: 'Todavía no existe un bloqueo efectivo de cuentas.'),
             ),
           ]),
           _section('RECORDATORIOS', Icons.notifications_none, [
