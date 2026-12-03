@@ -164,7 +164,11 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
       setState(() => _labels = result);
       // Notifica únicamente que el detector consiguió etiquetas.
       // No certifica la actividad ni la identidad del usuario.
-      widget.onAnalysisFinished?.call(result.isNotEmpty);
+      final expectedProfile = HealthyVisualMatch.suggestedProfile(
+          widget.habitTitle, widget.category);
+      final compatibility = HealthyVisualMatch.evaluate(
+          labels: result, profile: expectedProfile);
+      widget.onAnalysisFinished?.call(compatibility.isMatch);
     } catch (error) {
       if (!mounted || current != _request) return;
       debugPrint('ML Kit image labeling failed: $error');
@@ -201,6 +205,13 @@ class _HealthyLocalVisionPanelState extends State<HealthyLocalVisionPanel> {
           .analyze(widget.image).timeout(const Duration(seconds: 25));
       if (!mounted || current != _request) return;
       setState(() => _specializedLabels = result.labels);
+      final expectedProfile = HealthyVisualMatch.suggestedProfile(
+          widget.habitTitle, widget.category);
+      widget.onAnalysisFinished?.call(HealthyVisualMatch.evaluateCombined(
+        labels: _labels ?? const [],
+        profile: expectedProfile,
+        specializedLabels: result.labels,
+      ).isMatch);
     } catch (_) {
       if (mounted && current == _request) {
         setState(() => _modelError = 'El motor especializado no pudo '
