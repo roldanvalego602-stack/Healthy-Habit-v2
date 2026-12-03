@@ -2,6 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_context_help_card.dart';
+import '../../tema/healthy_float.dart';
+import '../../servicios/healthy_haptics.dart';
+import '../chatbot/nutrichat.dart';
+import '../notifications_screen.dart';
 import 'amigos_servicio.dart';
 import 'buscar_amigos_screen.dart';
 import 'perfil_muestra.dart';
@@ -174,16 +179,98 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
                   );
                 }
                 return RefreshIndicator(
-                  onRefresh: () async => _refresh(uid),
+                  onRefresh: () async {
+                    await HealthyHaptics.selection();
+                    _refresh(uid);
+                  },
                   child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-                    itemCount: events.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (_, index) => _eventTile(uid, events[index]),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+                    itemCount: events.length + 1,
+                    separatorBuilder: (_, __) => const SizedBox(height: 13),
+                    itemBuilder: (_, index) {
+                      if (index == 0) return _feedIntro(events.length);
+                      final event = events[index - 1];
+                      return TweenAnimationBuilder<double>(
+                        key: ValueKey('feed-animated-${event.eventId}'),
+                        tween: Tween(begin: 0, end: 1),
+                        duration: HealthyVisualEffects.duration(
+                          context, Duration(milliseconds:
+                            290 + (index.clamp(0, 6) * 45))),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, child) =>
+                            Transform.translate(
+                              offset: Offset(0, 16 * (1 - value)),
+                              child: Opacity(opacity: value, child: child),
+                            ),
+                        child: _eventTile(uid, event),
+                      );
+                    },
                   ),
                 );
               },
             ),
+    );
+  }
+
+  Widget _feedIntro(int total) {
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(23),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF103B4F), Color(0xFF236C62)]),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(children: [
+                Icon(Icons.groups_rounded, color: Color(0xFFB5F6DB)),
+                SizedBox(width: 8),
+                Expanded(child: Text('Tu comunidad se mueve',
+                  style: TextStyle(color: Colors.white,
+                    fontWeight: FontWeight.w900, fontSize: 19))),
+              ]),
+              const SizedBox(height: 8),
+              Text('$total acontecimientos confirmados de tus amigos.',
+                style: const TextStyle(color: Color(0xFFDCF3E9),
+                  fontSize: 12)),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NotificationsScreen(),
+                  ),
+                ),
+                icon: const Icon(Icons.favorite_border_rounded),
+                label: const Text('Mis respuestas y reacciones'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Color(0xFFADDCCC))),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        HealthyContextHelpCard(
+          title: '¿Cómo motivar a tus amigos?',
+          message: 'Pide a Mr. Healthy ideas de apoyo y celebración.',
+          actionLabel: 'Consultar al asistente',
+          onOpen: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const NutriChatPage()),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(children: [
+          Icon(Icons.verified_rounded, color: colors.primary, size: 18),
+          const SizedBox(width: 6),
+          Expanded(child: Text('Actividad verificada por Healthy Habit',
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12))),
+        ]),
+      ],
     );
   }
 
@@ -204,74 +291,128 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
     final title = level
         ? '${event.name} alcanzó el nivel ${event.data['level']}'
         : achievement
-            ? '${event.name} consiguió el logro '
-              '${_achievementTitles[event.data['achievementId']] ?? 'nuevo'}'
-            : '${event.name} compartió un hábito completado';
-    final when = event.date.toLocal();
-    final localDate = '${when.day.toString().padLeft(2, '0')}/'
-        '${when.month.toString().padLeft(2, '0')}/${when.year} '
-        '${when.hour.toString().padLeft(2, '0')}:'
-        '${when.minute.toString().padLeft(2, '0')}';
+            ? '${event.name} consiguió un nuevo logro'
+            : '${event.name} completó un hábito';
+    final subtitle = achievement
+        ? _achievementTitles[event.data['achievementId']] ?? 'Meta conseguida'
+        : level
+            ? 'Un paso más en su recorrido'
+            : 'Actividad confirmada por Healthy Habit';
+    final date = event.date.toLocal();
+    final localDate = '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/${date.year} · '
+        '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
+    final colors = Theme.of(context).colorScheme;
+    final accent = level
+        ? const Color(0xFF368DC0)
+        : achievement ? const Color(0xFFD9A448)
+            : const Color(0xFF2A9676);
+    final category = level ? 'NUEVO NIVEL'
+        : achievement ? 'LOGRO DESBLOQUEADO' : 'HÁBITO COMPLETADO';
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(13),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundImage: event.photo.startsWith('https://')
-                  ? NetworkImage(event.photo) : null,
-              child: event.photo.startsWith('https://')
-                  ? null : const Icon(Icons.person_outline_rounded),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Column(
+      margin: EdgeInsets.zero,
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: colors.outlineVariant)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 5,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                accent, accent.withValues(alpha: .25)])),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(children: [
+                  CircleAvatar(
+                    radius: 23,
+                    backgroundColor: colors.primaryContainer,
+                    backgroundImage: event.photo.startsWith('https://')
+                        ? NetworkImage(event.photo) : null,
+                    child: event.photo.startsWith('https://')
+                        ? null : const Icon(Icons.person_outline_rounded),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(event.name, maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colors.onSurface,
+                          fontWeight: FontWeight.w900, fontSize: 15)),
+                      const SizedBox(height: 3),
+                      Text(localDate, style: TextStyle(fontSize: 11,
+                        color: colors.onSurfaceVariant)),
+                    ],
+                  )),
+                  Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: .13),
+                      borderRadius: BorderRadius.circular(12)),
+                    child: Icon(level ? Icons.trending_up_rounded :
+                      achievement ? Icons.emoji_events_rounded :
+                      Icons.verified_rounded, color: accent),
+                  ),
+                ]),
+                const SizedBox(height: 14),
+                Text(category, style: TextStyle(color: accent,
+                  fontSize: 10, fontWeight: FontWeight.w900,
+                  letterSpacing: 1.1)),
+                const SizedBox(height: 5),
                 Text(title, style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: HealthyAdaptive.text)),
-                Text(localDate, style: TextStyle(
-                    fontSize: 11, color: HealthyAdaptive.muted)),
+                  fontSize: 16, fontWeight: FontWeight.w900,
+                  color: colors.onSurface)),
+                const SizedBox(height: 4),
+                Text(subtitle, style: TextStyle(
+                  fontSize: 12, color: colors.onSurfaceVariant)),
+                const Divider(height: 24),
+                Row(children: [
+                  Expanded(child: FilledButton.tonalIcon(
+                    icon: const Icon(Icons.celebration_outlined, size: 18),
+                    label: const Text('Felicitar'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => ReactionPickerDialog(
+                        fromUid: me,
+                        toUid: event.uid,
+                        friendName: event.name,
+                        eventId: event.eventId,
+                        onSent: (emoji) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(
+                              'Tu reacción $emoji se envió correctamente.')));
+                        },
+                      ),
+                    ),
+                  )),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'Ver perfil de ${event.name}',
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PublicProfileScreen(
+                          userId: event.uid,
+                          name: event.name,
+                          username: '',
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.person_search_rounded),
+                  ),
+                ]),
               ],
-            )),
-            Icon(level ? Icons.trending_up_rounded :
-                  achievement ? Icons.emoji_events_rounded :
-                  Icons.verified_rounded,
-              color: HealthyAdaptive.accent),
-          ]),
-          if (!level && !achievement) ...[
-            const SizedBox(height: 9),
-            const Text('Actividad finalizada y confirmada por el servidor.',
-                style: TextStyle(fontSize: 12)),
-          ],
-          const SizedBox(height: 9),
-          Wrap(spacing: 8, children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.add_reaction_outlined, size: 16),
-              label: const Text('Reaccionar'),
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => ReactionPickerDialog(
-                  fromUid: me,
-                  toUid: event.uid,
-                  friendName: event.name,
-                  eventId: event.eventId,
-                ),
-              ),
             ),
-            TextButton(
-              onPressed: () => Navigator.push(context,
-                MaterialPageRoute<void>(
-                  builder: (_) => PublicProfileScreen(
-                    userId: event.uid,
-                    name: event.name,
-                    username: '',
-                  ))),
-              child: const Text('Ver perfil'),
-            ),
-          ]),
-        ]),
+          ),
+        ],
       ),
     );
   }
