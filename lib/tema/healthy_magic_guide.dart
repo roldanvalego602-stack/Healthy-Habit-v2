@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'healthy_ufo_nudge.dart';
 import '../páginas/habitos/habits_screen.dart';
 import '../páginas/habitos/personal_routines_screen.dart';
+import '../páginas/home_section_preferences.dart';
 import '../páginas/catalogo/catalogo_screen.dart';
 import '../páginas/chatbot/nutrichat.dart';
 import '../páginas/tienda/store_screen.dart';
@@ -388,7 +389,56 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
     if (_guideOpen) return;
     setState(() => _guideOpen = true);
     try {
-      await HealthyMagicGuide.open(context, widget.section);
+      if (widget.section == 'inicio') {
+        final action = await showModalBottomSheet<String>(
+          context: context,
+          showDragHandle: true,
+          builder: (sheetContext) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const ListTile(
+                    title: Text('UFO · Asistente de Inicio',
+                      style: TextStyle(fontWeight: FontWeight.w900)),
+                    subtitle: Text('Explora o modifica únicamente '
+                      'la presentación de las tarjetas.'),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.help_outline_rounded),
+                    title: const Text('Explicar esta pantalla'),
+                    subtitle: const Text('Analiza las tarjetas que se muestran'),
+                    onTap: () => Navigator.pop(sheetContext, 'explain'),
+                  ),
+                  for (final mode in const [
+                    ('simple', 'Vista simple', Icons.visibility_outlined),
+                    ('enfoque', 'Modo enfoque', Icons.center_focus_strong),
+                    ('explorar', 'Mostrar todas las tarjetas',
+                      Icons.dashboard_customize_rounded),
+                    ('normal', 'Restablecer Inicio', Icons.restart_alt_rounded),
+                  ])
+                    ListTile(
+                      leading: Icon(mode.$3),
+                      title: Text(mode.$2),
+                      onTap: () => Navigator.pop(sheetContext, mode.$1),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+        if (!mounted || action == null) return;
+        await HapticFeedback.selectionClick();
+        if (!mounted) return;
+        if (action == 'explain') {
+          await HealthyMagicGuide.open(context, widget.section);
+        } else {
+          HomeSectionPreferences.requestPreset(action);
+        }
+      } else {
+        await HealthyMagicGuide.open(context, widget.section);
+      }
     } finally {
       if (mounted) {
         setState(() {
