@@ -23,48 +23,75 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
     app: Firebase.app(), databaseId: 'default');
 
   Future<List<_FriendEvent>> _read(String uid) async {
-    final friends = await AmigosServicio.amigos(uid).first;
-    final ids = friends.docs.map((d) => d.id).take(30).toList();
+    // No usar la primera emisión del stream: puede ser caché obsoleta y
+    // mostrar un feed vacío aunque haya amistades aceptadas en el servidor.
+    final friendSnapshot = await _db.collection('users').doc(uid)
+        .collection('friends').get(const GetOptions(source: Source.server));
+    final ids = friendSnapshot.docs.map((d) => d.id)
+        .where((id) => id.isNotEmpty && id != uid).take(30).toList();
     if (ids.isEmpty) return const [];
-    // Las reglas del servidor son la autoridad sobre visibilidad y amistad;
-    // ninguna fecha, XP o logro se infiere del perfil editable.
-    final profiles = await AmigosServicio.perfiles(ids);
-    final requests = await Future.wait(ids.map((id) =>
-        _db.collection('public_profiles').doc(id)
-          .collection('activity_events')
-          .orderBy('createdAt', descending: true).limit(15).get()));
+
+    // Un perfil de amistad no disponible no invalida los eventos legítimos.
+    Map<String, Map<String, dynamic>> profiles = {};
+    try {
+      profiles = await AmigosServicio.perfiles(ids);
+    } on FirebaseException catch (error) {
+      debugPrint('Feed: perfiles públicos no disponibles: ${error.code}');
+    }
+
     final events = <_FriendEvent>[];
-    for (var i = 0; i < ids.length; i++) {
-      final id = ids[i];
-      final profile = profiles[id] ?? const <String, dynamic>{};
-      for (final event in requests[i].docs) {
-        final data = event.data();
-        if (data['actorUid'] != id ||
-            !const {'level_up', 'habit_completed', 'achievement_unlocked'}
-                .contains(data['kind']) ||
-            data['createdAt'] is! Timestamp) {
-          continue;
+    var denied = 0;
+    var successful = 0;
+    for (final id in ids) {
+      try {
+        final timeline = await _db.collection('public_profiles').doc(id)
+            .collection('activity_events')
+            .orderBy('createdAt', descending: true)
+            .limit(15).get(const GetOptions(source: Source.server));
+        successful++;
+        final profile = profiles[id] ?? const <String, dynamic>{};
+        for (final event in timeline.docs) {
+          final data = event.data();
+          if (data['actorUid'] != id ||
+              !const {'level_up', 'habit_completed', 'achievement_unlocked'}
+                  .contains(data['kind']) ||
+              data['createdAt'] is! Timestamp) {
+            continue;
+          }
+          final level = data['level'];
+          if (data['kind'] == 'level_up' &&
+              (level is! int || level < 2 || level > 1000)) {
+            continue;
+          }
+          final habitId = data['habitId']?.toString() ?? '';
+          if (data['kind'] == 'habit_completed' && habitId.isEmpty) continue;
+          if (data['kind'] == 'achievement_unlocked' &&
+              !const {'primera_meta', 'triple_victoria', 'cinco_logros',
+                'nivel_3', 'nivel_5', 'racha_3', 'racha_7', 'racha_30'}
+                  .contains(data['achievementId'])) {
+            continue;
+          }
+          events.add(_FriendEvent(
+            eventId: event.id, uid: id, data: data,
+            name: (profile['name'] ?? 'Tu amigo').toString(),
+            photo: (profile['photoUrl'] ?? '').toString(),
+            date: (data['createdAt'] as Timestamp).toDate(),
+          ));
         }
-        final level = data['level'];
-        if (data['kind'] == 'level_up' &&
-            (level is! int || level < 2 || level > 1000)) {
-          continue;
-        }
-        final habitId = data['habitId']?.toString() ?? '';
-        if (data['kind'] == 'habit_completed' && habitId.isEmpty) continue;
-        if (data['kind'] == 'achievement_unlocked' &&
-            !const {'primera_meta', 'triple_victoria', 'cinco_logros',
-              'nivel_3', 'nivel_5', 'racha_3', 'racha_7', 'racha_30'}
-                .contains(data['achievementId'])) {
-          continue;
-        }
-        events.add(_FriendEvent(
-          eventId: event.id, uid: id, data: data,
-          name: (profile['name'] ?? 'Tu amigo').toString(),
-          photo: (profile['photoUrl'] ?? '').toString(),
-          date: (data['createdAt'] as Timestamp).toDate(),
-        ));
+      } on FirebaseException catch (error) {
+        // Las amistades antiguas unilateralmente creadas no superan la regla
+        // recíproca de Firestore; no se deben mostrar datos no autorizados.
+        debugPrint('Feed: evento de amigo no disponible (${error.code}).');
+        if (error.code == 'permission-denied') denied++;
       }
+    }
+    if (successful == 0 && denied > 0) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+        message: 'No se autorizó la lectura de eventos. '
+            'Comprueba que las amistades sean recíprocas.',
+      );
     }
     events.sort((a, b) => b.date.compareTo(a.date));
     return events.take(70).toList();
@@ -102,8 +129,12 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
                 if (snapshot.hasError) {
                   return _message(
                     'No se pudo leer la actividad',
-                    'La cronología necesita permisos del servidor para '
-                    'eventos reales. No mostramos logros inventados.',
+                    snapshot.error is FirebaseException &&
+                        (snapshot.error as FirebaseException).code == 'permission-denied'
+                        ? 'No fue posible leer eventos con las reglas actuales. '
+                          'Verifica que ambas cuentas tengan aceptada la amistad.'
+                        : 'No se pudo consultar el servidor. '
+                          'Comprueba la conexión y vuelve a intentar.',
                     action: () => _refresh(uid),
                     label: 'Reintentar',
                   );
@@ -115,8 +146,10 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
                 if (events.isEmpty) {
                   return _message(
                     'Todavía no hay actividad para mostrar',
-                    'Aquí aparecerán los niveles y hábitos completados '
-                    'que el servidor confirme de tus amigos.',
+                    'Las publicaciones aparecen cuando tus amigos '
+                    'alcanzan un nivel o desbloquean un logro confirmado '
+                    'por el servidor. Los hábitos privados no se publican '
+                    'automáticamente.',
                     action: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const BuscarAmigosScreen())),
