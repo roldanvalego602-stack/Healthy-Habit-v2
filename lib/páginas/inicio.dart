@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'perfil/profile_avatar.dart';
 import '../tema/healthy_profile_presentation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -710,6 +709,7 @@ class _HomeScreen2State extends State<HomeScreen2>
             ),
           ),
         ),
+      ),
       ),
       ),
       ),
