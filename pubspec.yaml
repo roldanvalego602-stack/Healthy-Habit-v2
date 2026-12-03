@@ -62,6 +62,7 @@ flutter:
     - assets/logo/MrHealty.png
     - assets/mascot/healthy.png
     - assets/gamificacion/protectores_racha/
+    - assets/animaciones/
     - "assets/monedas/h coin.png"
     - "assets/monedas/h coin premium.png"
     - assets/images/catalogo/
