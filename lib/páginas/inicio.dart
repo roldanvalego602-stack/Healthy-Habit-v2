@@ -564,39 +564,9 @@ class _HomeScreen2State extends State<HomeScreen2>
 
     return Scaffold(
       backgroundColor: AppColors.page,
-      floatingActionButton: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          HealthyMagicGuideButton(
-            section: const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil']
-                [_selectedIndex]),
-          const SizedBox(width: 6),
-          ValueListenableBuilder<bool>(
-            valueListenable: HealthyVoiceGuide.instance.easyNavigation,
-            builder: (context, active, _) => active
-                ? FloatingActionButton.small(
-                    heroTag: 'healthy-easy-navigation',
-                    tooltip: 'Abrir menú de navegación asistida',
-                    onPressed: _openEasyNavigation,
-                    child: const Icon(Icons.accessibility_new_rounded),
-                  )
-                : const SizedBox.shrink(),
-          ),
-          const SizedBox(width: 6),
-          ValueListenableBuilder<bool>(
-            valueListenable: HealthyVoiceGuide.instance.enabled,
-            builder: (context, enabled, _) => enabled
-                ? FloatingActionButton.small(
-                    heroTag: 'healthy-reader',
-                    tooltip: 'Leer pantalla de Healthy Habit',
-                    onPressed: () => HealthyVoiceGuide.instance.readSection(
-                      const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil']
-                          [_selectedIndex]),
-                    child: const Icon(Icons.record_voice_over_rounded),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+      floatingActionButton: HealthyMagicGuideButton(
+        section: const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil']
+            [_selectedIndex],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       body: Stack(children: [
@@ -656,6 +626,7 @@ class _HomeScreen2State extends State<HomeScreen2>
                 selected: _selectedIndex == i,
                 button: true,
                 label: labels[i],
+                hint: 'Mantén presionado para abrir accesos rápidos',
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
                   onLongPress: _openCommandPalette,
@@ -837,6 +808,13 @@ class _HomeScreen2State extends State<HomeScreen2>
                   _selectedIndex = 2;
                 });
               },
+              onQuickAccess: () {
+                if (HealthyVoiceGuide.instance.easyNavigation.value) {
+                  _openEasyNavigation();
+                } else {
+                  _openCommandPalette();
+                }
+              },
             );
           },
         );
@@ -871,6 +849,7 @@ class _HomeContent extends StatelessWidget {
     required this.coins,
     required this.onProfile,
     required this.onStore,
+    required this.onQuickAccess,
   });
 
   final String name;
@@ -889,6 +868,7 @@ class _HomeContent extends StatelessWidget {
   final VoidCallback onHabits;
   final VoidCallback onProfile;
   final VoidCallback onStore;
+  final VoidCallback onQuickAccess;
 
   final DocumentReference<Map<String, dynamic>> userRef;
 
@@ -958,6 +938,12 @@ class _HomeContent extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+              IconButton(
+                key: const ValueKey('home-command-access'),
+                tooltip: 'Ir directo a una función',
+                icon: Icon(Icons.bolt_rounded, color: AppColors.primaryGreen),
+                onPressed: onQuickAccess,
               ),
               SocialNotificationBell(
                 onPressed: () {
