@@ -3,7 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_context_help_card.dart';
-import '../../tema/healthy_float.dart';
 import '../../tema/healthy_visual_mode.dart';
 import '../../servicios/healthy_haptics.dart';
 import '../chatbot/nutrichat.dart';
@@ -19,7 +18,9 @@ class FriendFeedEventPolicy {
 
   static bool isVisible(String friendId, Map<String, dynamic> data) {
     if (data['actorUid'] != friendId ||
-        data['createdAt'] is! Timestamp) return false;
+        data['createdAt'] is! Timestamp) {
+      return false;
+    }
     switch (data['kind']) {
       case 'level_up':
         final level = data['level'];
