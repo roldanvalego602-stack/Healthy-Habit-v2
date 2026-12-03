@@ -34,6 +34,22 @@ class HomeSectionPreferences extends StatefulWidget {
     'coins', 'level', 'stats', 'mission', 'achievements',
   };
 
+  // Perfiles del UFO. Solo ajustan tarjetas locales, nunca Firestore.
+  static final ValueNotifier<String?> presetRequest = ValueNotifier(null);
+
+  static Set<String> preset(String name) => switch (name) {
+    'simple' => {'coins', 'mission', 'shortcuts'},
+    'enfoque' => {'mission', 'stats', 'coins'},
+    'explorar' => sections.keys.toSet(),
+    _ => {...defaultVisible},
+  };
+
+  static void requestPreset(String name) {
+    presetRequest.value = null;
+    presetRequest.value = name;
+  }
+
+
   @override
   State<HomeSectionPreferences> createState() => _HomeSectionPreferencesState();
 }
@@ -45,7 +61,20 @@ class _HomeSectionPreferencesState extends State<HomeSectionPreferences> {
   @override
   void initState() {
     super.initState();
+    HomeSectionPreferences.presetRequest.addListener(_applyPreset);
     _load();
+  }
+
+  void _applyPreset() {
+    final preset = HomeSectionPreferences.presetRequest.value;
+    if (preset == null || !mounted) return;
+    _save(HomeSectionPreferences.preset(preset));
+  }
+
+  @override
+  void dispose() {
+    HomeSectionPreferences.presetRequest.removeListener(_applyPreset);
+    super.dispose();
   }
 
   @override
