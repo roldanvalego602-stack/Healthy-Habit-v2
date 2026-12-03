@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthy_habit/tema/healthy_context_help_card.dart';
+import 'package:healthy_habit/páginas/tienda/healthy_mascot_live.dart';
 
 void main() {
   testWidgets('tarjeta contextual abre la ayuda sin controles flotantes',
@@ -14,6 +15,7 @@ void main() {
       )),
     ));
     expect(find.text('¿Tienes dudas?'), findsOneWidget);
+    expect(find.byType(HealthyMascotLive), findsOneWidget);
     expect(find.byKey(const ValueKey('mr-healthy-context-card')),
       findsOneWidget);
     await tester.tap(find.text('¿Tienes dudas?'));
