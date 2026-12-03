@@ -28,6 +28,7 @@ import 'habit_add_sheet.dart';
 import 'habit_popularity_service.dart';
 import 'habit_recommendation_service.dart';
 import '../../servicios/healthy_personalization.dart';
+import '../../servicios/habit_next_session.dart';
 import 'modelo/habit.dart';
 import 'registrar_habito_screen.dart';
 import 'personal_routines_screen.dart';
@@ -772,9 +773,94 @@ class _HabitsScreenState extends State<HabitsScreen> {
         message.startsWith('Este hábito'));
   }
 
+  bool _checkingNextSession = false;
+
+  Future<bool> _checkPeriodBeforeRegister(_ActiveHabitEntry entry) async {
+    if (!BetaHabitGateway.enabled || _userDoc == null) return true;
+    if (_checkingNextSession) return false;
+    setState(() => _checkingNextSession = true);
+    try {
+      final attemptRef = _userDoc!.collection('user_habits')
+          .doc(entry.habit.id).collection('attempts').doc(entry.attempt.id);
+      final snapshot = await attemptRef.get(
+        const GetOptions(source: Source.server));
+      if (!snapshot.exists) return true;
+      final data = snapshot.data()!;
+      final zone = data['calendarTimeZone']?.toString() ?? 'UTC';
+      final frequency = data['frequencyType']?.toString() ??
+          entry.attempt.frequencyType;
+      final limit = (data['registrationsPerPeriod'] as num?)?.toInt()
+          ?? entry.attempt.registrationsPerPeriod;
+      final calendar = HabitNextSession.period(
+        now: DateTime.now(), frequency: frequency, zone: zone);
+      final periodDoc = await attemptRef.collection('registration_periods')
+          .doc(calendar.key).get(const GetOptions(source: Source.server));
+      final count = (periodDoc.data()?['count'] as num?)?.toInt() ?? 0;
+      final legacy = entry.habit.id == 'hidr_001'
+          ? await attemptRef.collection('registration_days')
+              .doc(DateTime.now().toUtc().toIso8601String().substring(0, 10))
+              .get(const GetOptions(source: Source.server))
+          : null;
+      if (!mounted) return false;
+      if (count >= limit || legacy?.exists == true) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24)),
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.schedule_rounded, size: 42,
+                    color: Theme.of(dialogContext).colorScheme.primary),
+                  const SizedBox(height: 12),
+                  Text(frequency == 'weekly'
+                      ? 'Ya completaste las sesiones de esta semana'
+                      : 'Ya registraste el hábito hoy',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 10),
+                  const Text('Tu registro está guardado. '
+                    'El siguiente periodo todavía no comienza.',
+                    textAlign: TextAlign.center),
+                  const SizedBox(height: 10),
+                  Text('Tu próxima sesión comienza el '
+                      '${HabitNextSession.display(calendar.next)}.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: Theme.of(dialogContext).colorScheme.primary)),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text('Entendido')),
+                ],
+              ),
+            ),
+          ),
+        );
+        return false;
+      }
+      return true;
+    } on FirebaseException catch (error) {
+      // Nunca afirmar que el plazo terminó sin haber leído el servidor.
+      debugPrint('No se pudo verificar el periodo: ${error.code}');
+      return true; // El backend seguirá aplicando el límite real.
+    } catch (error) {
+      debugPrint('Calendario del intento no disponible: $error');
+      return true;
+    } finally {
+      if (mounted) setState(() => _checkingNextSession = false);
+    }
+  }
+
   Future<void> _abrirRegistroHabito(_ActiveHabitEntry entry) async {
     final habit = entry.habit;
     final attempt = entry.attempt;
+    if (!await _checkPeriodBeforeRegister(entry) || !mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
