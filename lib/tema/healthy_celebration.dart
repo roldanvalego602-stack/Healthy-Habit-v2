@@ -9,6 +9,68 @@ import 'cosmos_interaction_fx.dart';
 class HealthyNotice {
   const HealthyNotice._();
 
+  /// Aviso de función no implementada o retenida para una fase posterior.
+  /// Solo informa: no escribe datos, no concede recompensas y no navega.
+  /// Sigue el modo de movimiento reducido del dispositivo.
+  static void beta(
+    BuildContext context, {
+    required String feature,
+    String? detail,
+  }) {
+    if (!context.mounted) return;
+    final theme = Theme.of(context).colorScheme;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      key: const ValueKey('healthy-beta-unavailable-notice'),
+      behavior: SnackBarBehavior.fixed,
+      duration: const Duration(milliseconds: 3600),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      backgroundColor: theme.surface,
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: theme.tertiary.withValues(alpha: .7)),
+      ),
+      content: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: HealthyVisualEffects.duration(
+          context, const Duration(milliseconds: 340)),
+        curve: Curves.easeOutBack,
+        builder: (context, progress, child) => Transform.translate(
+          offset: Offset(0, 12 * (1 - progress)),
+          child: Opacity(opacity: progress.clamp(0.0, 1.0), child: child),
+        ),
+        child: Row(children: [
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: theme.tertiaryContainer,
+              borderRadius: BorderRadius.circular(13)),
+            child: Icon(Icons.construction_rounded,
+              color: theme.onTertiaryContainer, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('No disponible en la fase Beta',
+                style: TextStyle(
+                  color: theme.onSurface, fontWeight: FontWeight.w900,
+                  fontSize: 13)),
+              const SizedBox(height: 3),
+              Text(detail == null ? feature : '$feature · $detail',
+                maxLines: 3, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: theme.onSurfaceVariant,
+                  fontSize: 12)),
+            ],
+          )),
+        ]),
+      ),
+    ));
+  }
+
   static void show(BuildContext context, String text, {
     bool error = false,
   }) {
