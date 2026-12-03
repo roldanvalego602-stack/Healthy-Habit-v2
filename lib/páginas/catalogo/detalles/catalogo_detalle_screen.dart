@@ -72,6 +72,52 @@ class CatalogoDetalleScreen extends StatelessWidget {
             radio: 24,
             usarHero: true,
           ),
+          if (item.categoria == 'Ejercicios' && item.imagen.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                key: const ValueKey('catalogo-ampliar-ejercicio'),
+                icon: const Icon(Icons.zoom_in_rounded),
+                label: const Text('Ampliar imagen'),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (dialogContext) => Dialog(
+                    insetPadding: const EdgeInsets.all(12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(children: [
+                            Expanded(child: Text(item.titulo,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800))),
+                            IconButton(
+                              tooltip: 'Cerrar imagen ampliada',
+                              onPressed: () => Navigator.pop(dialogContext),
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                          ]),
+                          SizedBox(
+                            height: MediaQuery.sizeOf(dialogContext).height * .65,
+                            child: InteractiveViewer(
+                              minScale: 1,
+                              maxScale: 5,
+                              child: CatalogoMedia(
+                                item: item,
+                                altura: MediaQuery.sizeOf(dialogContext).height * .65,
+                                radio: 8,
+                              ),
+                            ),
+                          ),
+                          const Text('Amplía la imagen con dos dedos.'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(22),
