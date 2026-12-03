@@ -776,7 +776,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
   bool _checkingNextSession = false;
 
   Future<bool> _checkPeriodBeforeRegister(_ActiveHabitEntry entry) async {
-    if (!BetaHabitGateway.enabled || _userDoc == null) return true;
+    if (_userDoc == null) return true;
     if (_checkingNextSession) return false;
     setState(() => _checkingNextSession = true);
     try {
@@ -786,6 +786,16 @@ class _HabitsScreenState extends State<HabitsScreen> {
         const GetOptions(source: Source.server));
       if (!snapshot.exists) return true;
       final data = snapshot.data()!;
+      // Esta fecha también se mantiene en el recorrido de desarrollo.
+      // El aviso debe presentarse ANTES de abrir RegistrarHabitoScreen.
+      final nextRaw = data['nextAvailableAt'];
+      final nextAvailableAt = nextRaw is Timestamp
+          ? nextRaw.toDate()
+          : nextRaw is DateTime
+              ? nextRaw
+              : nextRaw is String
+                  ? DateTime.tryParse(nextRaw)
+                  : null;
       final zone = data['calendarTimeZone']?.toString() ?? 'UTC';
       final frequency = data['frequencyType']?.toString() ??
           entry.attempt.frequencyType;
@@ -802,7 +812,12 @@ class _HabitsScreenState extends State<HabitsScreen> {
               .get(const GetOptions(source: Source.server))
           : null;
       if (!mounted) return false;
-      if (count >= limit || legacy?.exists == true) {
+      final nextByCooldown = nextAvailableAt != null &&
+          nextAvailableAt.isAfter(DateTime.now());
+      if (count >= limit || legacy?.exists == true || nextByCooldown) {
+        final nextSession = nextByCooldown
+            ? nextAvailableAt
+            : calendar.next;
         await showDialog<void>(
           context: context,
           builder: (dialogContext) => Dialog(
@@ -828,7 +843,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
                     textAlign: TextAlign.center),
                   const SizedBox(height: 10),
                   Text('Tu próxima sesión comienza el '
-                      '${HabitNextSession.display(calendar.next)}.',
+                      '${HabitNextSession.display(nextSession)}.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
@@ -848,10 +863,15 @@ class _HabitsScreenState extends State<HabitsScreen> {
     } on FirebaseException catch (error) {
       // Nunca afirmar que el plazo terminó sin haber leído el servidor.
       debugPrint('No se pudo verificar el periodo: ${error.code}');
-      return true; // El backend seguirá aplicando el límite real.
+      // Sin conexión, no afirmar erróneamente que ya puede registrar.
+      if (mounted) _showMessage(
+          'No se pudo consultar tu próxima sesión. Comprueba la conexión.');
+      return false;
     } catch (error) {
       debugPrint('Calendario del intento no disponible: $error');
-      return true;
+      if (mounted) _showMessage(
+          'No se pudo comprobar el horario del hábito. Inténtalo de nuevo.');
+      return false;
     } finally {
       if (mounted) setState(() => _checkingNextSession = false);
     }
