@@ -7,6 +7,30 @@ import 'buscar_amigos_screen.dart';
 import 'perfil_muestra.dart';
 import 'reaction_picker_dialog.dart';
 
+/// Filtra únicamente sucesos firmados por la transacción oficial.
+class FriendFeedEventPolicy {
+  const FriendFeedEventPolicy._();
+
+  static bool isVisible(String friendId, Map<String, dynamic> data) {
+    if (data['actorUid'] != friendId ||
+        data['createdAt'] is! Timestamp) return false;
+    switch (data['kind']) {
+      case 'level_up':
+        final level = data['level'];
+        return level is int && level >= 2 && level <= 1000;
+      case 'habit_completed':
+        return (data['habitId']?.toString() ?? '').isNotEmpty;
+      case 'achievement_unlocked':
+        return const {
+          'primera_meta', 'triple_victoria', 'cinco_logros',
+          'nivel_3', 'nivel_5', 'racha_3', 'racha_7', 'racha_30',
+        }.contains(data['achievementId']);
+      default:
+        return false;
+    }
+  }
+}
+
 /// Cronología de eventos confirmados por el servidor, nunca estados de perfil
 /// presentados como noticias. Solo lectura; no concede premios ni XP.
 class FeedAmigosScreen extends StatefulWidget {
@@ -55,25 +79,7 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
         final profile = profiles[id] ?? const <String, dynamic>{};
         for (final event in timeline.docs) {
           final data = event.data();
-          if (data['actorUid'] != id ||
-              !const {'level_up', 'habit_completed', 'achievement_unlocked'}
-                  .contains(data['kind']) ||
-              data['createdAt'] is! Timestamp) {
-            continue;
-          }
-          final level = data['level'];
-          if (data['kind'] == 'level_up' &&
-              (level is! int || level < 2 || level > 1000)) {
-            continue;
-          }
-          final habitId = data['habitId']?.toString() ?? '';
-          if (data['kind'] == 'habit_completed' && habitId.isEmpty) continue;
-          if (data['kind'] == 'achievement_unlocked' &&
-              !const {'primera_meta', 'triple_victoria', 'cinco_logros',
-                'nivel_3', 'nivel_5', 'racha_3', 'racha_7', 'racha_30'}
-                  .contains(data['achievementId'])) {
-            continue;
-          }
+          if (!FriendFeedEventPolicy.isVisible(id, data)) continue;
           events.add(_FriendEvent(
             eventId: event.id, uid: id, data: data,
             name: (profile['name'] ?? 'Tu amigo').toString(),
