@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_magic_guide.dart';
+import '../../tema/healthy_celebration.dart';
 import '../../tema/cosmos_theme.dart';
 import '../../tema/healthy_coin.dart';
 import 'challenge_progress_policy.dart';
@@ -950,8 +951,14 @@ class _ChallengeCard extends StatelessWidget {
               icon: BetaHabitGateway.enabled
                   ? Icons.card_giftcard_rounded
                   : Icons.verified_user_outlined,
-              onPressed: !BetaHabitGateway.enabled || processing
-                  ? null : onClaim,
+              onPressed: processing
+                  ? null
+                  : BetaHabitGateway.enabled
+                      ? onClaim
+                      : () => HealthyNotice.beta(context,
+                          feature: 'Recompensas de desafíos',
+                          detail: 'Requieren verificación oficial '
+                              'del servidor antes de entregar XP o monedas.'),
               background: const Color(0xFF00A875),
             )
           else if (isClaimed)
