@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_context_help_card.dart';
+import '../../servicios/healthy_haptics.dart';
+import '../chatbot/nutrichat.dart';
 import '../../guia/guide_target.dart';
 import '../../tema/cosmos_theme.dart';
 import '../../tema/healthy_motion.dart';
@@ -567,6 +570,22 @@ class _StoreScreenState extends State<StoreScreen> {
                     ),
                   ),
                 ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+                    child: HealthyContextHelpCard(
+                      title: '¿Qué accesorio elegir?',
+                      message: 'Mr. Healthy puede ayudarte a explorar '
+                          'las recompensas y estilos disponibles.',
+                      actionLabel: 'Pedir una recomendación',
+                      onOpen: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NutriChatPage(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 SliverToBoxAdapter(child: RepaintBoundary(
                   key: HealthyGuideTargets.shopCategories,
                   child: _categoryFilters())),
@@ -745,7 +764,18 @@ class _StoreScreenState extends State<StoreScreen> {
                 for (final item in offers)
                   SizedBox(
                     width: cardWidth,
-                    child: _dailyOfferTile(item, state),
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey('oferta-animada-${item.id}'),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: HealthyVisualEffects.duration(
+                        context, const Duration(milliseconds: 390)),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, child) => Transform.translate(
+                        offset: Offset(0, 12 * (1 - value)),
+                        child: Opacity(opacity: value, child: child),
+                      ),
+                      child: _dailyOfferTile(item, state),
+                    ),
                   ),
               ],
             );
@@ -766,7 +796,10 @@ class _StoreScreenState extends State<StoreScreen> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('oferta-inicio-${item.id}'),
-        onTap: () => _showFeaturedPreview(item, state),
+        onTap: () {
+          HealthyHaptics.selection();
+          _showFeaturedPreview(item, state);
+        },
         child: Container(
           height: 254,
           decoration: BoxDecoration(
