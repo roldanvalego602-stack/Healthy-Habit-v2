@@ -1111,7 +1111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   return;
                 }
                 await HealthyHaptics.success();
-                if (!mounted) return;
+                if (!context.mounted) return;
                 HealthyNotice.show(context,
                   'Se solicitó vibración al dispositivo. '
                   'Si no se percibe, revisa los ajustes hápticos de Android.');
