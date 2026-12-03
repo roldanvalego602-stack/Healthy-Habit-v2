@@ -3,6 +3,8 @@ import '../../guia/guide_target.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
 import 'catalogo_media.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_context_help_card.dart';
+import '../chatbot/nutrichat.dart';
 import '../../tema/cosmos_theme.dart';
 import 'datos/catalogo_datos.dart';
 import 'datos/bebidas_catalogo.dart';
@@ -549,6 +551,20 @@ class _CatalogoScreenState extends State<CatalogoScreen>
               ],
             ),
           ]),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 6, 18, 10),
+          child: HealthyContextHelpCard(
+            title: '¿Tienes dudas? Pregúntale a Mr. Healthy',
+            message: 'Explora alimentos, ejercicios y recomendaciones '
+                'con ayuda del asistente.',
+            actionLabel: 'Abrir el chatbot',
+            onOpen: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NutriChatPage(),
+              ),
+            ),
           ),
         ),
         if (_tabs.index == 0 &&
