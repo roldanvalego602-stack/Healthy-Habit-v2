@@ -10,16 +10,65 @@ class HealthyContextHelpCard extends StatelessWidget {
     required this.message,
     required this.onOpen,
     this.actionLabel = 'Preguntar a Mr. Healthy',
+    this.compact = false,
   });
 
   final String title;
   final String message;
   final String actionLabel;
+  final bool compact;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    if (compact) {
+      return Semantics(
+        button: true,
+        label: title,
+        child: Material(
+          color: colors.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const ValueKey('mr-healthy-context-card-compact'),
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  const SizedBox(
+                    width: 38, height: 38,
+                    child: HealthyMascotLive(size: 38),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                    size: 15, color: colors.primary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       container: true,
       child: Material(
