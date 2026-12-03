@@ -7,6 +7,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
+import '../../tema/healthy_context_help_card.dart';
+import '../chatbot/nutrichat.dart';
 import '../../tema/cosmos_theme.dart';
 import '../../tema/healthy_coin.dart';
 import '../../tema/healthy_motion.dart';
@@ -1094,6 +1096,19 @@ class _HabitsScreenState extends State<HabitsScreen> {
                               height: 1.45,
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          HealthyContextHelpCard(
+                            title: '¿Qué hábito te conviene?',
+                            message: 'Pide a Mr. Healthy una explicación '
+                                'de las opciones disponibles.',
+                            actionLabel: 'Preguntar al asistente',
+                            onOpen: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const NutriChatPage(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
                           if (_pendientes.isNotEmpty) ...[
                             _avisoPendientes(),
                             const SizedBox(height: 14),
