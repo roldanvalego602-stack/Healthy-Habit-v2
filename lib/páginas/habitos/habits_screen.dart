@@ -805,7 +805,25 @@ class _HabitsScreenState extends State<HabitsScreen> {
         now: DateTime.now(), frequency: frequency, zone: zone);
       final periodDoc = await attemptRef.collection('registration_periods')
           .doc(calendar.key).get(const GetOptions(source: Source.server));
-      final count = (periodDoc.data()?['count'] as num?)?.toInt() ?? 0;
+      var count = (periodDoc.data()?['count'] as num?)?.toInt() ?? 0;
+      // El cliente debug heredado guarda los registros en logs y no en
+      // registration_periods. Contarlos evita abrir el formulario cuando
+      // el hábito ya agotó las sesiones del día o la semana.
+      if (!BetaHabitGateway.enabled && !periodDoc.exists) {
+        final logs = await attemptRef.collection('logs')
+            .orderBy('createdAt', descending: true)
+            .limit(120)
+            .get(const GetOptions(source: Source.server));
+        count = logs.docs.where((log) {
+          final createdAt = log.data()['createdAt'];
+          if (createdAt is! Timestamp) return false;
+          return HabitNextSession.period(
+            now: createdAt.toDate(),
+            frequency: frequency,
+            zone: zone,
+          ).key == calendar.key;
+        }).length;
+      }
       final legacy = entry.habit.id == 'hidr_001'
           ? await attemptRef.collection('registration_days')
               .doc(DateTime.now().toUtc().toIso8601String().substring(0, 10))
