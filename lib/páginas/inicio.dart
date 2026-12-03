@@ -632,7 +632,9 @@ class _HomeScreen2State extends State<HomeScreen2>
                   onTap: () {
                     if (_selectedIndex != i) {
                       HealthyRetroSoundService.play('tap');
-                      unawaited(HapticFeedback.selectionClick());
+                      if (HealthyVoiceGuide.instance.easyNavigation.value) {
+                        unawaited(HapticFeedback.selectionClick());
+                      }
                       setState(() => _selectedIndex = i);
                       unawaited(HealthyVoiceGuide.instance.readSection(
                         const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][i],
