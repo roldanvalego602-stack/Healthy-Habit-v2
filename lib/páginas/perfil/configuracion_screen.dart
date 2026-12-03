@@ -863,7 +863,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: 'Requiere eliminación segura desde backend',
             ),
           ]),
-          _section('ACCESIBILIDAD', Icons.accessibility_new_rounded, [
+          ExpansionTile(
+            key: const ValueKey('configuracion-menu-accesibilidad'),
+            leading: const Icon(Icons.accessibility_new_rounded),
+            title: const Text('ACCESIBILIDAD', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('Mostrar u ocultar herramientas de accesibilidad'),
+            initiallyExpanded: false,
+            children: [
             ValueListenableBuilder<bool>(
               valueListenable: HealthyVoiceGuide.instance.easyNavigation,
               builder: (context, active, _) => SwitchListTile.adaptive(
@@ -990,7 +996,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               subtitle: 'Instrucciones para activar TalkBack en Android',
             ),
-          ]),
+            ],
+          ),
           _section('EXPERIENCIA VISUAL', Icons.visibility_outlined, [
             _action(
               'Tema',
