@@ -482,6 +482,7 @@ class _HomeScreen2State extends State<HomeScreen2>
     );
     if (!mounted || selected == null) return;
     await HapticFeedback.selectionClick();
+    if (!mounted) return;
     if (selected < 5) {
       setState(() => _selectedIndex = selected);
       unawaited(HealthyVoiceGuide.instance.readSection(
