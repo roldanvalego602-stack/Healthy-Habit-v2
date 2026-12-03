@@ -18,6 +18,7 @@ import 'tema/healthy_motion.dart';
 import 'tema/healthy_float.dart';
 import 'servicios/preferencias_app.dart';
 import 'servicios/healthy_voice_guide.dart';
+import 'servicios/healthy_haptics.dart';
 import 'servicios/healthy_reminders_service.dart';
 import 'servicios/healthy_public_profile_service.dart';
 import 'servicios/shop_demo_bootstrap.dart';
@@ -55,6 +56,7 @@ Future<void> main() async {
     await HealthyVisualController.instance.load();
   await HealthyUfoVisibility.load();
   await HealthyVoiceGuide.instance.load();
+  await HealthyHaptics.load();
     runApp(const HealthyOfflineCompanionApp());
     return;
   }
