@@ -41,6 +41,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _accessibilityOpen = false;
 
   // Controladores y servicio de autenticación
   final TextEditingController _emailController = TextEditingController();
@@ -241,6 +242,42 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const SizedBox(height: 12),
 
+              Semantics(
+                button: true,
+                expanded: _accessibilityOpen,
+                child: Material(
+                  color: HealthyAdaptive.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    key: const ValueKey('login-accesibilidad-menu'),
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => setState(
+                      () => _accessibilityOpen = !_accessibilityOpen),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13, vertical: 12),
+                      child: Row(children: [
+                        Icon(Icons.accessibility_new_rounded,
+                          color: AppColors.greenDark),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text('Opciones de accesibilidad',
+                            style: TextStyle(fontWeight: FontWeight.w800)),
+                        ),
+                        Icon(_accessibilityOpen
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                alignment: Alignment.topCenter,
+                curve: Curves.easeInOutCubic,
+                child: _accessibilityOpen
+                    ? Column(children: [
               AnimatedBuilder(
                 animation: HealthyVisualController.instance,
                 builder: (context, _) => Semantics(
@@ -342,6 +379,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+
+                      ])
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(height: 14),
 
               // Logo real de Healthy Habit
               Center(
