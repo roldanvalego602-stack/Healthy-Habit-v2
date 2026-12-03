@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../../guia/guide_target.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
 import 'catalogo_media.dart';
@@ -35,6 +36,7 @@ class _CatalogoScreenState extends State<CatalogoScreen>
   OrdenCatalogo _orden = OrdenCatalogo.relevancia;
   final Set<String> _comparar = <String>{};
   String? _grupoVisual;
+  bool _showTools = true;
 
   @override
   void initState() {
@@ -47,10 +49,24 @@ class _CatalogoScreenState extends State<CatalogoScreen>
           _orden = OrdenCatalogo.relevancia;
           _comparar.clear();
           _grupoVisual = null;
+          _showTools = true;
           _buscador.clear();
         });
       }
     });
+  }
+
+  bool _onResultsScroll(ScrollNotification notification) {
+    if (notification is UserScrollNotification &&
+        notification.depth == 0) {
+      final direction = notification.direction;
+      if (direction == ScrollDirection.reverse && _showTools) {
+        setState(() => _showTools = false);
+      } else if (direction == ScrollDirection.forward && !_showTools) {
+        setState(() => _showTools = true);
+      }
+    }
+    return false;
   }
 
   @override
@@ -455,6 +471,12 @@ class _CatalogoScreenState extends State<CatalogoScreen>
         ),
       ),
       body: Column(children: [
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _showTools
+              ? Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
           child: TextField(
@@ -576,12 +598,28 @@ class _CatalogoScreenState extends State<CatalogoScreen>
               style: TextStyle(color: _gris, fontSize: 11),
             ),
           ),
-        Expanded(child: AnimatedSwitcher(
+              ])
+              : const SizedBox.shrink(),
+        ),
+        if (!_showTools)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const ValueKey('catalogo-mostrar-filtros'),
+              onPressed: () => setState(() => _showTools = true),
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: const Text('Mostrar filtros'),
+            ),
+          ),
+        Expanded(child: NotificationListener<ScrollNotification>(
+          onNotification: _onResultsScroll,
+          child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 240),
           child: KeyedSubtree(
             key: ValueKey('${_tabs.index}-$_vista-$_filtro-$_orden-${_buscador.text}-$_grupoVisual'),
             child: lista,
           ),
+        ),
         )),
       ]),
       floatingActionButton: _comparar.length >= 2
