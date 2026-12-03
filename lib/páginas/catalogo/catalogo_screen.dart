@@ -601,16 +601,6 @@ class _CatalogoScreenState extends State<CatalogoScreen>
               ])
               : const SizedBox.shrink(),
         ),
-        if (!_showTools)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: const ValueKey('catalogo-mostrar-filtros'),
-              onPressed: () => setState(() => _showTools = true),
-              icon: const Icon(Icons.tune_rounded, size: 18),
-              label: const Text('Mostrar filtros'),
-            ),
-          ),
         Expanded(child: NotificationListener<ScrollNotification>(
           onNotification: _onResultsScroll,
           child: AnimatedSwitcher(
