@@ -21,4 +21,24 @@ void main() {
     await tester.tap(find.text('¿Tienes dudas?'));
     expect(opened, 1);
   });
+  testWidgets('tarjeta compacta mantiene mascota y acceso sin ocupar la lista',
+      (tester) async {
+    var opened = false;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: HealthyContextHelpCard(
+        compact: true,
+        title: '¿Dudas? Pregúntale a Mr. Healthy',
+        message: 'Ayuda del catálogo',
+        onOpen: () => opened = true,
+      )),
+    ));
+    expect(find.byKey(const ValueKey('mr-healthy-context-card-compact')),
+      findsOneWidget);
+    expect(find.byType(HealthyMascotLive), findsOneWidget);
+    expect(find.text('Ayuda del catálogo'), findsNothing);
+    await tester.tap(find.byKey(
+      const ValueKey('mr-healthy-context-card-compact')));
+    expect(opened, isTrue);
+  });
+
 }
