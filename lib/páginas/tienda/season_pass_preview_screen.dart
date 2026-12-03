@@ -35,7 +35,7 @@ class _SeasonPassPreviewScreenState extends State<SeasonPassPreviewScreen> {
   void _explain(String product) {
     HealthyNotice.beta(context,
       feature: product,
-      detail: 'Vista académica sin pagos ni recompensas reales.');
+      detail: 'No se realiza ningún cargo ni se entregan recompensas.');
   }
 
   Widget _reward({
