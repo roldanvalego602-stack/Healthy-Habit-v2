@@ -42,7 +42,10 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
     final events = <_FriendEvent>[];
     var denied = 0;
     var successful = 0;
-    for (final id in ids) {
+    var failed = 0;
+    // Consultas independientes en paralelo: una amistad lenta no bloquea
+    // la lectura de todas las demás y no se pierden eventos válidos.
+    await Future.wait(ids.map((id) async {
       try {
         final timeline = await _db.collection('public_profiles').doc(id)
             .collection('activity_events')
@@ -82,8 +85,16 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
         // Las amistades antiguas unilateralmente creadas no superan la regla
         // recíproca de Firestore; no se deben mostrar datos no autorizados.
         debugPrint('Feed: evento de amigo no disponible (${error.code}).');
+        failed++;
         if (error.code == 'permission-denied') denied++;
       }
+    }));
+    if (successful == 0 && failed > 0 && denied == 0) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'unavailable',
+        message: 'No se pudieron consultar las actividades de tus amigos.',
+      );
     }
     if (successful == 0 && denied > 0) {
       throw FirebaseException(
