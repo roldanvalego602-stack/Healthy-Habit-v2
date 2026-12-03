@@ -816,7 +816,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
           nextAvailableAt.isAfter(DateTime.now());
       if (count >= limit || legacy?.exists == true || nextByCooldown) {
         final nextSession = nextByCooldown
-            ? nextAvailableAt
+            ? nextAvailableAt!
             : calendar.next;
         await showDialog<void>(
           context: context,
