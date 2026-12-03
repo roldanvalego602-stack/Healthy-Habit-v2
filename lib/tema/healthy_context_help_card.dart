@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../páginas/tienda/healthy_mascot_live.dart';
 
 /// Acceso contextual al asistente: no se superpone a otros controles.
 /// No envía información de la pantalla al chatbot automáticamente.
@@ -9,13 +10,11 @@ class HealthyContextHelpCard extends StatelessWidget {
     required this.message,
     required this.onOpen,
     this.actionLabel = 'Preguntar a Mr. Healthy',
-    this.icon = Icons.smart_toy_outlined,
   });
 
   final String title;
   final String message;
   final String actionLabel;
-  final IconData icon;
   final VoidCallback onOpen;
 
   @override
@@ -39,14 +38,20 @@ class HealthyContextHelpCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Icon(icon, size: 25, color: colors.onPrimaryContainer),
+                Semantics(
+                  image: true,
+                  label: 'Mr. Healthy, mascota de Healthy Habit',
+                  child: Container(
+                    width: 64,
+                    height: 68,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(17),
+                    ),
+                    child: const RepaintBoundary(
+                      child: HealthyMascotLive(size: 58),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
