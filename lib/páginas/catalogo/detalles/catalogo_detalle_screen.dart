@@ -68,7 +68,7 @@ class CatalogoDetalleScreen extends StatelessWidget {
         children: [
           CatalogoMedia(
             item: item,
-            altura: 190,
+            altura: item.categoria == 'Ejercicios' ? 290 : 190,
             radio: 24,
             usarHero: true,
           ),
