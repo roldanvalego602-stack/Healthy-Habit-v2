@@ -10,7 +10,7 @@ import '../páginas/catalogo/catalogo_screen.dart';
 import '../páginas/chatbot/nutrichat.dart';
 import '../páginas/tienda/store_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../servicios/healthy_haptics.dart';
 import 'package:flutter/gestures.dart';
 import '../guia/healthy_ufo_visual.dart';
 import '../servicios/healthy_retro_sound_service.dart';
@@ -429,7 +429,7 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
           ),
         );
         if (!mounted || action == null) return;
-        await HapticFeedback.selectionClick();
+        await HealthyHaptics.selection();
         if (!mounted) return;
         if (action == 'explain') {
           await HealthyMagicGuide.open(context, widget.section);
@@ -591,7 +591,7 @@ class _HealthyMagicGuideButtonState extends State<HealthyMagicGuideButton>
                   _tip = null;
                   _expanded = false;
                 });
-                unawaited(HapticFeedback.mediumImpact());
+                unawaited(HealthyHaptics.success());
               },
               child: Tooltip(
                 message: _expanded
