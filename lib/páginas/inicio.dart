@@ -981,17 +981,6 @@ class _HomeContent extends StatelessWidget {
             'Continúa con tus hábitos de hoy.',
             style: TextStyle(color: AppColors.textGrey),
           ),
-          const SizedBox(height: 15),
-          HealthyContextHelpCard(
-            title: '¿Necesitas orientación?',
-            message: 'Mr. Healthy te ayuda a elegir el siguiente paso.',
-            actionLabel: 'Preguntarle',
-            onOpen: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const NutriChatPage(),
-              ),
-            ),
-          ),
           const SizedBox(height: 14),
 
           // HABIT COINS
@@ -1166,6 +1155,19 @@ class _HomeContent extends StatelessWidget {
           if (visible.contains('achievements')) _achievement(context),
 
           const SizedBox(height: 16),
+          const SizedBox(height: 15),
+          HealthyContextHelpCard(
+            title: '¿Necesitas orientación?',
+            message: 'Mr. Healthy te ayuda a elegir el siguiente paso.',
+            actionLabel: 'Preguntarle',
+            onOpen: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NutriChatPage(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
 
           if (visible.contains('mascot')) _mascot(context),
         ],
