@@ -852,6 +852,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ]),
           _section('ACCESIBILIDAD', Icons.accessibility_new_rounded, [
             ValueListenableBuilder<bool>(
+              valueListenable: HealthyVoiceGuide.instance.easyNavigation,
+              builder: (context, active, _) => SwitchListTile.adaptive(
+                key: const ValueKey('configuracion-navegacion-asistida'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Menú de navegación asistida'),
+                subtitle: const Text(
+                  'Activa un menú con controles grandes para cambiar '
+                  'de sección, abrir el asistente y escuchar instrucciones.'),
+                value: active,
+                onChanged: (value) async {
+                  try {
+                    await HealthyVoiceGuide.instance.setEasyNavigation(value);
+                  } catch (_) {
+                    if (mounted) {
+                      _message('No se pudo guardar la navegación asistida.');
+                    }
+                  }
+                },
+              ),
+            ),
+
+            ValueListenableBuilder<bool>(
               valueListenable: HealthyVoiceGuide.instance.enabled,
               builder: (context, active, _) => SwitchListTile(
                 key: const ValueKey('configuracion-lector-healthy-habit'),
