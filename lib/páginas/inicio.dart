@@ -6,6 +6,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../tema/healthy_theme.dart';
 import '../tema/cosmos_theme_sync.dart';
@@ -403,6 +404,100 @@ class _HomeScreen2State extends State<HomeScreen2>
     );
   }
 
+  Future<void> _openEasyNavigation() async {
+    const labels = ['Inicio', 'Hábitos', 'Tienda', 'Catálogo', 'Perfil'];
+    const icons = [
+      Icons.home_rounded,
+      Icons.track_changes_rounded,
+      Icons.storefront_rounded,
+      Icons.menu_book_rounded,
+      Icons.person_rounded,
+    ];
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: FractionallySizedBox(
+          heightFactor: .78,
+          child: Column(children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              child: Text('Navegación asistida',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 21)),
+            ),
+            Expanded(
+              child: ListView(children: [
+                for (var i = 0; i < labels.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 4),
+                    child: Semantics(
+                      label: 'Ir a ${labels[i]}',
+                      button: true,
+                      selected: _selectedIndex == i,
+                      child: ListTile(
+                        key: ValueKey('easy-navigation-$i'),
+                        minVerticalPadding: 15,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
+                        tileColor: _selectedIndex == i
+                            ? Theme.of(sheetContext).colorScheme.primaryContainer
+                            : Theme.of(sheetContext).colorScheme.surfaceContainer,
+                        leading: Icon(icons[i], size: 27),
+                        title: Text(labels[i], style: const TextStyle(
+                          fontWeight: FontWeight.w800, fontSize: 19)),
+                        trailing: const Icon(Icons.arrow_forward_ios_rounded),
+                        onTap: () => Navigator.pop(sheetContext, i),
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 6),
+                  child: ListTile(
+                    minVerticalPadding: 15,
+                    title: const Text('Preguntar a Mr. Healthy',
+                      style: TextStyle(fontSize: 18)),
+                    leading: const Icon(Icons.chat_bubble_outline_rounded),
+                    onTap: () => Navigator.pop(sheetContext, 5),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 6),
+                  child: ListTile(
+                    minVerticalPadding: 15,
+                    title: const Text('Escuchar instrucciones',
+                      style: TextStyle(fontSize: 18)),
+                    leading: const Icon(Icons.record_voice_over_rounded),
+                    onTap: () => Navigator.pop(sheetContext, 6),
+                  ),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (!mounted || selected == null) return;
+    await HapticFeedback.selectionClick();
+    if (selected < 5) {
+      setState(() => _selectedIndex = selected);
+      unawaited(HealthyVoiceGuide.instance.readSection(
+        const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][selected]));
+    } else if (selected == 5) {
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const NutriChatPage(),
+      ));
+    } else {
+      await HealthyVoiceGuide.instance.readSection(
+        const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][_selectedIndex],
+        preview: true);
+    }
+  }
+
   // NAVEGACIÓN PRINCIPAL
   // --------------------------------------------------
 
@@ -451,6 +546,18 @@ class _HomeScreen2State extends State<HomeScreen2>
               ),
             ),
             child: const Icon(Icons.chat_bubble_outline_rounded),
+          ),
+          const SizedBox(width: 6),
+          ValueListenableBuilder<bool>(
+            valueListenable: HealthyVoiceGuide.instance.easyNavigation,
+            builder: (context, active, _) => active
+                ? FloatingActionButton.small(
+                    heroTag: 'healthy-easy-navigation',
+                    tooltip: 'Abrir menú de navegación asistida',
+                    onPressed: _openEasyNavigation,
+                    child: const Icon(Icons.accessibility_new_rounded),
+                  )
+                : const SizedBox.shrink(),
           ),
           const SizedBox(width: 6),
           ValueListenableBuilder<bool>(
@@ -524,6 +631,7 @@ class _HomeScreen2State extends State<HomeScreen2>
                   onTap: () {
                     if (_selectedIndex != i) {
                       HealthyRetroSoundService.play('tap');
+                      unawaited(HapticFeedback.selectionClick());
                       setState(() => _selectedIndex = i);
                       unawaited(HealthyVoiceGuide.instance.readSection(
                         const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil'][i],
