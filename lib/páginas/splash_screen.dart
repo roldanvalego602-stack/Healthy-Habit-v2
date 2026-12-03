@@ -128,11 +128,11 @@ class _SplashScreenState extends State<SplashScreen>
                                 excludeFromSemantics: true,
                               )
                             : Image.asset(
-                                'Mr. Healthy curioso.gif',
-                                key: const ValueKey('splash-mr-healthy-curioso'),
+                                'assets/animaciones/Splash logo Healthy Habits.gif',
+                                key: const ValueKey('splash-logo-animado'),
                                 width: 310,
-                                height: 175,
-                                cacheWidth: 620,
+                                height: 225,
+                                cacheWidth: 480,
                                 filterQuality: FilterQuality.low,
                                 fit: BoxFit.contain,
                                 excludeFromSemantics: true,
