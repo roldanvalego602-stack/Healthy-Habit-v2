@@ -631,26 +631,42 @@ class _StoreScreenState extends State<StoreScreen> {
                             child: Text('Ya adquiriste todos los artículos de esta categoría o no hay disponibles.'),
                           ),
                         ),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final columns = constraints.maxWidth > 900 ? 3 : 2;
-                          final gap = 12.0;
-                          final width = (constraints.maxWidth -
-                              gap * (columns - 1)) / columns;
-                          return Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
-                            children: [
-                              for (final item in items)
-                                SizedBox(
-                                  width: width,
-                                  child: constraints.maxWidth > 1100
-                                      ? _offerCard(item, state)
-                                      : _catalogTile(item, state),
-                                ),
-                            ],
-                          );
-                        },
+                      AnimatedSwitcher(
+                        duration: HealthyVisualEffects.duration(
+                          context, const Duration(milliseconds: 260)),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(
+                              opacity: animation,
+                              child: SizeTransition(
+                                sizeFactor: animation,
+                                axisAlignment: -1,
+                                child: child,
+                              ),
+                            ),
+                        child: LayoutBuilder(
+                          key: ValueKey('tienda-grupo-$_filter-${items.length}'),
+                          builder: (context, constraints) {
+                            final columns = constraints.maxWidth > 900 ? 3 : 2;
+                            final gap = 12.0;
+                            final width = (constraints.maxWidth -
+                                gap * (columns - 1)) / columns;
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              children: [
+                                for (final item in items)
+                                  SizedBox(
+                                    width: width,
+                                    child: constraints.maxWidth > 1100
+                                        ? _offerCard(item, state)
+                                        : _catalogTile(item, state),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
                       ),
                     ]),
                   ),
