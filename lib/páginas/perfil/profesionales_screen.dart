@@ -52,17 +52,16 @@ class ProfesionalesScreen extends StatelessWidget {
       String hours, String description}) profile,
     String action,
   ) async {
-    final controller = TextEditingController();
+    var entered = '';
     final expectsEmail = action == 'Correo';
     final validInitial = expectsEmail
         ? realEmail(profile.email) : realPhone(profile.phone);
     final placeholder = expectsEmail
         ? 'correo@dominio.com' : '+52 55 1234 5678';
     if (validInitial) {
-      controller.text = expectsEmail ? profile.email : profile.phone;
+      entered = expectsEmail ? profile.email : profile.phone;
     }
-    try {
-      final value = await showDialog<String>(
+    final value = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text('$action · ${profile.name}'),
@@ -74,8 +73,9 @@ class ProfesionalesScreen extends StatelessWidget {
                 'Introduce un contacto real y verifica que pertenezca '
                 'al profesional antes de abrir otra aplicación.'),
               const SizedBox(height: 12),
-              TextField(
-                controller: controller,
+              TextFormField(
+                initialValue: entered,
+                onChanged: (text) => entered = text,
                 keyboardType: expectsEmail
                     ? TextInputType.emailAddress : TextInputType.phone,
                 decoration: InputDecoration(
@@ -93,7 +93,7 @@ class ProfesionalesScreen extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () =>
-                  Navigator.pop(dialogContext, controller.text.trim()),
+                  Navigator.pop(dialogContext, entered.trim()),
               child: const Text('Continuar'),
             ),
           ],
@@ -129,11 +129,6 @@ class ProfesionalesScreen extends StatelessWidget {
                     'body': 'Hola, quisiera información sobre sus servicios.',
                   });
       await _abrir(context, uri);
-    } finally {
-      // No conservar contactos que la persona introdujo fuera de su sesión.
-      // Flutter libera el TextField de diálogo al terminar la ruta.
-      // El controlador no se usa en otras pantallas.
-    }
   }
 
   Widget _demoProfileCard(
