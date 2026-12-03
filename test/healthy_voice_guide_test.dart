@@ -19,6 +19,13 @@ void main() {
 
     await reader.setEnabled(false);
     expect(reader.enabled.value, isFalse);
+
+    await reader.setEasyNavigation(true);
+    expect(reader.easyNavigation.value, isTrue);
+    await reader.load();
+    expect(reader.easyNavigation.value, isTrue);
+    await reader.setEasyNavigation(false);
+    expect(reader.easyNavigation.value, isFalse);
     await reader.speak('No debe llamar al sintetizador estando apagado');
   });
 }
