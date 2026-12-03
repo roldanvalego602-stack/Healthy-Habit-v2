@@ -7,6 +7,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../servicios/healthy_retro_sound_service.dart';
 import '../../tema/healthy_magic_guide.dart';
 import 'package:image_picker/image_picker.dart';
@@ -106,11 +107,20 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
       _fotoObligatoria && BetaHabitGateway.enabled &&
       !BetaEvidenceService.enabled &&
       _bytesImagen != null && _analisisFotoRealizado;
+
+  // Excepción EXCLUSIVA para la APK debug: la coincidencia visual
+  // permite registrar una declaración, sin afirmar evidencia verificada.
+  // La release y el backend oficial siguen exigiendo evidencia privada.
+  bool get _visualDebugReady =>
+      kDebugMode && _fotoObligatoria && !BetaHabitGateway.enabled &&
+      !OfficialHabitEmulatorService.enabled &&
+      _bytesImagen != null && _analisisFotoRealizado;
   bool _registroRechazadoHoy = false;
   bool get _puedeGuardar =>
       !_guardando && !_cargando && !_metaCompletada &&
       !_registroRechazadoHoy &&
-      (!_fotoObligatoria || _fotoLista || _visualProvisionalReady) &&
+      (!_fotoObligatoria || _fotoLista || _visualProvisionalReady ||
+          _visualDebugReady) &&
       _interactionComplete && (!_mentalHabit ||
           (_mentalReady && !_mentalRegisteredToday));
   @override
@@ -444,7 +454,8 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
   }
 
   Future<void> _guardarRegistro() async {
-    if (_fotoObligatoria && !_fotoLista && !_visualProvisionalReady) {
+    if (_fotoObligatoria && !_fotoLista && !_visualProvisionalReady &&
+        !_visualDebugReady) {
       _mostrarMensaje(_servicioFotoDisponible
           ? 'Este hábito difícil necesita una fotografía antes de guardar.'
           : 'El registro de hábitos difíciles requiere evidencias privadas '
@@ -687,7 +698,9 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
               TemporaryEvidenceService.maxImageBytes) {
         throw Exception('La fotografía supera el límite de 250 KB.');
       }
-      // No se concede XP por subir una fotografía no verificada.
+      // La coincidencia visual solo satisface el requisito de entrada
+      // de la demo DEBUG; NO representa evidencia verificada.
+      // No se concede XP adicional por subir una fotografía.
       // La vía normal no conserva imágenes Base64 en Firestore.
       const xpGanado = 10;
 
@@ -825,6 +838,7 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
           'interactionValue': interactionValue,
           'interactionUnit': interactionUnit,
           'hasEvidence': false,
+          'visualRecognitionOnly': _visualDebugReady,
           'imageUrl': null,
           'evidenceId': null,
           'evidenceExpiresAt': null,
@@ -1142,10 +1156,13 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                         'para este hábito difícil. Se adjuntará al registro '
                         'en el servidor. Una coincidencia visual no prueba '
                         'consumo ni concede XP extra.'
-                      : 'Este hábito difícil requiere una fotografía. '
-                        'Puedes analizarla en el dispositivo, pero aún no '
-                        'se permite guardar el registro hasta habilitar '
-                        'el servicio privado de evidencias.'
+                      : kDebugMode
+                          ? 'En esta versión DEBUG puedes registrar el hábito '
+                            'con una fotografía que el analizador reconozca '
+                            'como compatible. Es una declaración sin '
+                            'verificación completa y sin XP adicional.'
+                          : 'Este hábito difícil requiere una fotografía '
+                            'privada antes de guardar el registro oficial.'
                   : BetaHabitGateway.enabled && !BetaEvidenceService.enabled
                       ? 'El reconocimiento de la fotografía se realiza en '
                         'este dispositivo. La imagen no se adjunta al registro '
@@ -1298,7 +1315,8 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                     fontWeight: FontWeight.w700, fontSize: 12),
                 ),
               ),
-            if (_fotoObligatoria && !_fotoLista && !_visualProvisionalReady)
+            if (_fotoObligatoria && !_fotoLista && !_visualProvisionalReady &&
+                !_visualDebugReady)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
@@ -1307,10 +1325,14 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                           ? 'Selecciona una fotografía para continuar.'
                           : 'Analiza la fotografía y espera a que el sistema '
                             'identifique elementos antes de guardar.'
-                      : 'Puedes analizar la foto localmente. '
-                        'Si hay una coincidencia visual compatible, podrás '
-                        'guardar una observación provisional de beta sin '
-                        'XP ni progreso oficial.',
+                      : kDebugMode && !BetaHabitGateway.enabled
+                          ? 'Selecciona una fotografía y espera a que el '
+                            'analizador identifique un elemento compatible '
+                            'antes de registrar esta declaración.'
+                          : 'Puedes analizar la foto localmente. '
+                            'Si hay una coincidencia visual compatible, podrás '
+                            'guardar una observación provisional de beta '
+                            'sin XP ni progreso oficial.',
                   key: const ValueKey('habit-foto-obligatoria-aviso'),
                   style: TextStyle(fontSize: 12,
                       color: HealthyAdaptive.muted),
@@ -1340,8 +1362,10 @@ class _RegistrarHabitoScreenState extends State<RegistrarHabitoScreen> {
                       : _metaCompletada
                       ? 'Meta completada'
                       : _visualProvisionalReady
-                          ? 'Guardar observación sin XP'
-                          : 'Guardar registro',
+                          ? 'Guardar registro beta sin verificar'
+                          : _visualDebugReady
+                              ? 'Registrar con reconocimiento local'
+                              : 'Guardar registro',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
