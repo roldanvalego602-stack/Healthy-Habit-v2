@@ -13,6 +13,7 @@ import '../../servicios/healthy_reminders_service.dart';
 import 'healthy_feedback_screen.dart';
 import '../../servicios/healthy_retro_sound_service.dart';
 import '../../servicios/healthy_voice_guide.dart';
+import '../../servicios/healthy_haptics.dart';
 import '../../tema/healthy_magic_guide.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -622,11 +623,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             HealthyRetroSoundService.setEnabled(v);
           }
           // Comprobación inmediata y perceptible del ajuste en Android.
-          if (key == 'vibracionHaptica' && v && mounted &&
-              settings[key] == true) {
-            try {
-              await HapticFeedback.mediumImpact();
-            } catch (_) {}
+          if (key == 'vibracionHaptica' && mounted &&
+              settings[key] == v) {
+            await HealthyHaptics.setEnabled(v);
+            if (v) await HealthyHaptics.success();
           }
         },
       );
