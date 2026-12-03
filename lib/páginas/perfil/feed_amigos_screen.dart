@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../tema/healthy_theme.dart';
 import '../../tema/healthy_context_help_card.dart';
 import '../../tema/healthy_float.dart';
+import '../../tema/healthy_visual_mode.dart';
 import '../../servicios/healthy_haptics.dart';
 import '../chatbot/nutrichat.dart';
 import '../notifications_screen.dart';
@@ -195,7 +196,7 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
                         tween: Tween(begin: 0, end: 1),
                         duration: HealthyVisualEffects.duration(
                           context, Duration(milliseconds:
-                            290 + (index.clamp(0, 6) * 45))),
+                            290 + index.clamp(0, 6).toInt() * 45)),
                         curve: Curves.easeOutCubic,
                         builder: (context, value, child) =>
                             Transform.translate(
