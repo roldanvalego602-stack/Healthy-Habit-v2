@@ -178,12 +178,21 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
                       MaterialPageRoute<void>(
                         builder: (_) => const BuscarAmigosScreen())),
                     label: 'Buscar amigos',
+                    showHelp: true,
                   );
                 }
                 return RefreshIndicator(
                   onRefresh: () async {
                     await HealthyHaptics.selection();
                     _refresh(uid);
+                    final pending = _loading;
+                    if (pending != null) {
+                      try {
+                        await pending;
+                      } catch (_) {
+                        // FutureBuilder mostrará el error con opción de reintentar.
+                      }
+                    }
                   },
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
@@ -420,7 +429,8 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
   }
 
   Widget _message(String title, String description,
-      {required VoidCallback action, required String label}) {
+      {required VoidCallback action, required String label,
+        bool showHelp = false}) {
     return Center(child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -432,6 +442,17 @@ class _FeedAmigosScreenState extends State<FeedAmigosScreen> {
         Text(description, textAlign: TextAlign.center),
         const SizedBox(height: 14),
         FilledButton(onPressed: action, child: Text(label)),
+        if (showHelp) ...[
+          const SizedBox(height: 16),
+          HealthyContextHelpCard(
+            title: 'Mientras llega la actividad…',
+            message: 'Mr. Healthy puede ayudarte a compartir '
+                'motivación con tus amigos.',
+            onOpen: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const NutriChatPage()),
+            ),
+          ),
+        ],
       ]),
     ));
   }
