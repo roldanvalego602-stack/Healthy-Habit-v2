@@ -39,6 +39,15 @@ class HealthyStreakArt {
         '${_base}healthy escudo roto.png',
   };
 
+  // Los GIF animan solamente los estados normalizados activo e inactivo.
+  // Los estados especiales conservan sus ilustraciones originales.
+  static const Map<HealthyStreakArtState, String> animations = {
+    HealthyStreakArtState.inactive:
+        'assets/animaciones/animacion de racha inactiva.gif',
+    HealthyStreakArtState.active:
+        'assets/animaciones/racha activa animación.gif',
+  };
+
   /// El calendario alternativo queda como recurso para material educativo.
   static const String inactiveCalendar =
       '${_base}Frutita Sin Racha con Calendario.png';
@@ -82,9 +91,10 @@ class HealthyStreakMascot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final animation = HealthyStreakArt.animations[state];
+    Widget fallback() => Image.asset(
       HealthyStreakArt.paths[state]!,
-      key: ValueKey('healthy-streak-art-${state.name}'),
       width: size,
       height: size,
       fit: BoxFit.contain,
@@ -96,6 +106,24 @@ class HealthyStreakMascot extends StatelessWidget {
             size: size * 0.55,
             color: Theme.of(context).colorScheme.primary),
       ),
+    );
+    if (reduceMotion || animation == null) {
+      return KeyedSubtree(
+        key: ValueKey('healthy-streak-art-${state.name}'),
+        child: fallback(),
+      );
+    }
+    return Image.asset(
+      animation,
+      key: ValueKey('healthy-streak-art-${state.name}'),
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+          .round().clamp(64, 600),
+      filterQuality: FilterQuality.low,
+      semanticLabel: HealthyStreakArt.label(state),
+      errorBuilder: (context, error, stackTrace) => fallback(),
     );
   }
 }
