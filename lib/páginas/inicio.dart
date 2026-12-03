@@ -12,6 +12,7 @@ import '../tema/healthy_theme.dart';
 import '../tema/cosmos_theme_sync.dart';
 import '../tema/cosmos_theme.dart';
 import '../tema/healthy_magic_guide.dart';
+import '../tema/healthy_context_help_card.dart';
 import '../guia/guide_target.dart';
 import '../guia/guide_screen_routes.dart';
 import '../servicios/healthy_retro_sound_service.dart';
@@ -538,17 +539,6 @@ class _HomeScreen2State extends State<HomeScreen2>
             section: const ['inicio', 'habitos', 'tienda', 'catalogo', 'perfil']
                 [_selectedIndex]),
           const SizedBox(width: 6),
-          FloatingActionButton.small(
-            heroTag: 'healthy-chatbot-access',
-            tooltip: 'Preguntar a Mr. Healthy',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const NutriChatPage(),
-              ),
-            ),
-            child: const Icon(Icons.chat_bubble_outline_rounded),
-          ),
-          const SizedBox(width: 6),
           ValueListenableBuilder<bool>(
             valueListenable: HealthyVoiceGuide.instance.easyNavigation,
             builder: (context, active, _) => active
@@ -917,23 +907,17 @@ class _HomeContent extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  'Healthy Habit',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textDark,
-                  ),
-                ),
-              ),
-              IconButton(
-                key: const ValueKey('home-mr-healthy-chat'),
-                tooltip: 'Preguntar al chatbot Mr. Healthy',
-                icon: Icon(Icons.chat_bubble_outline_rounded,
-                  color: AppColors.primaryGreen),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const NutriChatPage(),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('Healthy Habit',
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.textDark,
+                    ),
                   ),
                 ),
               ),
@@ -954,18 +938,6 @@ class _HomeContent extends StatelessWidget {
                 onPressed: configure,
                 icon: const Icon(Icons.tune_rounded),
               ),
-              Tooltip(
-                message: 'Abrir mi perfil',
-                child: InkWell(
-                  onTap: onProfile,
-                  borderRadius: BorderRadius.circular(30),
-                  child: HealthyProfileAvatar(
-                    photoUrl: photoUrl,
-                    preset: avatarPreset,
-                    size: 44,
-                  ),
-                ),
-              ),
             ],
           ),
           ),
@@ -985,7 +957,17 @@ class _HomeContent extends StatelessWidget {
             'Continúa con tus hábitos de hoy.',
             style: TextStyle(color: AppColors.textGrey),
           ),
-
+          const SizedBox(height: 15),
+          HealthyContextHelpCard(
+            title: '¿Necesitas orientación?',
+            message: 'Mr. Healthy te ayuda a elegir el siguiente paso.',
+            actionLabel: 'Preguntarle',
+            onOpen: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NutriChatPage(),
+              ),
+            ),
+          ),
           const SizedBox(height: 14),
 
           // HABIT COINS
