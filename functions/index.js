@@ -702,6 +702,30 @@ exports.cancelLegacyHabitBeta = onCall(
 
 exports.registerOfficialHabitBeta = officialHabitBetaAction("register");
 
+// Registro de observación visual de beta: no actualiza progreso oficial
+// y no concede monedas ni XP. App Check y acceso beta obligatorios.
+exports.registerUnverifiedVisualHabitBeta = onCall(
+  {region: "us-central1", enforceAppCheck: true, maxInstances: 3},
+  async (request) => {
+    try {
+      const {requireBetaHabitAccess} = require("./official_beta_access");
+      const {registerUnverifiedVisual} = require("./unverified_visual_beta");
+      const uid = requireBetaHabitAccess(request);
+      return await registerUnverifiedVisual({db, uid, data: request.data});
+    } catch (error) {
+      if (error instanceof RegistrationPolicyError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      console.error("[visual-unverified-beta] Fallo:", {
+        code: error?.code || "internal",
+      });
+      throw new HttpsError("internal",
+        "No se pudo guardar la declaración visual provisional.");
+    }
+  }
+);
+
+
 // Reclamación de desafíos únicamente cuando las reglas restrictivas
 // impidan crear progreso verificado desde cualquier cliente.
 const {claimVerifiedChallenge} = require("./challenge_claim_transaction");
